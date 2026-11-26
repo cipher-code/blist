@@ -1,0 +1,10 @@
+import {cp,mkdir,rm,readFile,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+const root=process.cwd(),dist=path.resolve(root,'dist');
+if(path.dirname(dist)!==root||path.basename(dist)!=='dist')throw new Error('Invalid output directory');
+const hosting=JSON.parse(await readFile(path.join(root,'.openai/hosting.json'),'utf8'));
+if(!hosting.project_id||hosting.static?.directory!=='dist')throw new Error('Static Site manifest required');
+await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});
+await cp(path.join(root,'design'),dist,{recursive:true});await mkdir(path.join(dist,'.openai'),{recursive:true});
+await writeFile(path.join(dist,'.openai/hosting.json'),JSON.stringify(hosting,null,2));
+console.log('BList design build ready: static prototype, no API or database.');
