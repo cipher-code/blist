@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {handle,totp,base32} from '../lib/service.mjs';
 const admin={id:'admin',email:'admin@example.test'},owner={id:'owner',email:'owner@example.test'},other={id:'other',email:'other@example.test'},viewer={id:'viewer',email:'viewer@example.test'};
 function fixture(){
- const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../drizzle/0000_curvy_alex_power.sql',import.meta.url),'utf8'));
+ const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync(new URL('../server-draft/drizzle/0000_curvy_alex_power.sql',import.meta.url),'utf8'));
  const prepare=sql=>{let args=[];return {bind(...v){args=v;return this},async first(){return sqlite.prepare(sql).get(...args)||null},async all(){return {results:sqlite.prepare(sql).all(...args)}},async run(){const r=sqlite.prepare(sql).run(...args);return {meta:{changes:Number(r.changes)}}}}};
  const DB={prepare,async batch(statements){sqlite.exec('BEGIN');try{const results=[];for(const s of statements)results.push(await s.run());sqlite.exec('COMMIT');return results}catch(e){sqlite.exec('ROLLBACK');throw e}}};
  const objects=new Map(),BUCKET={async put(k,v){objects.set(k,v)},async get(k){return objects.has(k)?{body:objects.get(k)}:null},async delete(k){objects.delete(k)}};
