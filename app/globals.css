@@ -54,3 +54,12 @@ html[dir=rtl] .sidebar nav button,html[dir=rtl] th,html[dir=rtl] td{text-align:s
  html[dir=rtl] .nav-open .sidebar{transform:translateX(0)}
 }
 @media(max-width:580px){.topbar{padding-inline-end:140px}.language-switch{inset-inline-end:8px}.auth-page header{padding-inline-end:140px}.top-right .private-label{display:none}}
+.admin-tabs,.admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.admin-item{padding:18px;border-bottom:1px solid #e3e3e3;overflow-wrap:anywhere}
+.admin-item h3,.admin-item p{margin:0 0 8px}
+.admin-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.admin-panel .field input,.admin-panel .field textarea{width:100%}
+.admin-panel .toolbar{flex-wrap:wrap}
+.admin-editor{scroll-margin-top:80px}
+.service-banner{padding:14px 18px;background:#eef2f4;border:1px solid #d9e0e5;border-radius:6px;margin-block:0 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.admin-overview{grid-template-columns:1fr}.admin-tabs .button{flex:1 1 130px}}

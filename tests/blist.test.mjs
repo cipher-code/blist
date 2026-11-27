@@ -150,3 +150,74 @@ test('new publications create immediate notifications once for active companies'
  assert.equal(notices.length,1);assert.equal(JSON.parse(notices[0].body).workerId,first.data.workerId);
  assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_notifications WHERE company=?').get(outsider.id).n,0);
 });
+
+test('new admin routes require designated administrator even for verified companies',async()=>{
+ const f=fixture();await f.apply();
+ for(const route of ['dashboard','companies','company','entries','entry','close-urgent','duplicates','acquaintances','audit','announcement','settings']){
+  assert.equal((await f.call('admin/'+route,undefined,a)).status,403,route);
+  assert.equal((await f.call('admin/'+route,{},null)).status,401,route);
+ }
+});
+
+test('admin company notes stay private and quota changes govern actual publication',async()=>{
+ const f=fixture();await f.apply();
+ const update=body=>f.call('admin/company',{id:a.id,...body},admin);
+ assert.equal((await update({action:'note',note:'Внутренняя проверочная заметка.'})).status,200);
+ assert.equal((await update({action:'quota',limit:1})).status,200);
+ const rows=(await f.call('admin/companies?q=Company',undefined,admin)).data;
+ assert.equal(rows[0].note,'Внутренняя проверочная заметка.');assert.equal(rows[0].entry_limit,1);
+ assert.ok(!JSON.stringify((await f.call('session')).data).includes('Внутренняя проверочная'));
+ await f.entry();
+ assert.equal((await f.call('entries',{...f.form(),phone:'0500009992'})).status,429);
+ assert.equal((await update({action:'quota',limit:0})).status,400);
+ assert.equal((await update({action:'details',name:'Updated company',registration:'UPDATED-123',phone:'0500007777'})).status,200);
+ assert.ok((await f.call('admin/company?id=a',undefined,admin)).data.activity.some(row=>row.action==='company_details'));
+});
+
+test('admin hide and restore affect the normal registry, files and original publication date',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(b);
+ const e=await f.entry();
+ const publication=f.sql.prepare('SELECT approved FROM bl_entries WHERE id=?').get(e.id).approved;
+ const fd=new FormData();fd.append('file',new File(['attachment'],'proof.txt',{type:'text/plain'}));
+ await f.call('entries/'+e.id+'/materials',fd);
+ const file=f.sql.prepare('SELECT id FROM bl_materials').get().id;
+ assert.equal((await f.call('admin/entry',{id:e.id,action:'hide'},admin)).status,200);
+ assert.equal((await f.call('registry',undefined,b)).data.total,0);
+ assert.equal((await f.call('materials/'+file,undefined,b)).status,404);
+ assert.equal((await f.call('admin/entry',{id:e.id,action:'restore'},admin)).status,200);
+ assert.equal((await f.call('registry',undefined,b)).data.total,1);
+ assert.equal(f.sql.prepare('SELECT approved FROM bl_entries WHERE id=?').get(e.id).approved,publication);
+ assert.equal((await f.call('admin/entry',{id:e.id,action:'edit',title:'Исправленная запись',description:'Уточнённое описание случая и обстоятельств заказа.',date:yesterday()},admin)).status,200);
+ assert.equal((await f.call('workers/'+e.workerId)).data.entries[0].title,'Исправленная запись');
+ assert.ok((await f.call('admin/audit?q=entry_',undefined,admin)).data.length>=3);
+});
+
+test('admin broadcasts are idempotent and service settings affect publication entry points',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(b);await f.apply(outsider,false);
+ const body={title:'Работы сервиса',message:'Плановые работы завтра утром.',requestId:crypto.randomUUID()};
+ assert.equal((await f.call('admin/announcement',body,admin)).status,200);
+ await f.call('admin/announcement',body,admin);
+ assert.equal((await f.call('notifications',undefined,b)).data.length,1);
+ assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_notifications WHERE company=?').get(outsider.id).n,0);
+ await f.call('admin/settings',{key:'public_banner',value:'Сервис работает в обычном режиме.'},admin);
+ assert.equal((await f.call('session',undefined,null)).data.banner,'Сервис работает в обычном режиме.');
+ await f.call('admin/settings',{key:'publication_paused',value:true},admin);
+ assert.equal((await f.call('entries',f.form())).status,503);
+ await f.call('admin/settings',{key:'publication_paused',value:false},admin);
+ assert.equal((await f.call('entries',f.form())).status,200);
+});
+
+test('admin verification reset, bulk urgency and acquaintance removal work through actual routes',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(b);await f.apply(outsider,false);
+ const before=(await f.call('session',undefined,outsider)).data.verification.code;
+ await f.call('admin/company',{id:outsider.id,action:'verification'},admin);
+ assert.notEqual((await f.call('session',undefined,outsider)).data.verification.code,before);
+ const e=await f.entry({urgent:true,urgentReason:'Просим уточнить сведения о выполнении согласованного заказа.'});
+ await f.call('workers/'+e.workerId+'/acquaintance',{known:true},b);
+ await f.call('admin/acquaintances',{worker:e.workerId,company:b.id},admin);
+ assert.equal((await f.call('workers/'+e.workerId)).data.acquaintances.length,0);
+ await f.call('admin/close-urgent',{ids:[e.id]},admin);
+ assert.equal((await f.call('registry?urgent=1')).data.total,0);
+ assert.equal((await f.call('admin/dashboard',undefined,admin)).data.urgent,0);
+ assert.deepEqual((await f.call('admin/duplicates',undefined,admin)).data,[]);
+});
