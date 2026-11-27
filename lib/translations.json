@@ -1838,5 +1838,53 @@
   "Совпадение телефона не подтверждает личность. Сверьте имя и дату рождения.": {
     "en": "A matching phone number does not confirm identity. Check the name and date of birth.",
     "he": "התאמה במספר הטלפון אינה מאמתת זהות. בדקו את השם ותאריך הלידה."
+  },
+  "Обучение": {
+    "en": "Tutorial",
+    "he": "הדרכה"
+  },
+  "Обучение BList": {
+    "en": "BList tutorial",
+    "he": "הדרכת BList"
+  },
+  "Как пользоваться BList": {
+    "en": "How to use BList",
+    "he": "איך משתמשים ב־BList"
+  },
+  "Регистрация, проверка компании, поиск, публикация и урегулирование.": {
+    "en": "Registration, company verification, search, reports and settlements.",
+    "he": "הרשמה, אימות חברה, חיפוש, פרסום והסדרת מצב."
+  },
+  "Язык видео": {
+    "en": "Video language",
+    "he": "שפת הסרטון"
+  },
+  "Включить звук": {
+    "en": "Turn sound on",
+    "he": "הפעלת צליל"
+  },
+  "Выключить звук": {
+    "en": "Mute sound",
+    "he": "השתקת צליל"
+  },
+  "Смотреть на YouTube": {
+    "en": "Watch on YouTube",
+    "he": "צפייה ב־YouTube"
+  },
+  "Не удалось загрузить видео. Откройте его на YouTube.": {
+    "en": "Video could not load. Open it on YouTube.",
+    "he": "טעינת הסרטון נכשלה. פתחו אותו ב־YouTube."
+  },
+  "Видео запускается без звука при прокрутке и останавливается вне экрана.": {
+    "en": "Video plays muted when scrolled into view and pauses off screen.",
+    "he": "הסרטון מופעל ללא צליל כשהוא מופיע בגלילה ונעצר מחוץ למסך."
+  },
+  "Запускать при прокрутке": {
+    "en": "Play when scrolled into view",
+    "he": "הפעלה בעת גלילה לתצוגה"
+  },
+  "Автозапуск выключен. Нажмите воспроизведение в плеере.": {
+    "en": "Autoplay is off. Press play in the player.",
+    "he": "הפעלה אוטומטית כבויה. לחצו על הפעלה בנגן."
   }
 }
