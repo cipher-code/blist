@@ -71,6 +71,13 @@
       "when": 1795817580131,
       "tag": "0009_majestic_freak",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795822173953,
+      "tag": "0010_common_the_hunter",
+      "breakpoints": true
     }
   ]
 }

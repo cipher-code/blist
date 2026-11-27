@@ -1922,5 +1922,45 @@
   "Подтвердить блокировку": {
     "en": "Confirm blocking",
     "he": "אישור חסימה"
+  },
+  "Дождитесь загрузки фото": {
+    "en": "Wait for the photo to load",
+    "he": "המתינו לטעינת התמונה"
+  },
+  "Не удалось обработать фото": {
+    "en": "Could not process the photo",
+    "he": "עיבוד התמונה נכשל"
+  },
+  "Не удалось сжать фото до 200 КБ": {
+    "en": "Could not compress the photo to 200 KB",
+    "he": "דחיסת התמונה ל־200 ק״ב נכשלה"
+  },
+  "Сжимаем фото…": {
+    "en": "Compressing photo…",
+    "he": "התמונה נדחסת…"
+  },
+  "Фото — до 20 МБ перед сжатием, документы — до 5 МБ": {
+    "en": "Photos: up to 20 MB before compression; documents: up to 5 MB",
+    "he": "תמונות: עד 20 מ״ב לפני דחיסה; מסמכים: עד 5 מ״ב"
+  },
+  "Одно фото на работника. Фото автоматически сжимается до 200 КБ; документы — до 5 МБ. Скройте сведения посторонних людей.": {
+    "en": "One photo per worker. Photos are automatically compressed to 200 KB; documents: up to 5 MB. Hide other people’s details.",
+    "he": "תמונה אחת לכל עובד. התמונות נדחסות אוטומטית ל־200 ק״ב; מסמכים: עד 5 מ״ב. הסתירו פרטים של אנשים אחרים."
+  },
+  "Фото должно быть сжато до 200 КБ": {
+    "en": "The photo must be compressed to 200 KB",
+    "he": "יש לדחוס את התמונה ל־200 ק״ב"
+  },
+  "У работника уже есть фото. Можно загрузить только одно.": {
+    "en": "This worker already has a photo. Only one is allowed.",
+    "he": "לעובד הזה כבר יש תמונה. ניתן להעלות תמונה אחת בלבד."
+  },
+  "Выберите один файл до 5 МБ": {
+    "en": "Select one file up to 5 MB",
+    "he": "בחרו קובץ אחד עד 5 מ״ב"
+  },
+  "Не удалось прочитать фото. Выберите JPG или PNG.": {
+    "en": "Could not read the photo. Select JPG or PNG.",
+    "he": "קריאת התמונה נכשלה. בחרו JPG או PNG."
   }
 }
