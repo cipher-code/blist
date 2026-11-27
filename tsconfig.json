@@ -41,6 +41,7 @@
     "**/*.mts"
   ],
   "exclude": [
+    "server-draft",
     "node_modules",
     "examples",
     "dist",

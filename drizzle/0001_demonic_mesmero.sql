@@ -1,0 +1,1 @@
+ALTER TABLE `bl_contacts` ADD `normal_name` text DEFAULT '' NOT NULL;

@@ -1,6 +1,6 @@
 {
-  "d1": null,
-  "r2": null,
-  "static": {"directory":"dist"},
+  "d1": "DB",
+  "r2": "BUCKET",
+  "capabilities": ["mcp"],
   "project_id": "appgprj_6b08bd2fdc588191b61d93a134dcc41d"
 }
