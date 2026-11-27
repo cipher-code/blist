@@ -1886,5 +1886,41 @@
   "Автозапуск выключен. Нажмите воспроизведение в плеере.": {
     "en": "Autoplay is off. Press play in the player.",
     "he": "הפעלה אוטומטית כבויה. לחצו על הפעלה בנגן."
+  },
+  "Выберите от 1 до 100 компаний": {
+    "en": "Select between 1 and 100 companies",
+    "he": "בחרו בין חברה אחת ל־100 חברות"
+  },
+  "Массовая блокировка доступна только для проверенных компаний": {
+    "en": "Bulk blocking is available only for verified companies",
+    "he": "חסימה מרוכזת זמינה רק לחברות מאומתות"
+  },
+  "Выбрать найденные проверенные компании (до 100)": {
+    "en": "Select matching verified companies (up to 100)",
+    "he": "בחירת החברות המאומתות שנמצאו (עד 100)"
+  },
+  "Блокируются только проверенные компании. Восстановить доступ можно отдельно в карточке компании.": {
+    "en": "Only verified companies can be blocked here. Access can be restored individually from the company card.",
+    "he": "כאן אפשר לחסום רק חברות מאומתות. ניתן לשחזר גישה בנפרד בכרטיס החברה."
+  },
+  "Заблокировать выбранные компании": {
+    "en": "Block selected companies",
+    "he": "חסימת החברות שנבחרו"
+  },
+  "Выбрать компанию": {
+    "en": "Select company",
+    "he": "בחירת חברה"
+  },
+  "Выбранные компании потеряют доступ к базе и публикации записей. История сохранится.": {
+    "en": "Selected companies will lose access to the database and report publication. History will be preserved.",
+    "he": "החברות שנבחרו יאבדו גישה למאגר ולפרסום דיווחים. ההיסטוריה תישמר."
+  },
+  "Причина блокировки — необязательно": {
+    "en": "Reason for blocking — optional",
+    "he": "סיבת החסימה — לא חובה"
+  },
+  "Подтвердить блокировку": {
+    "en": "Confirm blocking",
+    "he": "אישור חסימה"
   }
 }

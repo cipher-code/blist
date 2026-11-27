@@ -291,7 +291,7 @@ test('new publications create immediate notifications once for active companies'
 
 test('new admin routes require designated administrator even for verified companies',async()=>{
  const f=fixture();await f.apply();
- for(const route of ['dashboard','companies','company','entries','entry','close-urgent','duplicates','acquaintances','audit','announcement','settings']){
+ for(const route of ['dashboard','companies','companies/block','company','entries','entry','close-urgent','duplicates','acquaintances','audit','announcement','settings']){
   assert.equal((await f.call('admin/'+route,undefined,a)).status,403,route);
   assert.equal((await f.call('admin/'+route,{},null)).status,401,route);
  }
@@ -310,6 +310,55 @@ test('admin company notes stay private and quota changes govern actual publicati
  assert.equal((await update({action:'quota',limit:0})).status,400);
  assert.equal((await update({action:'details',name:'Updated company',registration:'UPDATED-123',phone:'0500007777'})).status,200);
  assert.ok((await f.call('admin/company?id=a',undefined,admin)).data.activity.some(row=>row.action==='company_details'));
+});
+
+test('bulk company blocking revokes open accounts and is idempotent with per-company audit',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(b);await f.apply(outsider,false);
+ const e=await f.entry(),before=f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='company_suspended'").get().n;
+ const blocked=await f.call('admin/companies/block',{ids:[a.id,b.id]},admin);
+ assert.equal(blocked.status,200);assert.equal(blocked.data.blocked,2);
+ for(const user of [a,b]){
+  assert.equal((await f.call('registry',undefined,user)).status,403);
+  assert.equal((await f.call('entries',f.form(),user)).status,403);
+  assert.equal((await f.call('entries/'+e.id+'/settlement',{message:'Урегулирование вымышленного случая'},user)).status,403);
+  assert.equal((await f.call('session',undefined,user)).data.company.status,'suspended');
+ }
+ assert.equal(f.sql.prepare('SELECT reason FROM bl_companies WHERE id=?').get(a.id).reason,null);
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='company_suspended'").get().n,before+2);
+ const repeat=await f.call('admin/companies/block',{ids:[a.id,b.id],reason:'Другая причина'},admin);
+ assert.equal(repeat.data.blocked,0);
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='company_suspended'").get().n,before+2);
+ assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(outsider.id).status,'pending');
+ assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true},admin)).status,200);
+ assert.equal((await f.call('registry',undefined,a)).status,200);
+});
+
+test('bulk blocking validates the entire selection before changing any company',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(outsider,false);
+ for(const ids of [[],[a.id,a.id],[null],[{}],Array.from({length:101},(_,i)=>'id'+i)])assert.equal((await f.call('admin/companies/block',{ids},admin)).status,400);
+ assert.equal((await f.call('admin/companies/block',{ids:[a.id,'missing']},admin)).status,404);
+ assert.equal((await f.call('admin/companies/block',{ids:[a.id,outsider.id]},admin)).status,409);
+ assert.equal((await f.call('admin/companies/block',{ids:[a.id],reason:'x'.repeat(2001)},admin)).status,400);
+ assert.equal((await f.call('admin/companies/block',undefined,admin)).status,405);
+ assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(a.id).status,'active');
+ assert.equal((await f.call('admin/companies/block',{ids:[a.id],reason:'Проверка спорного доступа'},admin)).status,200);
+ assert.equal((await f.call('session')).data.company.reason,'Проверка спорного доступа');
+});
+
+test('bulk blocking is atomic when a database update fails',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(b);
+ f.sql.exec("CREATE TRIGGER reject_company_block BEFORE UPDATE OF status ON bl_companies WHEN NEW.id='b' AND NEW.status='suspended' BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
+ assert.equal((await f.call('admin/companies/block',{ids:[a.id,b.id]},admin)).status,500);
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_companies WHERE status='active'").get().n,2);
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='company_suspended'").get().n,0);
+});
+
+test('bulk blocking accepts 100 companies in one bounded selection',async()=>{
+ const f=fixture(),ids=Array.from({length:100},(_,i)=>'bulk-company-'+i);
+ for(const id of ids)f.sql.prepare('INSERT INTO bl_companies (id,email,name,registration,phone,status,created) VALUES (?,?,?,?,?,?,?)').run(id,id+'@example.test',id,'REG-'+id,'972500000000','active',new Date().toISOString());
+ const r=await f.call('admin/companies/block',{ids},admin);assert.equal(r.status,200);assert.equal(r.data.blocked,100);
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_companies WHERE status='suspended'").get().n,100);
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='company_suspended'").get().n,100);
 });
 
 test('admin hide and restore affect the normal registry, files and original publication date',async()=>{
