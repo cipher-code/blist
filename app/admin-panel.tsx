@@ -1,4 +1,6 @@
 'use client';
+import {AdminWorkers} from './admin-workers';
+
 import {useEffect,useState} from 'react';
 import {useI18n} from './i18n';
 type Row=Record<string,any>;
@@ -24,11 +26,13 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
  useEffect(()=>{if(editor)document.getElementById('admin-editor')?.scrollIntoView({behavior:'smooth',block:'start'})},[editor]);
  const params=new URLSearchParams({q:query,status,from,to}).toString();
  const load=async()=>{
+  if(tab==='workers')return;
   if(tab==='dashboard')setOverview(await request('admin/dashboard'));
   else if(tab==='settings')setSettings(await request('admin/settings'));
   else setRows(await request('admin/'+tab+'?'+params));
  };
  useEffect(()=>{
+  if(tab==='workers')return;
   let current=true;
   const timer=setTimeout(async()=>{
    setLoading(true);
@@ -55,9 +59,10 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
  const filters=['companies','entries','audit','acquaintances'].includes(tab);
  return <div className="admin-panel">
   <nav className="admin-tabs" aria-label={t('Инструменты администратора')}>
-   {[['dashboard','Обзор'],['companies','Компании'],['entries','Записи'],['duplicates','Возможные дубли'],['acquaintances','Подтверждения'],['audit','Журнал действий'],['settings','Настройки и объявления']].map(([key,label])=>
+   {[['dashboard','Обзор'],['workers','Работники'],['companies','Компании'],['entries','Записи'],['duplicates','Возможные дубли'],['acquaintances','Подтверждения'],['audit','Журнал действий'],['settings','Настройки и объявления']].map(([key,label])=>
     <button className={'button '+(tab===key?'dark':'')} key={key} onClick={()=>{setTab(key);setStatus('');setQuery('');setSelected(new Set());setEditor(null);setHistory(null);setError('')}}>{t(label)}</button>)}
   </nav>
+  {tab==='workers'&&<AdminWorkers request={request} onRefresh={onRefresh}/>}
   {error&&<p className="error" role="alert">{t(error)}</p>}{message&&<p role="status">{message}</p>}
   {filters&&<div className="toolbar">
    <label className="search-box"><input type="search" aria-label={t('Поиск в админке')} placeholder={t('Поиск в админке')} value={query} onChange={e=>setQuery(e.target.value)}/></label>
@@ -78,7 +83,11 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
   </>}
   {tab==='companies'&&<div className="simple-list">{rows.map(row=><article className="admin-item" key={row.id}>
    <h3>{row.name}</h3><p>{row.registration} · <bdi>{row.email}</bdi> · <bdi>+{row.phone}</bdi></p><p>{t('Записей')} {row.entries} · {t('Лимит публикаций в день')} {row.entry_limit}</p>
-   <div className="admin-actions">{button('Реквизиты',()=>setEditor({...row,type:'details'}))}{button('Внутренняя заметка',()=>setEditor({...row,type:'note'}))}{button('Лимит публикаций',()=>setEditor({...row,type:'quota'}))}
+   <p>{t(row.status==='suspended'?'Доступ заблокирован':row.status==='active'?'Доступ открыт':'На проверке')}</p>
+   <div className="admin-actions">
+    {['active','suspended'].includes(row.status)&&button(row.status==='active'?'Заблокировать доступ':'Восстановить доступ',()=>{if(window.confirm(t(row.status==='active'?'Заблокировать доступ компании?':'Восстановить доступ компании?')+' '+row.name))act(()=>request('moderation/companies',{id:row.id,status:row.status==='active'?'suspended':'active',documentChecked:true}))})}
+    {button('Сбросить PIN',()=>{if(window.confirm(t('Сбросить PIN компании? Потребуется задать новый PIN.')+' '+row.name))act(()=>request('admin/company-pin-reset',{id:row.id}))})}
+    {button('Реквизиты',()=>setEditor({...row,type:'details'}))}{button('Внутренняя заметка',()=>setEditor({...row,type:'note'}))}{button('Лимит публикаций',()=>setEditor({...row,type:'quota'}))}
     {button('История компании',()=>act(async()=>setHistory(await request('admin/company?id='+encodeURIComponent(row.id)))))}
     {row.status==='pending'&&button('Новая ссылка проверки',()=>setEditor({...row,type:'verification'}))}
    </div>

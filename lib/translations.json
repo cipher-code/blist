@@ -872,8 +872,8 @@
     "he": "חיפוש לפי שם או טלפון"
   },
   "Выбрано:": {
-    "en": "Selected",
-    "he": "נבחרו"
+    "en": "Selected:",
+    "he": "נבחרו:"
   },
   "Меняйте имена прямо в таблице. Сохранены будут только отмеченные строки.": {
     "en": "Edit names directly in the table. Only checked rows will be saved.",
@@ -1578,5 +1578,117 @@
   "Добавить запись": {
     "en": "Add report",
     "he": "הוספת דיווח"
+  },
+  "PIN компании": {
+    "en": "Company PIN",
+    "he": "קוד PIN לחברה"
+  },
+  "PIN компании (6 цифр)": {
+    "en": "Company PIN (6 digits)",
+    "he": "קוד PIN לחברה (6 ספרות)"
+  },
+  "Текущий PIN (при смене)": {
+    "en": "Current PIN (when changing)",
+    "he": "קוד נוכחי (בהחלפה)"
+  },
+  "Сохранить PIN": {
+    "en": "Save PIN",
+    "he": "שמירת PIN"
+  },
+  "PIN сохранён": {
+    "en": "PIN saved",
+    "he": "הקוד נשמר"
+  },
+  "Задайте PIN для добавления записей и урегулирования. Для смены нужен текущий PIN.": {
+    "en": "Set a PIN for adding reports and resolving incidents. Changes require the current PIN.",
+    "he": "הגדירו PIN להוספת דיווחים ולהסדרת מקרים. שינוי דורש את הקוד הנוכחי."
+  },
+  "Работники": {
+    "en": "Workers",
+    "he": "עובדים"
+  },
+  "Показать удалённых": {
+    "en": "Show deleted workers",
+    "he": "הצגת עובדים שנמחקו"
+  },
+  "Показано:": {
+    "en": "Shown:",
+    "he": "מוצגים:"
+  },
+  "Выбрать показанные (до 100)": {
+    "en": "Select displayed (up to 100)",
+    "he": "בחירת המוצגים (עד 100)"
+  },
+  "Удалить выбранных": {
+    "en": "Delete selected",
+    "he": "מחיקת הנבחרים"
+  },
+  "Восстановить выбранных": {
+    "en": "Restore selected",
+    "he": "שחזור הנבחרים"
+  },
+  "Подтвердить": {
+    "en": "Confirm",
+    "he": "אישור"
+  },
+  "Удалить выбранные карточки из доступа компаний?": {
+    "en": "Remove selected profiles from company access?",
+    "he": "להסיר את הכרטיסים הנבחרים מגישת החברות?"
+  },
+  "Восстановить выбранные карточки?": {
+    "en": "Restore selected profiles?",
+    "he": "לשחזר את הכרטיסים הנבחרים?"
+  },
+  "Удаление скрывает карточки, записи и материалы от компаний. Администратор может восстановить их. Не более 100 за раз.": {
+    "en": "Deletion hides profiles, reports and attachments from companies. The administrator can restore them. Up to 100 at a time.",
+    "he": "המחיקה מסתירה כרטיסים, דיווחים וקבצים מחברות. המנהל יכול לשחזר אותם. עד 100 בכל פעולה."
+  },
+  "Заблокировать доступ": {
+    "en": "Block access",
+    "he": "חסימת גישה"
+  },
+  "Восстановить доступ": {
+    "en": "Restore access",
+    "he": "שחזור גישה"
+  },
+  "Доступ заблокирован": {
+    "en": "Access blocked",
+    "he": "הגישה חסומה"
+  },
+  "Доступ открыт": {
+    "en": "Access enabled",
+    "he": "הגישה פתוחה"
+  },
+  "Сбросить PIN": {
+    "en": "Reset PIN",
+    "he": "איפוס PIN"
+  },
+  "Заблокировать доступ компании?": {
+    "en": "Block company access?",
+    "he": "לחסום את גישת החברה?"
+  },
+  "Восстановить доступ компании?": {
+    "en": "Restore company access?",
+    "he": "לשחזר את גישת החברה?"
+  },
+  "Сбросить PIN компании? Потребуется задать новый PIN.": {
+    "en": "Reset the company PIN? A new PIN will be required.",
+    "he": "לאפס את קוד החברה? יהיה צורך להגדיר קוד חדש."
+  },
+  "Неверный PIN компании": {
+    "en": "Incorrect company PIN",
+    "he": "קוד החברה שגוי"
+  },
+  "PIN должен содержать ровно 6 цифр": {
+    "en": "PIN must contain exactly 6 digits",
+    "he": "הקוד חייב להכיל 6 ספרות בדיוק"
+  },
+  "Сначала задайте PIN компании в разделе «PIN компании»": {
+    "en": "Set a PIN in the Company PIN section first",
+    "he": "ראשית הגדירו קוד בסעיף קוד PIN לחברה"
+  },
+  "Слишком много попыток PIN. Повторите через 15 минут.": {
+    "en": "Too many PIN attempts. Try again in 15 minutes.",
+    "he": "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות."
   }
 }
