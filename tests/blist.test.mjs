@@ -5,13 +5,63 @@ const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.te
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
 function fixture(){const sql=new DatabaseSync(':memory:');for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));const prepare=s=>{let args=[];return{bind(...a){args=a;return this},async first(){return sql.prepare(s).get(...args)||null},async all(){return {results:sql.prepare(s).all(...args)}},async run(){const r=sql.prepare(s).run(...args);return {meta:{changes:Number(r.changes)}}}}};const objects=new Map();const env={DB:{prepare,async batch(items){sql.exec('BEGIN');try{const r=[];for(const item of items)r.push(await item.run());sql.exec('COMMIT');return r}catch(e){sql.exec('ROLLBACK');throw e}}},BUCKET:{async put(k,b){objects.set(k,b)},async get(k){return objects.has(k)?{body:objects.get(k)}:null}}};
  const call=async(path,body,user=a,headers={})=>{const res=await simpleHandle(new Request('https://blist.test/api/'+path,{method:body===undefined?'GET':'POST',headers:body instanceof FormData?headers:{'content-type':'application/json',...headers},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)}),env,user);let data;try{data=await res.clone().json()}catch{data=await res.clone().text()}return {status:res.status,data,response:res}};
- const apply=async(user=a,active=true)=>{const r=await call('apply',{name:'Company '+user.id,registration:'REG-0000-'+user.id,phone:'0500001234'},user);assert.equal(r.status,200,JSON.stringify(r.data));if(active)assert.equal((await call('moderation/companies',{id:user.id,status:'active',reason:'Registration and authority have been checked.'},admin)).status,200)};
+ const apply=async(user=a,active=true)=>{const r=await call('apply',{name:'Company '+user.id,registration:'REG-0000-'+user.id,phone:'0500001234'},user);assert.equal(r.status,200,JSON.stringify(r.data));if(active)assert.equal((await call('moderation/companies',{id:user.id,status:'active',documentChecked:true},admin)).status,200)};
  const form=()=>({name:'Тестовый Работник',birthday:'1990-03-15',phone:'+972 50 000 9991',title:'Конкретный тестовый случай',description:'Описание вымышленного случая и подтверждения сотрудничества.',eventDate:yesterday()});
  const entry=async(extra={},user=a)=>{const r=await call('entries',{...form(),...extra},user);assert.equal(r.status,200,JSON.stringify(r.data));return r.data};
- const approve=async(id)=>{const r=await call('entries/'+id+'/review',{status:'approved',reason:'Проверены материалы и описание конкретного случая.'},admin);assert.equal(r.status,200,JSON.stringify(r.data))};
+ const approve=async(id)=>{const r=await call('entries/'+id+'/review',{status:'approved'},admin);assert.equal(r.status,200,JSON.stringify(r.data))};
  return {sql,env,call,apply,form,entry,approve,objects};}
+
+test('Telegram verification delivers to a private channel and keeps files out of BList', async t => {
+ const f = fixture();
+ await f.apply(a, false);
+ const session = await f.call('session');
+ const {code} = session.data.verification;
+ assert.ok(code);
+ assert.equal(session.data.verification.link, null);
+ assert.equal((await f.call('session', undefined, b)).data.verification, null);
+ assert.equal((await f.call('moderation/companies', {id:a.id,status:'active',reason:'Verification has not been confirmed.'}, admin)).status, 400);
+ Object.assign(f.env, {
+  BLIST_TELEGRAM_BOT_TOKEN:'fake-token',
+  BLIST_TELEGRAM_CHANNEL_ID:'-1001234567890',
+  BLIST_TELEGRAM_WEBHOOK_SECRET:'local-test-webhook-secret-with-32-characters',
+ });
+ const methods = [];
+ let publicChannel = true;
+ t.mock.method(globalThis, 'fetch', async (url, request) => {
+  const method = url.split('/').at(-1);
+  const params = JSON.parse(request.body);
+  methods.push({method, params});
+  const results = {
+   getMe: {id:1234, username:'MoventisBListVerificationBot'},
+   getChat: publicChannel ? {type:'channel', username:'public_channel'} : {type:'channel'},
+   getChatMember: {status:'administrator', can_post_messages:true},
+  };
+  return Response.json({ok:true, result:results[method] || true});
+ });
+ assert.equal((await f.call('moderation/telegram', {}, a)).status, 403);
+ assert.equal((await f.call('moderation/telegram', {}, admin)).status, 502);
+ assert.ok(!methods.some(c => c.method === 'setWebhook'));
+ publicChannel = false;
+ assert.equal((await f.call('moderation/telegram', {}, admin)).status, 200);
+ assert.match((await f.call('session')).data.verification.link, /t\.me\/MoventisBListVerificationBot\?start=/);
+ const start = {update_id:1,message:{message_id:3,chat:{type:'private',id:1001234}, text:'/start '+code}};
+ const proof = {update_id:2,message:{message_id:4,chat:start.message.chat,photo:[{file_id:'fake-photo'}]}};
+ const headers = {'x-telegram-bot-api-secret-token':f.env.BLIST_TELEGRAM_WEBHOOK_SECRET};
+ assert.equal((await f.call('telegram/verification', start, null)).status, 403);
+ assert.equal((await f.call('telegram/verification', start, null, headers)).status, 204);
+ assert.equal((await f.call('telegram/verification', proof, null, headers)).status, 204);
+ assert.equal((await f.call('telegram/verification', proof, null, headers)).status, 204);
+ const copied = methods.filter(c => c.method === 'copyMessage');
+ assert.equal(copied.length, 1);
+ assert.equal(copied[0].params.chat_id, f.env.BLIST_TELEGRAM_CHANNEL_ID);
+ assert.match(copied[0].params.caption, /REG-0000-a/);
+ assert.ok((await f.call('session')).data.verification.received);
+ assert.equal(f.objects.size, 0);
+ assert.ok(!methods.some(c => c.method === 'getFile'));
+ assert.equal((await f.call('registry')).status, 403);
+});
 test('only designated email is administrator; anonymous and pending users cannot see registry',async()=>{const f=fixture();assert.equal((await f.call('session',undefined,admin)).data.admin,true);assert.equal((await f.call('session',undefined,a)).data.admin,false);assert.equal((await f.call('registry',undefined,null)).status,401);await f.apply(a,false);assert.equal((await f.call('registry')).status,403);assert.equal((await f.call('moderation/companies',undefined,a)).status,403)});
-test('company activation requires administrator; suspension revokes data access immediately',async()=>{const f=fixture();await f.apply(a,false);assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',reason:'An unauthorized company cannot activate itself.'},a)).status,403);await f.call('moderation/companies',{id:a.id,status:'active',reason:'Company registration and representative checked.'},admin);assert.equal((await f.call('registry')).status,200);await f.call('moderation/companies',{id:a.id,status:'suspended',reason:'Access suspended pending repeat verification.'},admin);assert.equal((await f.call('registry')).status,403)});
+test('company activation requires administrator; suspension revokes data access immediately',async()=>{const f=fixture();await f.apply(a,false);assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',reason:'An unauthorized company cannot activate itself.'},a)).status,403);await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true,reason:'Company registration and representative checked.'},admin);assert.equal((await f.call('registry')).status,200);await f.call('moderation/companies',{id:a.id,status:'suspended',reason:'Access suspended pending repeat verification.'},admin);assert.equal((await f.call('registry')).status,403)});
 test('birth date and phone are mandatory and calendar dates are validated',async()=>{const f=fixture();await f.apply();for(const change of [{birthday:''},{birthday:'1990-02-31'},{birthday:'2990-01-01'},{phone:''},{phone:'12'}])assert.equal((await f.call('entries',{...f.form(),...change})).status,400);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,0)});
 test('publication is global only after moderation and cannot be approved by company',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();assert.equal((await f.call('registry')).data.total,0);assert.equal((await f.call('workers/'+e.workerId,undefined,b)).status,404);assert.equal((await f.call('entries/'+e.id+'/review',{status:'approved',reason:'Trying to approve our own report.'})).status,403);await f.approve(e.id);assert.equal((await f.call('registry',undefined,b)).data.total,1);assert.equal((await f.call('workers/'+e.workerId,undefined,b)).status,200)});
 test('global identity prevents duplicate across companies; an addition preserves first report',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();await f.approve(e.id);const duplicate=await f.call('entries',f.form(),b);assert.equal(duplicate.status,409);assert.equal(duplicate.data.existingWorker.id,e.workerId);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,1);const addition=await f.entry({workerId:e.workerId,title:'Другой случай компании Б',description:'Вторая компания добавляет самостоятельное описание другого случая.'},b);assert.notEqual(addition.id,e.id);const authorView=(await f.call('workers/'+e.workerId)).data;assert.equal(authorView.entries.length,1);assert.equal(authorView.entries[0].description,f.form().description);await f.approve(addition.id);assert.equal((await f.call('workers/'+e.workerId)).data.entries.length,2)});
