@@ -30,6 +30,11 @@ export const settlements = sqliteTable('bl_settlements', {
   index('bl_settlement_entry').on(t.entry, t.created),
   uniqueIndex('bl_settlement_open').on(t.entry).where(sql`${t.status} IN ('pending','accepted')`),
 ]);
+export const acquaintances = sqliteTable('bl_acquaintances', {
+  worker: text('worker').notNull().references(() => workers.id),
+  company: text('company').notNull().references(() => companies.id),
+  created: text('created').notNull(),
+}, t => [uniqueIndex('bl_acquaintance_company').on(t.worker,t.company)]);
 export const materials=sqliteTable('bl_materials',{id:text('id').primaryKey(),entry:text('entry').notNull(),company:text('company').notNull(),name:text('name').notNull(),type:text('type').notNull(),size:integer('size').notNull(),hash:text('hash').notNull(),created:text('created').notNull()});
 export const notifications=sqliteTable('bl_notifications',{id:text('id').primaryKey(),company:text('company').notNull(),kind:text('kind').notNull(),title:text('title').notNull(),body:text('body').notNull(),read:integer('read').notNull().default(0),created:text('created').notNull()});
 export const digests=sqliteTable('bl_digests',{id:text('id').primaryKey(),company:text('company').notNull(),day:text('day').notNull(),recipient:text('recipient').notNull(),count:integer('count').notNull(),urgentCount:integer('urgent_count').notNull(),entryIds:text('entry_ids').notNull(),emailStatus:text('email_status').notNull().default('pending'),messageId:text('message_id'),claimed:text('claimed'),sent:text('sent'),error:text('error'),created:text('created').notNull()},t=>[uniqueIndex('bl_digest_day').on(t.company,t.day)]);

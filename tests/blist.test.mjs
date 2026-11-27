@@ -1,6 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync,readdirSync} from 'node:fs';
 import {simpleHandle,handleMcp,ADMIN_EMAIL,prepareDigest,claimEmail,finishEmail,localDay,dayStart} from '../lib/blist.mjs';
 import {parseContactFile,importBirthday,phoneContacts} from '../lib/contact-import.mjs';
+import {hasProfanity} from '../lib/profanity.mjs';
 const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.test'},b={id:'b',email:'company-b@example.test'},outsider={id:'outsider',email:'unverified@example.test'};
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
 function fixture(){const sql=new DatabaseSync(':memory:');for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));const prepare=s=>{let args=[];return{bind(...a){args=a;return this},async first(){return sql.prepare(s).get(...args)||null},async all(){return {results:sql.prepare(s).all(...args)}},async run(){const r=sql.prepare(s).run(...args);return {meta:{changes:Number(r.changes)}}}}};const objects=new Map();const env={DB:{prepare,async batch(items){sql.exec('BEGIN');try{const r=[];for(const item of items)r.push(await item.run());sql.exec('COMMIT');return r}catch(e){sql.exec('ROLLBACK');throw e}}},BUCKET:{async put(k,b){objects.set(k,b)},async get(k){return objects.has(k)?{body:objects.get(k)}:null}}};
@@ -8,7 +9,7 @@ function fixture(){const sql=new DatabaseSync(':memory:');for(const file of read
  const apply=async(user=a,active=true)=>{const r=await call('apply',{name:'Company '+user.id,registration:'REG-0000-'+user.id,phone:'0500001234'},user);assert.equal(r.status,200,JSON.stringify(r.data));if(active)assert.equal((await call('moderation/companies',{id:user.id,status:'active',documentChecked:true},admin)).status,200)};
  const form=()=>({name:'Тестовый Работник',birthday:'1990-03-15',phone:'+972 50 000 9991',title:'Конкретный тестовый случай',description:'Описание вымышленного случая и подтверждения сотрудничества.',eventDate:yesterday()});
  const entry=async(extra={},user=a)=>{const r=await call('entries',{...form(),...extra},user);assert.equal(r.status,200,JSON.stringify(r.data));return r.data};
- const approve=async(id)=>{const r=await call('entries/'+id+'/review',{status:'approved'},admin);assert.equal(r.status,200,JSON.stringify(r.data))};
+ const approve=async(id)=>{if(sql.prepare('SELECT status FROM bl_entries WHERE id=?').get(id)?.status==='approved')return;const r=await call('entries/'+id+'/review',{status:'approved'},admin);assert.equal(r.status,200,JSON.stringify(r.data))};
  return {sql,env,call,apply,form,entry,approve,objects};}
 
 test('Telegram verification delivers to a private channel and keeps files out of BList', async t => {
@@ -61,40 +62,26 @@ test('Telegram verification delivers to a private channel and keeps files out of
  assert.equal((await f.call('registry')).status, 403);
 });
 
-test('settlement requests are private until approved, preserve the entry and close only its urgent request', async () => {
- const f = fixture();
- await f.apply(a);
- await f.apply(b);
- const e = await f.entry({urgent:true,urgentReason:'Просим уточнить сведения о выполнении согласованного заказа.'});
- const submit = 'entries/' + e.id + '/settlement';
- const worker = 'workers/' + e.workerId;
- assert.equal((await f.call(submit, {})).status, 409);
- await f.approve(e.id);
- assert.equal((await f.call(submit, {}, b)).status, 403);
- const message = 'Закрыто по договорённости, подробности для модератора.';
- const request = await f.call(submit, {message});
- assert.equal(request.status, 200);
- assert.equal((await f.call(submit, {})).status, 409);
- assert.equal((await f.call(worker, undefined, b)).data.entries[0].settlement, null);
- assert.equal((await f.call('moderation/settlements', undefined, b)).status, 403);
- assert.equal((await f.call('moderation/settlements', undefined, admin)).data[0].message, message);
- const decision = {id:request.data.id,status:'accepted'};
- assert.equal((await f.call('moderation/settlements', decision, admin)).status, 200);
- assert.equal((await f.call('moderation/settlements', decision, admin)).status, 409);
- const entry = (await f.call(worker, undefined, b)).data.entries[0];
- assert.equal(entry.status, 'approved');
- assert.equal(entry.settlement.status, 'accepted');
- assert.equal(entry.settlement.message, undefined);
- assert.equal(entry.urgent, false);
- assert.equal(entry.description, f.form().description);
- assert.equal((await f.call('registry?urgent=1', undefined, b)).data.total, 0);
- assert.equal((await f.call('notifications')).data.filter(n=>n.title.includes('урегулированная')).length, 1);
+test('author immediately resolves their own incident, closes urgency, and retries safely', async () => {
+ const f=fixture();await f.apply(a);await f.apply(b);
+ const e=await f.entry({urgent:true,urgentReason:'Просим уточнить сведения о выполнении согласованного заказа.'});
+ const path='entries/'+e.id+'/settlement';
+ assert.equal((await f.call(path,{},b)).status,403);
+ const first=await f.call(path,{message:'Стороны договорились о завершении спорного заказа.'});
+ assert.equal(first.status,200);assert.equal(first.data.status,'accepted');
+ const retry=await f.call(path,{});
+ assert.equal(retry.data.id,first.data.id);
+ const entry=(await f.call('workers/'+e.workerId,undefined,b)).data.entries[0];
+ assert.equal(entry.settlement.status,'accepted');assert.equal(entry.urgent,false);
+ assert.equal(entry.description,f.form().description);assert.equal(entry.settlement.message,undefined);
+ assert.equal((await f.call('moderation/settlements',undefined,admin)).data.length,0);
 });
 
 test('moderator can publish a pending entry as settled with no comment', async () => {
  const f = fixture();
  await f.apply(a);
  const e = await f.entry({urgent:true,urgentReason:'Просим уточнить сведения о выполнении согласованного заказа.'});
+ f.sql.prepare("UPDATE bl_entries SET status='pending',approved=NULL WHERE id=?").run(e.id);
  assert.equal((await f.call('entries/'+e.id+'/review', {status:'settled'}, admin)).status, 200);
  const entry = (await f.call('workers/'+e.workerId)).data.entries[0];
  assert.equal(entry.settlement.status, 'accepted');
@@ -105,14 +92,14 @@ test('moderator can publish a pending entry as settled with no comment', async (
 test('only designated email is administrator; anonymous and pending users cannot see registry',async()=>{const f=fixture();assert.equal((await f.call('session',undefined,admin)).data.admin,true);assert.equal((await f.call('session',undefined,a)).data.admin,false);assert.equal((await f.call('registry',undefined,null)).status,401);await f.apply(a,false);assert.equal((await f.call('registry')).status,403);assert.equal((await f.call('moderation/companies',undefined,a)).status,403)});
 test('company activation requires administrator; suspension revokes data access immediately',async()=>{const f=fixture();await f.apply(a,false);assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',reason:'An unauthorized company cannot activate itself.'},a)).status,403);await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true,reason:'Company registration and representative checked.'},admin);assert.equal((await f.call('registry')).status,200);await f.call('moderation/companies',{id:a.id,status:'suspended',reason:'Access suspended pending repeat verification.'},admin);assert.equal((await f.call('registry')).status,403)});
 test('birth date and phone are mandatory and calendar dates are validated',async()=>{const f=fixture();await f.apply();for(const change of [{birthday:''},{birthday:'1990-02-31'},{birthday:'2990-01-01'},{phone:''},{phone:'12'}])assert.equal((await f.call('entries',{...f.form(),...change})).status,400);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,0)});
-test('publication is global only after moderation and cannot be approved by company',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();assert.equal((await f.call('registry')).data.total,0);assert.equal((await f.call('workers/'+e.workerId,undefined,b)).status,404);assert.equal((await f.call('entries/'+e.id+'/review',{status:'approved',reason:'Trying to approve our own report.'})).status,403);await f.approve(e.id);assert.equal((await f.call('registry',undefined,b)).data.total,1);assert.equal((await f.call('workers/'+e.workerId,undefined,b)).status,200)});
-test('global identity prevents duplicate across companies; an addition preserves first report',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();await f.approve(e.id);const duplicate=await f.call('entries',f.form(),b);assert.equal(duplicate.status,409);assert.equal(duplicate.data.existingWorker.id,e.workerId);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,1);const addition=await f.entry({workerId:e.workerId,title:'Другой случай компании Б',description:'Вторая компания добавляет самостоятельное описание другого случая.'},b);assert.notEqual(addition.id,e.id);const authorView=(await f.call('workers/'+e.workerId)).data;assert.equal(authorView.entries.length,1);assert.equal(authorView.entries[0].description,f.form().description);await f.approve(addition.id);assert.equal((await f.call('workers/'+e.workerId)).data.entries.length,2)});
-test('in-flight duplicate does not disclose another company unpublished identity',async()=>{const f=fixture();await f.apply();await f.apply(b);await f.entry();const duplicate=await f.call('entries',f.form(),b);assert.equal(duplicate.status,409);assert.equal(duplicate.data.existingWorker,undefined);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,1)});
+test('verified companies publish immediately and company verification still gates access',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();assert.equal((await f.call('registry')).data.total,1);assert.equal((await f.call('workers/'+e.workerId,undefined,b)).status,200);assert.equal((await f.call('entries/'+e.id+'/review',{status:'approved',reason:'Trying to approve our own report.'})).status,403);await f.approve(e.id);assert.equal((await f.call('registry',undefined,b)).data.total,1);assert.equal((await f.call('workers/'+e.workerId,undefined,b)).status,200)});
+test('global identity prevents duplicate across companies; an addition preserves first report',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();await f.approve(e.id);const duplicate=await f.call('entries',f.form(),b);assert.equal(duplicate.status,409);assert.equal(duplicate.data.existingWorker.id,e.workerId);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,1);const addition=await f.entry({workerId:e.workerId,title:'Другой случай компании Б',description:'Вторая компания добавляет самостоятельное описание другого случая.'},b);assert.notEqual(addition.id,e.id);const authorView=(await f.call('workers/'+e.workerId)).data;assert.equal(authorView.entries.length,2);assert.ok(authorView.entries.some(row=>row.description===f.form().description));await f.approve(addition.id);assert.equal((await f.call('workers/'+e.workerId)).data.entries.length,2)});
+test('in-flight duplicate does not disclose another company unpublished identity',async()=>{const f=fixture();await f.apply();await f.apply(b);const pending=await f.entry();f.sql.prepare("UPDATE bl_entries SET status='pending',approved=NULL WHERE id=?").run(pending.id);const duplicate=await f.call('entries',f.form(),b);assert.equal(duplicate.status,409);assert.equal(duplicate.data.existingWorker,undefined);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,1)});
 test('global search supports name, normalized telephone, and birthday',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();await f.approve(e.id);for(const query of ['тестовый','0500009991','1990-03-15']){const r=await f.call('registry?q='+encodeURIComponent(query),undefined,b);assert.equal(r.status,200);assert.equal(r.data.total,1)}assert.equal((await f.call('registry?birthday=1990-03-15',undefined,b)).data.total,1);assert.equal((await f.call('registry?birthday=1991-03-15',undefined,b)).data.total,0)});
-test('urgent internal request requires a reason and moderation, then expires',async()=>{const f=fixture();await f.apply();await f.apply(b);assert.equal((await f.call('entries',{...f.form(),urgent:true,urgentReason:'short'})).status,400);const e=await f.entry({urgent:true,urgentReason:'Просим сообщить сведения о выполнении согласованного заказа.'});assert.equal((await f.call('registry?urgent=1',undefined,b)).data.total,0);await f.approve(e.id);assert.equal((await f.call('registry?urgent=1',undefined,b)).data.total,1);assert.equal((await f.call('entries/'+e.id+'/resolve-urgent',{},b)).status,403);f.sql.prepare("UPDATE bl_entries SET urgent_until='2000-01-01' WHERE id=?").run(e.id);assert.equal((await f.call('registry?urgent=1',undefined,b)).data.total,0)});
+test('urgent internal request publishes immediately, requires a reason, and expires',async()=>{const f=fixture();await f.apply();await f.apply(b);assert.equal((await f.call('entries',{...f.form(),urgent:true,urgentReason:'short'})).status,400);const e=await f.entry({urgent:true,urgentReason:'Просим сообщить сведения о выполнении согласованного заказа.'});assert.equal((await f.call('registry?urgent=1',undefined,b)).data.total,1);await f.approve(e.id);assert.equal((await f.call('registry?urgent=1',undefined,b)).data.total,1);assert.equal((await f.call('entries/'+e.id+'/resolve-urgent',{},b)).status,403);f.sql.prepare("UPDATE bl_entries SET urgent_until='2000-01-01' WHERE id=?").run(e.id);assert.equal((await f.call('registry?urgent=1',undefined,b)).data.total,0)});
 test('contacts import is private, renaming is separate from global worker, birthday can be completed later',async()=>{const f=fixture();await f.apply();await f.apply(b);const r=await f.call('contacts',{source:'google-csv',items:[{name:'Рабочее имя контакта',phone:'+972500009991',birthday:''},{name:'Другой контакт',phone:'+972500009992',birthday:'1988-01-01'}]});assert.equal(r.data.created,2);assert.equal((await f.call('contacts',undefined,b)).data.length,0);assert.equal((await f.call('registry')).data.total,0);const c=(await f.call('contacts')).data.find(c=>!c.birthday);assert.equal((await f.call('contacts/'+c.id,{name:'Исправленное имя',phone:c.phone,birthday:'1990-03-15'})).status,200);assert.equal((await f.call('contacts?q='+encodeURIComponent('исправленное'))).data.length,1);assert.equal((await f.call('contacts/'+c.id,{name:'Чужое изменение',phone:c.phone,birthday:'1990-03-15'},b)).status,404)});
 test('reimport does not create repeated contacts or overwrite edited names',async()=>{const f=fixture();await f.apply();const payload={source:'google-csv',items:[{name:'Имя из Google',phone:'0500001234',birthday:'1990-01-01'}]};await f.call('contacts',payload);const c=(await f.call('contacts')).data[0];await f.call('contacts/'+c.id,{name:'Имя в BList',phone:c.phone,birthday:c.birthday});const again=await f.call('contacts',payload);assert.equal(again.data.created,0);assert.equal((await f.call('contacts')).data[0].name,'Имя в BList')});
-test('materials require active access and remain hidden until approval',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();const fd=new FormData();fd.append('file',new File(['test material'],'test.txt',{type:'text/plain'}));assert.equal((await f.call('entries/'+e.id+'/materials',fd)).status,200);const file=f.sql.prepare('SELECT id FROM bl_materials').get();assert.equal((await f.call('materials/'+file.id,undefined,b)).status,404);await f.approve(e.id);assert.equal((await f.call('materials/'+file.id,undefined,b)).status,200);assert.equal((await f.call('materials/'+file.id,undefined,null)).status,401)});
+test('materials on published entries are available only to active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();const fd=new FormData();fd.append('file',new File(['test material'],'test.txt',{type:'text/plain'}));assert.equal((await f.call('entries/'+e.id+'/materials',fd)).status,200);const file=f.sql.prepare('SELECT id FROM bl_materials').get();assert.equal((await f.call('materials/'+file.id,undefined,b)).status,200);await f.approve(e.id);assert.equal((await f.call('materials/'+file.id,undefined,b)).status,200);assert.equal((await f.call('materials/'+file.id,undefined,null)).status,401)});
 test('daily digest is idempotent, has no birth dates or phones, sends only to active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);await f.apply(outsider,false);const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const first=await prepareDigest(f.env);assert.equal(first.companies,2);assert.equal(first.entries,1);assert.equal(first.pending.length,2);await prepareDigest(f.env);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_digests').get().n,2);assert.equal(f.sql.prepare("SELECT count(*) AS n FROM bl_notifications WHERE kind='daily'").get().n,2);const claimed=await claimEmail(f.env,first.pending[0].id);assert.equal(claimed.claimed,true);assert.ok(!claimed.text.includes('1990-03-15'));assert.ok(!claimed.text.includes('972500009991'));assert.equal((await claimEmail(f.env,first.pending[0].id)).claimed,false);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'test-message-id'})).ok,true);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'repeat'})).ok,false)});
 test('queued email cannot be claimed after company suspension',async()=>{const f=fixture();await f.apply();const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const digest=await prepareDigest(f.env);f.sql.prepare("UPDATE bl_companies SET status='suspended' WHERE id=?").run(a.id);assert.equal((await claimEmail(f.env,digest.pending[0].id)).claimed,false)});
 test('MCP daily writer rejects non-administrator',async()=>{const f=fixture();await f.apply();const req=()=>new Request('https://blist.test/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'blist_prepare_daily_digest',arguments:{}}})});const denied=await (await handleMcp(req(),f.env,a)).json();assert.equal(denied.result.isError,true);const allowed=await (await handleMcp(req(),f.env,admin)).json();assert.equal(allowed.result.isError,undefined)});
@@ -124,3 +111,42 @@ test('phone picker rows preserve selected names and do not invent birthdays',()=
 test('cross-origin mutations are rejected',async()=>{const f=fixture();await f.apply();assert.equal((await f.call('contacts',{items:[{name:'Test',phone:'0500001111'}]},a,{origin:'https://evil.test'})).status,403)});
 test('resubmitting the same client request does not create a second entry',async()=>{const f=fixture();await f.apply();const body={...f.form(),requestId:crypto.randomUUID()};const first=await f.call('entries',body),second=await f.call('entries',body);assert.equal(first.status,200);assert.equal(second.status,200);assert.equal(first.data.id,second.data.id);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_entries').get().n,1)});
 test('only administrator can correct shared name while preserving company entries',async()=>{const f=fixture();await f.apply();const e=await f.entry();await f.approve(e.id);const change={...f.form(),name:'Исправленное имя работника'};assert.equal((await f.call('workers/'+e.workerId+'/update',change,a)).status,403);assert.equal((await f.call('workers/'+e.workerId+'/update',change,admin)).status,200);const w=(await f.call('workers/'+e.workerId)).data;assert.equal(w.name,change.name);assert.equal(w.entries[0].description,f.form().description)});
+
+test('publication filter checks texts before writing and preserves ordinary names',async()=>{
+ for(const text of ['ХУЙ','пиздец','х у й','бл*дь','fuck','זונה'])assert.equal(hasProfanity(text),true,text);
+ for(const text of ['Сухов','Бляшкин','Страховая компания','Документ подписан','שלום'])assert.equal(hasProfanity(text),false,text);
+ const f=fixture();await f.apply();
+ const blocked=await f.call('entries',{...f.form(),description:'Этот сотрудник ведет себя как мудак и сорвал заказ.'});
+ assert.equal(blocked.status,400);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,0);
+ const e=await f.entry();
+ assert.equal((await f.call('entries/'+e.id+'/settlement',{message:'fuck'})).status,400);
+ assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_settlements').get().n,0);
+});
+
+test('acquaintance confirmation is company-scoped, reversible, and requires active access',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(b);await f.apply(outsider,false);
+ const e=await f.entry(),path='workers/'+e.workerId+'/acquaintance';
+ assert.equal((await f.call(path,{known:true},outsider)).status,403);
+ assert.equal((await f.call(path,{known:true},b)).status,200);
+ assert.equal((await f.call(path,{known:true},b)).status,200);
+ let w=(await f.call('workers/'+e.workerId,undefined,b)).data;
+ assert.equal(w.knownByMe,true);assert.equal(w.acquaintances.length,1);
+ assert.equal((await f.call('workers/'+e.workerId)).data.knownByMe,false);
+ await f.call(path,{known:false},a);
+ assert.equal((await f.call('workers/'+e.workerId)).data.acquaintances.length,1);
+ f.sql.prepare("UPDATE bl_companies SET status='suspended' WHERE id=?").run(b.id);
+ assert.equal((await f.call('workers/'+e.workerId)).data.acquaintances.length,0);
+ f.sql.prepare("UPDATE bl_companies SET status='active' WHERE id=?").run(b.id);
+ await f.call(path,{known:false},b);
+ assert.equal((await f.call('workers/'+e.workerId)).data.acquaintances.length,0);
+});
+
+test('new publications create immediate notifications once for active companies',async()=>{
+ const f=fixture();await f.apply(a);await f.apply(b);await f.apply(outsider,false);
+ const body={...f.form(),requestId:crypto.randomUUID()};
+ const first=await f.call('entries',body);await f.call('entries',body);
+ assert.equal(first.data.status,'approved');
+ const notices=(await f.call('notifications',undefined,b)).data;
+ assert.equal(notices.length,1);assert.equal(JSON.parse(notices[0].body).workerId,first.data.workerId);
+ assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_notifications WHERE company=?').get(outsider.id).n,0);
+});

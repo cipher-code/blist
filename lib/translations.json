@@ -1,0 +1,1210 @@
+{
+  "Чёрный список": {
+    "en": "Blacklist",
+    "he": "רשימה שחורה"
+  },
+  "Мои записи": {
+    "en": "My reports",
+    "he": "הדיווחים שלי"
+  },
+  "Мои контакты": {
+    "en": "My contacts",
+    "he": "אנשי הקשר שלי"
+  },
+  "Уведомления": {
+    "en": "Notifications",
+    "he": "התראות"
+  },
+  "Проверка компаний": {
+    "en": "Company verification",
+    "he": "אימות חברות"
+  },
+  "Модерация записей": {
+    "en": "Report review",
+    "he": "בדיקת דיווחים"
+  },
+  "Ежедневная рассылка": {
+    "en": "Daily email digest",
+    "he": "סיכום יומי בדוא״ל"
+  },
+  "На проверке": {
+    "en": "Pending review",
+    "he": "ממתין לבדיקה"
+  },
+  "Опубликовано": {
+    "en": "Published",
+    "he": "פורסם"
+  },
+  "Урегулировано": {
+    "en": "Resolved",
+    "he": "הוסדר"
+  },
+  "Отклонено": {
+    "en": "Rejected",
+    "he": "נדחה"
+  },
+  "Проверена": {
+    "en": "Verified",
+    "he": "מאומתת"
+  },
+  "Доступ приостановлен": {
+    "en": "Access suspended",
+    "he": "הגישה הושעתה"
+  },
+  "Отправлено": {
+    "en": "Sent",
+    "he": "נשלח"
+  },
+  "Отправляется": {
+    "en": "Sending",
+    "he": "נשלח כעת"
+  },
+  "Ошибка": {
+    "en": "Error",
+    "he": "שגיאה"
+  },
+  "Требует проверки": {
+    "en": "Needs review",
+    "he": "נדרשת בדיקה"
+  },
+  "Не удалось выполнить запрос": {
+    "en": "Request failed",
+    "he": "הבקשה נכשלה"
+  },
+  "Выберите файл до 5 МБ": {
+    "en": "Choose a file up to 5 MB",
+    "he": "בחרו קובץ עד 5 מגה"
+  },
+  "Контактов в файле не найдено": {
+    "en": "No contacts found in this file",
+    "he": "לא נמצאו אנשי קשר בקובץ"
+  },
+  "Выберите нужные контакты": {
+    "en": "Select contacts",
+    "he": "בחרו אנשי קשר"
+  },
+  "Импортируйте не более 1000 контактов за один раз": {
+    "en": "Import up to 1,000 contacts at a time",
+    "he": "ניתן לייבא עד 1,000 אנשי קשר בכל פעם"
+  },
+  "Загружаем кабинет…": {
+    "en": "Loading your account…",
+    "he": "החשבון נטען…"
+  },
+  "Чёрный список компаний": {
+    "en": "Company blacklist",
+    "he": "רשימה שחורה לחברות"
+  },
+  "BLIST / ГРУЗЧИКИ И ВОДИТЕЛИ": {
+    "en": "BLIST / MOVERS AND DRIVERS",
+    "he": "BLIST / סבלים ונהגים"
+  },
+  "Чёрный список работников": {
+    "en": "Worker blacklist",
+    "he": "רשימה שחורה של עובדים"
+  },
+  "Проверенные компании сразу публикуют записи о своём опыте сотрудничества.": {
+    "en": "Verified companies publish reports about their working experience immediately.",
+    "he": "חברות מאומתות מפרסמות מיד דיווחים על ניסיון העבודה שלהן."
+  },
+  "Войти с ChatGPT": {
+    "en": "Sign in with ChatGPT",
+    "he": "כניסה עם ChatGPT"
+  },
+  "База доступна только проверенным компаниям.": {
+    "en": "Access is available to verified companies.",
+    "he": "הגישה זמינה לחברות מאומתות."
+  },
+  "Выйти": {
+    "en": "Sign out",
+    "he": "יציאה"
+  },
+  "Проверка компании": {
+    "en": "Verify company",
+    "he": "אימות חברה"
+  },
+  "Подключить компанию": {
+    "en": "Register company",
+    "he": "רישום חברה"
+  },
+  "Вы вошли как": {
+    "en": "Signed in as",
+    "he": "מחוברים בתור"
+  },
+  "Номер компании": {
+    "en": "Company number",
+    "he": "מספר חברה"
+  },
+  "Документ получен": {
+    "en": "Document received",
+    "he": "המסמך התקבל"
+  },
+  "Подтвердите номер компании": {
+    "en": "Confirm company number",
+    "he": "אמתו את מספר החברה"
+  },
+  "Администратор проверит документ. После этого здесь появится решение.": {
+    "en": "An administrator will check the document. The decision will appear here.",
+    "he": "מנהל יבדוק את המסמך. ההחלטה תופיע כאן."
+  },
+  "Отправьте боту фото или PDF квитанции (קבלה) либо фактуры (חשבונית). Номер компании должен быть виден. Сумму и данные клиента можно закрыть.": {
+    "en": "Send the bot a photo or PDF receipt or invoice showing the company number. You may hide the amount and client details.",
+    "he": "שלחו לבוט תמונה או PDF של קבלה או חשבונית עם מספר החברה. ניתן להסתיר את הסכום ואת פרטי הלקוח."
+  },
+  "Открыть Telegram-бота": {
+    "en": "Open Telegram bot",
+    "he": "פתיחת הבוט בטלגרם"
+  },
+  "Бот пока не подключён. Заявка сохранена. Ссылка появится здесь после подключения.": {
+    "en": "The bot is awaiting connection. Your application is saved. The link will appear here when connected.",
+    "he": "הבוט ממתין לחיבור. הבקשה נשמרה. הקישור יופיע כאן לאחר החיבור."
+  },
+  "Код заявки": {
+    "en": "Application code",
+    "he": "קוד בקשה"
+  },
+  "Обновить статус": {
+    "en": "Refresh status",
+    "he": "עדכון סטטוס"
+  },
+  "Название компании": {
+    "en": "Company name",
+    "he": "שם חברה"
+  },
+  "Номер компании (ח״פ или עוסק מורשה)": {
+    "en": "Company number (company or licensed business)",
+    "he": "מספר חברה או עוסק מורשה"
+  },
+  "Рабочий телефон": {
+    "en": "Business phone",
+    "he": "טלפון עסקי"
+  },
+  "После подачи заявки отправьте документ с номером компании через Telegram.": {
+    "en": "After applying, send a document showing your company number through Telegram.",
+    "he": "לאחר הגשת הבקשה שלחו בטלגרם מסמך המציג את מספר החברה."
+  },
+  "Создать заявку": {
+    "en": "Create application",
+    "he": "יצירת בקשה"
+  },
+  "К содержимому": {
+    "en": "Skip to content",
+    "he": "דילוג לתוכן"
+  },
+  "К": {
+    "en": "C",
+    "he": "ח"
+  },
+  "Администратор": {
+    "en": "Administrator",
+    "he": "מנהל"
+  },
+  "Управление BList": {
+    "en": "BList management",
+    "he": "ניהול BList"
+  },
+  "Компания проверена": {
+    "en": "Company verified",
+    "he": "החברה אומתה"
+  },
+  "Навигация": {
+    "en": "Navigation",
+    "he": "ניווט"
+  },
+  "ЧЁРНЫЙ СПИСОК": {
+    "en": "BLACKLIST",
+    "he": "רשימה שחורה"
+  },
+  "АДМИНИСТРАТОР": {
+    "en": "ADMINISTRATION",
+    "he": "ניהול"
+  },
+  "Компании": {
+    "en": "Companies",
+    "he": "חברות"
+  },
+  "Модерация": {
+    "en": "Review",
+    "he": "בדיקה"
+  },
+  "Ежедневная сводка": {
+    "en": "Daily digest",
+    "he": "סיכום יומי"
+  },
+  "ДН": {
+    "en": "DN",
+    "he": "דנ"
+  },
+  "Кабинет компании": {
+    "en": "Company account",
+    "he": "חשבון חברה"
+  },
+  "Открыть меню": {
+    "en": "Open menu",
+    "he": "פתיחת תפריט"
+  },
+  "Доступ проверенным компаниям": {
+    "en": "Verified companies only",
+    "he": "לחברות מאומתות"
+  },
+  "Непрочитанные уведомления": {
+    "en": "Unread notifications",
+    "he": "התראות שלא נקראו"
+  },
+  "КАБИНЕТ КОМПАНИИ": {
+    "en": "COMPANY ACCOUNT",
+    "he": "חשבון חברה"
+  },
+  "Глобальный поиск по записям всех проверенных компаний.": {
+    "en": "Search reports from all verified companies.",
+    "he": "חיפוש בדיווחים של כל החברות המאומתות."
+  },
+  "Ваши записи и дополнения публикуются сразу.": {
+    "en": "Your reports and additions are published immediately.",
+    "he": "הדיווחים והעדכונים שלכם מתפרסמים מיד."
+  },
+  "Личные контакты вашей компании. Сначала выберите человека, затем подготовьте запись.": {
+    "en": "Your company's private contacts. Select a person, then prepare a report.",
+    "he": "אנשי הקשר הפרטיים של החברה. בחרו אדם והכינו דיווח."
+  },
+  "Новые публикации и ежедневные сводки.": {
+    "en": "New publications and daily digests.",
+    "he": "פרסומים חדשים וסיכומים יומיים."
+  },
+  "Проверьте реквизиты и представителя перед активацией компании.": {
+    "en": "Check company details and representative before activation.",
+    "he": "בדקו את פרטי החברה ואת הנציג לפני הפעלה."
+  },
+  "История записей и ранее поданные запросы.": {
+    "en": "Report history and earlier requests.",
+    "he": "היסטוריית דיווחים ובקשות קודמות."
+  },
+  "Ежедневные уведомления в кабинетах и отправка писем компаниям.": {
+    "en": "Daily account notifications and company emails.",
+    "he": "התראות יומיות בחשבון ודוא״ל לחברות."
+  },
+  "Импорт контактов": {
+    "en": "Import contacts",
+    "he": "ייבוא אנשי קשר"
+  },
+  "Добавить работника": {
+    "en": "Add worker",
+    "he": "הוספת עובד"
+  },
+  "Закрыть ошибку": {
+    "en": "Dismiss error",
+    "he": "סגירת שגיאה"
+  },
+  "работников в чёрном списке": {
+    "en": "workers in the blacklist",
+    "he": "עובדים ברשימה השחורה"
+  },
+  "срочных запросов": {
+    "en": "urgent requests",
+    "he": "בקשות דחופות"
+  },
+  "Вся база": {
+    "en": "All records",
+    "he": "כל הרשומות"
+  },
+  "Срочный розыск": {
+    "en": "Urgent inquiry",
+    "he": "בקשת מידע דחופה"
+  },
+  "Глобальный поиск работников": {
+    "en": "Search workers globally",
+    "he": "חיפוש עובדים בכל הרשימה"
+  },
+  "Имя, телефон или дата рождения": {
+    "en": "Name, phone or date of birth",
+    "he": "שם, טלפון או תאריך לידה"
+  },
+  "Дата рождения": {
+    "en": "Date of birth",
+    "he": "תאריך לידה"
+  },
+  "Фильтр по дате рождения": {
+    "en": "Filter by date of birth",
+    "he": "סינון לפי תאריך לידה"
+  },
+  "Сбросить": {
+    "en": "Reset",
+    "he": "איפוס"
+  },
+  "Работник": {
+    "en": "Worker",
+    "he": "עובד"
+  },
+  "Телефон": {
+    "en": "Phone",
+    "he": "טלפון"
+  },
+  "Записей": {
+    "en": "Reports",
+    "he": "דיווחים"
+  },
+  "Последняя публикация": {
+    "en": "Latest publication",
+    "he": "פרסום אחרון"
+  },
+  "Срочный запрос сведений": {
+    "en": "Urgent information request",
+    "he": "בקשת מידע דחופה"
+  },
+  "Дополнить": {
+    "en": "Add information",
+    "he": "הוספת מידע"
+  },
+  "Совпадений нет": {
+    "en": "No matches",
+    "he": "אין התאמות"
+  },
+  "В чёрном списке пока нет работников": {
+    "en": "No workers in the blacklist yet",
+    "he": "עדיין אין עובדים ברשימה השחורה"
+  },
+  "Сохранённые записи сразу появляются здесь.": {
+    "en": "Saved reports appear here immediately.",
+    "he": "דיווחים שנשמרו מופיעים כאן מיד."
+  },
+  "Найдено:": {
+    "en": "Found",
+    "he": "נמצאו"
+  },
+  "Назад": {
+    "en": "Previous",
+    "he": "הקודם"
+  },
+  "Далее": {
+    "en": "Next",
+    "he": "הבא"
+  },
+  "«Срочный розыск» — запрос сведений у компаний. Он публикуется сразу.": {
+    "en": "An urgent inquiry requests information from companies and is published immediately.",
+    "he": "בקשה דחופה נועדה לקבלת מידע מחברות ומתפרסמת מיד."
+  },
+  "Открыть": {
+    "en": "Open",
+    "he": "פתיחה"
+  },
+  "У вас ещё нет записей": {
+    "en": "No reports yet",
+    "he": "עדיין אין דיווחים"
+  },
+  "Добавьте работника или дополните существующую карточку.": {
+    "en": "Add a worker or add information to an existing profile.",
+    "he": "הוסיפו עובד או מידע לכרטיס קיים."
+  },
+  "Поиск по контактам": {
+    "en": "Search contacts",
+    "he": "חיפוש אנשי קשר"
+  },
+  "Имя или телефон в ваших контактах": {
+    "en": "Contact name or phone",
+    "he": "שם איש קשר או טלפון"
+  },
+  "Контактов:": {
+    "en": "Contacts",
+    "he": "אנשי קשר"
+  },
+  "Имя в BList": {
+    "en": "Name in BList",
+    "he": "שם ב־BList"
+  },
+  "Источник": {
+    "en": "Source",
+    "he": "מקור"
+  },
+  "Не указан": {
+    "en": "Not provided",
+    "he": "לא צוין"
+  },
+  "Нужно заполнить": {
+    "en": "Required",
+    "he": "יש להשלים"
+  },
+  "Подготовить запись": {
+    "en": "Prepare report",
+    "he": "הכנת דיווח"
+  },
+  "Контакты не найдены": {
+    "en": "No contacts found",
+    "he": "לא נמצאו אנשי קשר"
+  },
+  "Импортируйте нужных людей из файла или адресной книги телефона.": {
+    "en": "Import selected contacts from a file or your phone.",
+    "he": "ייבאו אנשי קשר נבחרים מקובץ או מהטלפון."
+  },
+  "Изменение имени здесь меняет только контакт в BList. В Google и телефоне данные остаются прежними.": {
+    "en": "Changing a name here only updates the BList contact. Your Google and phone contacts retain their names.",
+    "he": "שינוי השם כאן מעדכן את איש הקשר ב־BList בלבד. אנשי הקשר בגוגל ובטלפון שומרים על שמם."
+  },
+  "Отметить прочитанными": {
+    "en": "Mark as read",
+    "he": "סימון כנקרא"
+  },
+  "Новых записей:": {
+    "en": "New reports",
+    "he": "דיווחים חדשים"
+  },
+  ". Срочных запросов:": {
+    "en": "Urgent requests",
+    "he": "בקשות דחופות"
+  },
+  "Новых уведомлений нет": {
+    "en": "No new notifications",
+    "he": "אין התראות חדשות"
+  },
+  "Здесь будут решения по вашим записям и ежедневные сводки.": {
+    "en": "Updates to your reports and daily digests appear here.",
+    "he": "עדכונים לדיווחים וסיכומים יומיים יופיעו כאן."
+  },
+  "Telegram для проверки компаний": {
+    "en": "Telegram company verification",
+    "he": "אימות חברות בטלגרם"
+  },
+  "Приём документов в Telegram": {
+    "en": "Documents via Telegram",
+    "he": "מסמכים בטלגרם"
+  },
+  "Бот подключён.": {
+    "en": "Bot connected.",
+    "he": "הבוט מחובר."
+  },
+  "Открыть бота": {
+    "en": "Open bot",
+    "he": "פתיחת הבוט"
+  },
+  "Подключите бот к сайту.": {
+    "en": "Connect the bot to the site.",
+    "he": "חברו את הבוט לאתר."
+  },
+  "Заявки сохраняются. Для приёма документов нужно настроить бота и закрытый канал.": {
+    "en": "Applications are saved. Set up the bot and private channel to receive documents.",
+    "he": "הבקשות נשמרות. הגדירו בוט וערוץ פרטי לקבלת מסמכים."
+  },
+  "Telegram-бот подключён": {
+    "en": "Telegram bot connected",
+    "he": "הבוט בטלגרם מחובר"
+  },
+  "Проверить и обновить подключение": {
+    "en": "Check and reconnect",
+    "he": "בדיקה וחיבור מחדש"
+  },
+  "Подключить Telegram-бота": {
+    "en": "Connect Telegram bot",
+    "he": "חיבור הבוט בטלגרם"
+  },
+  "Рег. №": {
+    "en": "Registration no.",
+    "he": "מספר רישום"
+  },
+  "Ожидается документ": {
+    "en": "Awaiting document",
+    "he": "ממתין למסמך"
+  },
+  "Рассмотреть": {
+    "en": "Review application",
+    "he": "בדיקת בקשה"
+  },
+  "Заявок компаний пока нет": {
+    "en": "No company applications yet",
+    "he": "עדיין אין בקשות של חברות"
+  },
+  "Компании подают заявку после входа в сервис.": {
+    "en": "Companies apply after signing in.",
+    "he": "חברות מגישות בקשה לאחר כניסה."
+  },
+  "Запросы на урегулирование": {
+    "en": "Resolution requests",
+    "he": "בקשות להסדרה"
+  },
+  "Рассмотреть запрос": {
+    "en": "Review request",
+    "he": "בדיקת בקשה"
+  },
+  "Запросов на урегулирование нет": {
+    "en": "No resolution requests",
+    "he": "אין בקשות להסדרה"
+  },
+  "Записи": {
+    "en": "Reports",
+    "he": "דיווחים"
+  },
+  "Запрошен срочный розыск": {
+    "en": "Urgent inquiry requested",
+    "he": "התבקשה בקשת מידע דחופה"
+  },
+  "Дополнение": {
+    "en": "Addition",
+    "he": "עדכון"
+  },
+  "Новый работник": {
+    "en": "New worker",
+    "he": "עובד חדש"
+  },
+  "Решение": {
+    "en": "Decision",
+    "he": "החלטה"
+  },
+  "Очередь модерации пуста": {
+    "en": "No reports to review",
+    "he": "אין דיווחים לבדיקה"
+  },
+  "Новые записи появятся здесь.": {
+    "en": "New reports appear here.",
+    "he": "דיווחים חדשים יופיעו כאן."
+  },
+  "Ежедневно в 09:00 · Израиль": {
+    "en": "Daily at 09:00 · Israel",
+    "he": "מדי יום ב־09:00 · ישראל"
+  },
+  "Сводка содержит публикации предыдущего дня. Компании получают уведомление в кабинете и письмо со ссылкой на закрытую базу. Даты рождения и телефоны в email не включаются.": {
+    "en": "The digest covers the previous day's publications. Companies receive an account notification and an email link. Birth dates and phone numbers stay in the account.",
+    "he": "הסיכום כולל פרסומים מהיום הקודם. החברות מקבלות התראה בחשבון וקישור בדוא״ל. תאריכי לידה ומספרי טלפון מוצגים בחשבון."
+  },
+  "Обновить состояние": {
+    "en": "Refresh status",
+    "he": "עדכון מצב"
+  },
+  "Последние сводки": {
+    "en": "Recent digests",
+    "he": "סיכומים אחרונים"
+  },
+  "Записей:": {
+    "en": "Reports",
+    "he": "דיווחים"
+  },
+  "· Компаний:": {
+    "en": "Companies",
+    "he": "חברות"
+  },
+  "Сводки пока не формировались": {
+    "en": "No digests yet",
+    "he": "עדיין אין סיכומים"
+  },
+  "Первые результаты появятся после запуска ежедневной задачи.": {
+    "en": "Results appear after the daily task runs.",
+    "he": "התוצאות יופיעו לאחר הפעלת המשימה היומית."
+  },
+  "Доставка email": {
+    "en": "Email delivery",
+    "he": "משלוח דוא״ל"
+  },
+  "· Новых записей:": {
+    "en": "New reports",
+    "he": "דיווחים חדשים"
+  },
+  "Писем в очереди нет": {
+    "en": "Email queue is empty",
+    "he": "תור הדוא״ל ריק"
+  },
+  "Письма формируются при наличии новых публикаций.": {
+    "en": "Emails are prepared when there are new publications.",
+    "he": "דוא״ל מוכן כאשר יש פרסומים חדשים."
+  },
+  "Чёрный список для проверенных компаний": {
+    "en": "Blacklist for verified companies",
+    "he": "רשימה שחורה לחברות מאומתות"
+  },
+  "Правила": {
+    "en": "Rules",
+    "he": "כללים"
+  },
+  "ОБЩАЯ КАРТОЧКА": {
+    "en": "WORKER PROFILE",
+    "he": "כרטיס עובד"
+  },
+  "Закрыть карточку": {
+    "en": "Close profile",
+    "he": "סגירת כרטיס"
+  },
+  "Подтверждения знакомства": {
+    "en": "Acquaintance confirmations",
+    "he": "אישורי היכרות"
+  },
+  "Знакомство подтверждают компании": {
+    "en": "Companies confirming acquaintance",
+    "he": "חברות המאשרות היכרות"
+  },
+  "Подтверждений:": {
+    "en": "Confirmations",
+    "he": "אישורים"
+  },
+  "Подтверждение означает знакомство с человеком и само по себе не подтверждает описанный случай.": {
+    "en": "This confirms acquaintance with the person. It does not independently verify the reported incident.",
+    "he": "האישור מעיד על היכרות עם האדם ואינו מאמת כשלעצמו את האירוע המדווח."
+  },
+  "Отозвать подтверждение": {
+    "en": "Withdraw confirmation",
+    "he": "ביטול אישור"
+  },
+  "Знаком с человеком": {
+    "en": "I know this person",
+    "he": "אני מכיר את האדם"
+  },
+  "Добавить дополнение": {
+    "en": "Add a report",
+    "he": "הוספת דיווח"
+  },
+  "Исправить данные": {
+    "en": "Correct details",
+    "he": "תיקון פרטים"
+  },
+  "Срочный розыск · запрос сведений": {
+    "en": "Urgent information inquiry",
+    "he": "בקשת מידע דחופה"
+  },
+  "До": {
+    "en": "Until",
+    "he": "עד"
+  },
+  "Добавить сведения": {
+    "en": "Add information",
+    "he": "הוספת מידע"
+  },
+  "Срочный запрос закрыт": {
+    "en": "Urgent inquiry closed",
+    "he": "הבקשה הדחופה נסגרה"
+  },
+  "Закрыть срочный запрос": {
+    "en": "Close urgent inquiry",
+    "he": "סגירת הבקשה הדחופה"
+  },
+  "Срочный запрос ожидает решения администратора.": {
+    "en": "Earlier urgent inquiry awaits administrator review.",
+    "he": "בקשת מידע קודמת ממתינה לבדיקת מנהל."
+  },
+  "Отметка об урегулировании от": {
+    "en": "Marked resolved on",
+    "he": "סומן כהוסדר בתאריך"
+  },
+  "Запрос на урегулирование на проверке.": {
+    "en": "Earlier resolution request awaits review.",
+    "he": "בקשת הסדרה קודמת ממתינה לבדיקה."
+  },
+  "Запрос на урегулирование отклонён.": {
+    "en": "Resolution request rejected.",
+    "he": "בקשת ההסדרה נדחתה."
+  },
+  "Отметить урегулирование": {
+    "en": "Mark as resolved",
+    "he": "סימון כהוסדר"
+  },
+  "Решение администратора": {
+    "en": "Administrator decision",
+    "he": "החלטת מנהל"
+  },
+  "Материал добавлен": {
+    "en": "Attachment added",
+    "he": "הקובץ צורף"
+  },
+  "Принять решение": {
+    "en": "Make decision",
+    "he": "קבלת החלטה"
+  },
+  "BLIST / КАБИНЕТ": {
+    "en": "BLIST / ACCOUNT",
+    "he": "BLIST / חשבון"
+  },
+  "Дополнение к карточке": {
+    "en": "Add to profile",
+    "he": "עדכון כרטיס"
+  },
+  "Изменить контакт в BList": {
+    "en": "Edit BList contact",
+    "he": "עריכת איש קשר ב־BList"
+  },
+  "Модерация записи": {
+    "en": "Review report",
+    "he": "בדיקת דיווח"
+  },
+  "Урегулирование ситуации": {
+    "en": "Resolve incident",
+    "he": "הסדרת אירוע"
+  },
+  "Рассмотреть урегулирование": {
+    "en": "Review resolution",
+    "he": "בדיקת הסדרה"
+  },
+  "Исправить общую карточку": {
+    "en": "Correct shared profile",
+    "he": "תיקון הכרטיס המשותף"
+  },
+  "Правила публикации и добавления в базу": {
+    "en": "Publication and database rules",
+    "he": "כללי פרסום והוספה למאגר"
+  },
+  "Закрыть окно": {
+    "en": "Close dialog",
+    "he": "סגירת חלון"
+  },
+  "Проверьте файл перед загрузкой": {
+    "en": "Check the attachment before uploading",
+    "he": "בדקו את הקובץ לפני העלאה"
+  },
+  "Запись опубликована, но файл не загрузился:": {
+    "en": "The report was published, but the attachment failed",
+    "he": "הדיווח פורסם אך צירוף הקובץ נכשל"
+  },
+  "Запись опубликована в чёрном списке.": {
+    "en": "Published in the blacklist.",
+    "he": "פורסם ברשימה השחורה."
+  },
+  "Фамилия и имя": {
+    "en": "Full name",
+    "he": "שם מלא"
+  },
+  "Дата рождения — обязательно": {
+    "en": "Date of birth — required",
+    "he": "תאריך לידה — חובה"
+  },
+  "Телефон — обязательно": {
+    "en": "Phone — required",
+    "he": "טלפון — חובה"
+  },
+  "Причина записи / название случая": {
+    "en": "Reason / incident title",
+    "he": "סיבה או כותרת האירוע"
+  },
+  "Дата случая": {
+    "en": "Incident date",
+    "he": "תאריך האירוע"
+  },
+  "Описание случая": {
+    "en": "Incident description",
+    "he": "תיאור האירוע"
+  },
+  "Что произошло, какой заказ и чем подтверждается сотрудничество": {
+    "en": "What happened, which job, and what confirms the working relationship",
+    "he": "מה קרה, באיזו עבודה ומה מאשר את הקשר המקצועי"
+  },
+  "Срочный розыск — запросить сведения у компаний": {
+    "en": "Urgent inquiry — request information from companies",
+    "he": "בקשת מידע דחופה מחברות"
+  },
+  "Какие сведения нужны и почему срочно": {
+    "en": "What information is needed and why it is urgent",
+    "he": "איזה מידע נדרש ומדוע הוא דחוף"
+  },
+  "Срок действия запроса": {
+    "en": "Inquiry expiry date",
+    "he": "תוקף הבקשה"
+  },
+  "Запрос сразу увидят проверенные компании. Срок — до 14 дней.": {
+    "en": "Verified companies see this request immediately. Up to 14 days.",
+    "he": "חברות מאומתות יראו את הבקשה מיד. תוקף עד 14 יום."
+  },
+  "Публикуйте проверяемые факты. Мат, угрозы и оскорбления запрещены. Запись сразу увидят проверенные компании.": {
+    "en": "Publish verifiable facts. Profanity, threats and insults are prohibited. Verified companies see the report immediately.",
+    "he": "פרסמו עובדות שניתן לאמת. קללות, איומים ועלבונות אסורים. חברות מאומתות יראו את הדיווח מיד."
+  },
+  "Правила публикации": {
+    "en": "Publication rules",
+    "he": "כללי פרסום"
+  },
+  "В базе уже есть": {
+    "en": "Existing profile",
+    "he": "כרטיס קיים"
+  },
+  "Добавить дополнение к этой карточке": {
+    "en": "Add information to this profile",
+    "he": "הוספת מידע לכרטיס זה"
+  },
+  "Отмена": {
+    "en": "Cancel",
+    "he": "ביטול"
+  },
+  "Опубликовать запись": {
+    "en": "Publish report",
+    "he": "פרסום דיווח"
+  },
+  "Выберите источник, затем отметьте нужные контакты. Перед сохранением можно изменить имя, телефон и дату рождения.": {
+    "en": "Choose a source and select contacts. You can edit names, phone numbers and birth dates before saving.",
+    "he": "בחרו מקור ואנשי קשר. ניתן לערוך שמות, טלפונים ותאריכי לידה לפני השמירה."
+  },
+  "Выбрать из контактов телефона": {
+    "en": "Choose phone contacts",
+    "he": "בחירת אנשי קשר מהטלפון"
+  },
+  "Google Контакты · загрузить CSV": {
+    "en": "Google Contacts · upload CSV",
+    "he": "אנשי קשר בגוגל · העלאת CSV"
+  },
+  "Файл CSV или vCard (.vcf)": {
+    "en": "CSV or vCard file (.vcf)",
+    "he": "קובץ CSV או vCard"
+  },
+  "Из Google Контактов": {
+    "en": "From Google Contacts",
+    "he": "מאנשי קשר בגוגל"
+  },
+  "В": {
+    "en": "In",
+    "he": "בתוך"
+  },
+  "Google Контактах": {
+    "en": "Google Contacts",
+    "he": "אנשי קשר בגוגל"
+  },
+  "выберите контакты, нажмите «Экспорт» и выберите Google CSV. Загрузите файл сюда.": {
+    "en": "select contacts, click Export and choose Google CSV. Upload the file here.",
+    "he": "בחרו אנשי קשר, לחצו על ייצוא ובחרו Google CSV. העלו את הקובץ כאן."
+  },
+  "Из телефона": {
+    "en": "From your phone",
+    "he": "מהטלפון"
+  },
+  "Кнопка выбора откроет адресную книгу, если это поддерживает браузер. Также можно экспортировать контакты в .vcf и открыть файл здесь.": {
+    "en": "The picker opens your address book when supported by the browser. You can also export contacts as .vcf and upload that file.",
+    "he": "הבורר פותח את אנשי הקשר אם הדפדפן תומך בכך. ניתן גם לייצא לקובץ vcf ולהעלות אותו."
+  },
+  "Контакты сохраняются в личном кабинете. Для публикации записи нужны дата рождения, телефон, описание случая.": {
+    "en": "Contacts are saved in your private account. Publishing requires a birth date, phone and incident description.",
+    "he": "אנשי הקשר נשמרים בחשבון הפרטי. לפרסום נדרשים תאריך לידה, טלפון ותיאור האירוע."
+  },
+  "Поиск среди импортируемых контактов": {
+    "en": "Search imported contacts",
+    "he": "חיפוש באנשי קשר לייבוא"
+  },
+  "Найти контакт по имени или телефону": {
+    "en": "Search by name or phone",
+    "he": "חיפוש לפי שם או טלפון"
+  },
+  "Выбрано:": {
+    "en": "Selected",
+    "he": "נבחרו"
+  },
+  "Меняйте имена прямо в таблице. Сохранены будут только отмеченные строки.": {
+    "en": "Edit names directly in the table. Only checked rows will be saved.",
+    "he": "ערכו שמות ישירות בטבלה. רק השורות שסומנו יישמרו."
+  },
+  "Выбрать все найденные контакты": {
+    "en": "Select all matching contacts",
+    "he": "בחירת כל אנשי הקשר שנמצאו"
+  },
+  "Выбрать": {
+    "en": "Select",
+    "he": "בחירה"
+  },
+  "Имя контакта": {
+    "en": "Contact name",
+    "he": "שם איש קשר"
+  },
+  "Телефон контакта": {
+    "en": "Contact phone",
+    "he": "טלפון איש קשר"
+  },
+  "Дата рождения контакта": {
+    "en": "Contact birth date",
+    "he": "תאריך לידת איש קשר"
+  },
+  "Если даты рождения нет, её можно заполнить позже в «Моих контактах». До этого контакт не попадёт в общую базу.": {
+    "en": "If a birth date is missing, add it later in My contacts. The contact stays private until you publish a report.",
+    "he": "אם תאריך הלידה חסר ניתן להוסיף אותו בהמשך באנשי הקשר שלי. איש הקשר נשאר פרטי עד לפרסום דיווח."
+  },
+  "Сохранить выбранные:": {
+    "en": "Save selected",
+    "he": "שמירת הנבחרים"
+  },
+  "Контакт в BList обновлён": {
+    "en": "BList contact updated",
+    "he": "איש הקשר ב־BList עודכן"
+  },
+  "Исходный контакт в Google или телефоне не изменяется.": {
+    "en": "The original Google or phone contact is unchanged.",
+    "he": "איש הקשר המקורי בגוגל או בטלפון נשאר ללא שינוי."
+  },
+  "Сохранить контакт": {
+    "en": "Save contact",
+    "he": "שמירת איש קשר"
+  },
+  "Решение по компании сохранено": {
+    "en": "Company decision saved",
+    "he": "החלטת החברה נשמרה"
+  },
+  "Документ получен в Telegram.": {
+    "en": "Document received in Telegram.",
+    "he": "המסמך התקבל בטלגרם."
+  },
+  "Бот пока не подтвердил получение документа.": {
+    "en": "The bot has not confirmed receipt yet.",
+    "he": "הבוט טרם אישר קבלה."
+  },
+  "Активировать после проверки": {
+    "en": "Activate after verification",
+    "he": "הפעלה לאחר אימות"
+  },
+  "Отклонить": {
+    "en": "Reject",
+    "he": "דחייה"
+  },
+  "Приостановить доступ": {
+    "en": "Suspend access",
+    "he": "השעיית גישה"
+  },
+  "Для активации: номер на квитанции или фактуре совпадает с заявкой": {
+    "en": "For activation, the number on the receipt or invoice matches the application",
+    "he": "להפעלה, המספר בקבלה או בחשבונית תואם לבקשה"
+  },
+  "Комментарий (необязательно)": {
+    "en": "Comment (optional)",
+    "he": "הערה (רשות)"
+  },
+  "Сохранить решение": {
+    "en": "Save decision",
+    "he": "שמירת החלטה"
+  },
+  "Ситуация отмечена как урегулированная": {
+    "en": "Incident marked as resolved",
+    "he": "האירוע סומן כהוסדר"
+  },
+  "На записи сразу появится отметка «Урегулировано». Срочный запрос по этой записи будет закрыт.": {
+    "en": "The report will immediately show Resolved. Its urgent inquiry will close.",
+    "he": "הדיווח יסומן מיד כהוסדר. בקשת המידע הדחופה שלו תיסגר."
+  },
+  "Как урегулировали ситуацию (необязательно)": {
+    "en": "How was it resolved? (optional)",
+    "he": "כיצד הוסדר האירוע? (רשות)"
+  },
+  "Текст доступен вашей компании и администратору.": {
+    "en": "This text is visible to your company and the administrator.",
+    "he": "הטקסט זמין לחברה שלכם ולמנהל."
+  },
+  "Решение сохранено": {
+    "en": "Decision saved",
+    "he": "ההחלטה נשמרה"
+  },
+  "Подтвердить урегулирование": {
+    "en": "Confirm resolution",
+    "he": "אישור הסדרה"
+  },
+  "Отклонить запрос": {
+    "en": "Reject request",
+    "he": "דחיית בקשה"
+  },
+  "Открыть карточку и материалы": {
+    "en": "Open profile and attachments",
+    "he": "פתיחת כרטיס וקבצים"
+  },
+  "Опубликовать в чёрном списке": {
+    "en": "Publish in the blacklist",
+    "he": "פרסום ברשימה השחורה"
+  },
+  "Опубликовать как урегулированную": {
+    "en": "Publish as resolved",
+    "he": "פרסום כהוסדר"
+  },
+  "Общая карточка исправлена администратором": {
+    "en": "Shared profile corrected by administrator",
+    "he": "הכרטיס המשותף תוקן בידי המנהל"
+  },
+  "Имя в чёрном списке": {
+    "en": "Name in the blacklist",
+    "he": "שם ברשימה השחורה"
+  },
+  "Исправление общей карточки доступно только администратору. Дополнения компаний сохраняются.": {
+    "en": "Only an administrator can correct the shared identity. Company reports are preserved.",
+    "he": "רק מנהל יכול לתקן את פרטי הזיהוי המשותפים. דיווחי החברות נשמרים."
+  },
+  "Сохранить исправление": {
+    "en": "Save correction",
+    "he": "שמירת תיקון"
+  },
+  "Сохраняем…": {
+    "en": "Saving…",
+    "he": "שומר…"
+  },
+  "Размер файла должен быть до 5 МБ": {
+    "en": "File size must be up to 5 MB",
+    "he": "גודל הקובץ חייב להיות עד 5 מגה"
+  },
+  "Подтверждающий материал": {
+    "en": "Supporting attachment",
+    "he": "קובץ תומך"
+  },
+  "До 5 МБ. Перед отправкой скройте реквизиты и сведения посторонних людей.": {
+    "en": "Up to 5 MB. Hide unrelated people's details and financial information before sending.",
+    "he": "עד 5 מגה. הסתירו פרטים של אנשים אחרים ומידע פיננסי לפני שליחה."
+  },
+  "Проверьте материал перед отправкой": {
+    "en": "Review attachment before sending",
+    "he": "בדקו את הקובץ לפני שליחה"
+  },
+  "Проведите по изображению, чтобы закрыть лишние данные прямоугольником. Затем сохраните обработанный файл.": {
+    "en": "Drag over the image to cover unnecessary details, then save the edited file.",
+    "he": "גררו על התמונה להסתרת פרטים מיותרים ושמרו את הקובץ הערוך."
+  },
+  "Редактор скрытия данных: выделите прямоугольники на изображении": {
+    "en": "Redaction editor — draw rectangles on the image",
+    "he": "עורך השחרה — ציירו מלבנים על התמונה"
+  },
+  "Отменить скрытие": {
+    "en": "Undo redaction",
+    "he": "ביטול השחרה"
+  },
+  "Сохранить проверенный файл": {
+    "en": "Save reviewed file",
+    "he": "שמירת קובץ שנבדק"
+  },
+  "Отредактируйте текст или замените телефоны, email и длинные номера на отметку «скрыто».": {
+    "en": "Edit the text or replace phones, emails and long numbers with redaction labels.",
+    "he": "ערכו את הטקסט או החליפו טלפונים, דוא״ל ומספרים ארוכים בסימוני הסתרה."
+  },
+  "Текст материала для скрытия данных": {
+    "en": "Attachment text to redact",
+    "he": "טקסט הקובץ להסתרה"
+  },
+  "[email скрыт]": {
+    "en": "[email hidden]",
+    "he": "[דוא״ל הוסתר]"
+  },
+  "[номер скрыт]": {
+    "en": "[number hidden]",
+    "he": "[מספר הוסתר]"
+  },
+  "Скрыть контакты и номера": {
+    "en": "Hide contacts and numbers",
+    "he": "הסתרת פרטי קשר ומספרים"
+  },
+  "Сохранить проверенный текст": {
+    "en": "Save reviewed text",
+    "he": "שמירת טקסט שנבדק"
+  },
+  "Для PDF подготовьте копию с удалёнными лишними данными в вашем редакторе. Простое наложение чёрного прямоугольника в PDF может оставлять текст доступным для копирования.": {
+    "en": "Prepare a PDF copy with unnecessary data removed in your editor. A black rectangle alone may leave text available for copying.",
+    "he": "הכינו בעורך שלכם עותק PDF עם הסרת מידע מיותר. מלבן שחור בלבד עלול להשאיר טקסט זמין להעתקה."
+  },
+  "Я проверил PDF, использовать файл": {
+    "en": "I reviewed the PDF — use file",
+    "he": "בדקתי את ה־PDF — שימוש בקובץ"
+  },
+  "Материал проверен и готов к отправке.": {
+    "en": "Attachment reviewed and ready to send.",
+    "he": "הקובץ נבדק ומוכן לשליחה."
+  },
+  "Кто может публиковать": {
+    "en": "Who can publish",
+    "he": "מי יכול לפרסם"
+  },
+  "Записи и дополнения публикуют компании с подтверждённым доступом. После сохранения они сразу видны всем проверенным компаниям. За содержание отвечает компания-автор.": {
+    "en": "Verified companies can publish reports and additions. Saved reports become immediately visible to all verified companies. The authoring company is responsible for the content.",
+    "he": "חברות מאומתות יכולות לפרסם דיווחים ועדכונים. דיווח שנשמר גלוי מיד לכל החברות המאומתות. החברה המפרסמת אחראית לתוכן."
+  },
+  "Проверьте человека": {
+    "en": "Check the person's identity",
+    "he": "בדיקת זהות האדם"
+  },
+  "Перед добавлением найдите человека по всей базе. Обязательны настоящее имя, полная дата рождения и телефон. Сверьте данные, чтобы не перепутать однофамильцев. Для существующей карточки добавляйте отдельное дополнение.": {
+    "en": "Search the database before adding a person. Real name, full birth date and phone are required. Verify the identity to avoid confusing people with similar names. Add a separate report to an existing profile.",
+    "he": "חפשו במאגר לפני הוספת אדם. נדרשים שם אמיתי, תאריך לידה מלא וטלפון. אמתו את הפרטים כדי למנוע בלבול בין בעלי שמות דומים. לכרטיס קיים הוסיפו דיווח נפרד."
+  },
+  "Описывайте конкретный случай": {
+    "en": "Describe a specific incident",
+    "he": "תיאור אירוע מסוים"
+  },
+  "Укажите дату, договорённость, что произошло и чем это подтверждается. Публикуйте сведения из собственного опыта, которые можете подтвердить. Отделяйте факты от предположений.": {
+    "en": "Provide the date, agreement, what happened and supporting facts. Publish your own experience that you can substantiate. Distinguish facts from assumptions.",
+    "he": "ציינו תאריך, הסכמה, מה קרה ואילו עובדות תומכות בכך. פרסמו ניסיון אישי שניתן לבסס. הבחינו בין עובדות להנחות."
+  },
+  "Общайтесь уважительно": {
+    "en": "Use respectful language",
+    "he": "שפה מכבדת"
+  },
+  "Мат, оскорбления, угрозы, дискриминация, призывы к травле и заведомо ложные сведения запрещены. Автоматический фильтр проверяет текст на распространённый мат.": {
+    "en": "Profanity, insults, threats, discrimination, harassment and knowingly false information are prohibited. An automatic filter checks common profanity.",
+    "he": "קללות, עלבונות, איומים, אפליה, הטרדה ומידע שקרי ביודעין אסורים. מסנן אוטומטי בודק קללות נפוצות."
+  },
+  "Берегите документы": {
+    "en": "Handle documents carefully",
+    "he": "זהירות עם מסמכים"
+  },
+  "Добавляйте только материалы, относящиеся к случаю. Перед загрузкой закройте данные клиентов, банковские реквизиты, номера удостоверений и лишние личные сведения. Документы проверки компании отправляются через Telegram-бота.": {
+    "en": "Only attach materials relevant to the incident. Hide client details, banking data, ID numbers and unnecessary personal information. Company verification documents go through the Telegram bot.",
+    "he": "צרפו רק חומרים הקשורים לאירוע. הסתירו פרטי לקוחות, מידע בנקאי, מספרי זהות ופרטים אישיים מיותרים. מסמכי אימות חברה נשלחים דרך הבוט בטלגרם."
+  },
+  "Подтверждайте знакомство честно": {
+    "en": "Confirm acquaintance honestly",
+    "he": "אישור היכרות אמיתי"
+  },
+  "Нажимайте «Знаком с человеком» только если можете узнать этого человека. Подтверждение относится к знакомству. Для своего опыта сотрудничества добавьте описание отдельного случая. Подтверждение можно отозвать.": {
+    "en": "Choose I know this person only if you can identify them. This confirms acquaintance. Describe your own working experience in a separate report. You can withdraw your confirmation.",
+    "he": "בחרו אני מכיר את האדם רק אם אתם מזהים אותו. האישור מעיד על היכרות. תארו ניסיון עבודה שלכם בדיווח נפרד. ניתן לבטל את האישור."
+  },
+  "Отмечайте урегулирование": {
+    "en": "Mark resolved incidents",
+    "he": "סימון אירועים שהוסדרו"
+  },
+  "Компания-автор может сразу отметить свой случай как урегулированный. Отметка видна всем компаниям и закрывает срочный запрос по этому случаю. История случая сохраняется.": {
+    "en": "The authoring company can mark its incident resolved immediately. All companies see the mark, and its urgent inquiry closes. The incident history is retained.",
+    "he": "החברה המפרסמת יכולה לסמן מיד שהאירוע שלה הוסדר. כל החברות יראו את הסימון ובקשת המידע הדחופה תיסגר. היסטוריית האירוע נשמרת."
+  },
+  "Срочные запросы": {
+    "en": "Urgent inquiries",
+    "he": "בקשות מידע דחופות"
+  },
+  "Объясните, какие сведения нужны и почему. Срок запроса ограничен 14 днями. Используйте функцию для запроса сведений у компаний.": {
+    "en": "Explain what information is needed and why. Requests expire within 14 days. Use this feature to ask companies for information.",
+    "he": "הסבירו איזה מידע נדרש ומדוע. תוקף הבקשה מוגבל ל־14 יום. השתמשו בתכונה לקבלת מידע מחברות."
+  },
+  "Исправления и обращения": {
+    "en": "Corrections and concerns",
+    "he": "תיקונים ופניות"
+  },
+  "Если заметили ошибку или спорную запись, обратитесь к администратору BList и укажите карточку и конкретное исправление. Администратор рассматривает обращения и может ограничить доступ компании за нарушение правил.": {
+    "en": "For an error or disputed report, contact the BList administrator with the profile and specific correction. The administrator reviews concerns and may restrict access for rule violations.",
+    "he": "לגבי טעות או דיווח שנוי במחלוקת פנו למנהל BList עם הכרטיס והתיקון המבוקש. המנהל בוחן פניות ויכול להגביל גישה עקב הפרת כללים."
+  },
+  "Контакты и уведомления": {
+    "en": "Contacts and notifications",
+    "he": "אנשי קשר והתראות"
+  },
+  "Импортированные контакты доступны вашей компании. В общей базе появляется только сохранённая публикация. Уведомления доступны в кабинете, ежедневная email-сводка содержит количество новых записей и ссылку на кабинет.": {
+    "en": "Imported contacts are private to your company. Only saved publications appear in the blacklist. Notifications are available in your account. The daily email digest includes the number of new reports and an account link.",
+    "he": "אנשי קשר שיובאו פרטיים לחברה שלכם. רק פרסומים שנשמרו מופיעים ברשימה השחורה. ההתראות זמינות בחשבון. הסיכום היומי בדוא״ל כולל מספר דיווחים חדשים וקישור לחשבון."
+  },
+  "В тексте найден мат. Переформулируйте сообщение уважительно.": {
+    "en": "Profanity detected. Please use respectful language.",
+    "he": "נמצאה שפה גסה. נסחו את ההודעה בצורה מכבדת."
+  },
+  "Новая запись в чёрном списке": {
+    "en": "New blacklist report",
+    "he": "דיווח חדש ברשימה השחורה"
+  },
+  "Не удалось выполнить действие. Повторите попытку.": {
+    "en": "The action failed. Please try again.",
+    "he": "הפעולה נכשלה. נסו שוב."
+  },
+  "Заполните обязательные поля": {
+    "en": "Complete the required fields.",
+    "he": "יש להשלים את שדות החובה."
+  },
+  "Укажите полную корректную дату рождения": {
+    "en": "Enter a valid full date of birth.",
+    "he": "הזינו תאריך לידה מלא ותקין."
+  },
+  "Укажите корректный телефон": {
+    "en": "Enter a valid phone number.",
+    "he": "הזינו מספר טלפון תקין."
+  },
+  "Войдите в кабинет": {
+    "en": "Sign in to your account.",
+    "he": "היכנסו לחשבון."
+  },
+  "Доступ откроется после проверки компании": {
+    "en": "Access opens after company verification.",
+    "he": "הגישה תיפתח לאחר אימות החברה."
+  },
+  "Такая карточка уже существует. Добавьте дополнение.": {
+    "en": "This profile already exists. Add a report to it.",
+    "he": "הכרטיס כבר קיים. הוסיפו אליו דיווח."
+  },
+  "Проверьте дату случая": {
+    "en": "Check the incident date.",
+    "he": "בדקו את תאריך האירוע."
+  },
+  "Срочный запрос действует не более 14 дней": {
+    "en": "An urgent inquiry can last up to 14 days.",
+    "he": "תוקף בקשה דחופה הוא עד 14 יום."
+  }
+}
