@@ -572,8 +572,8 @@
     "he": "סיכומים אחרונים"
   },
   "Записей:": {
-    "en": "Reports",
-    "he": "דיווחים"
+    "en": "Reports:",
+    "he": "דיווחים:"
   },
   "· Компаний:": {
     "en": "Companies",
@@ -1140,8 +1140,8 @@
     "he": "החברה המפרסמת יכולה לסמן מיד שהאירוע שלה הוסדר. כל החברות יראו את הסימון ובקשת המידע הדחופה תיסגר. היסטוריית האירוע נשמרת."
   },
   "Срочные запросы": {
-    "en": "Urgent inquiries",
-    "he": "בקשות מידע דחופות"
+    "en": "Urgent requests",
+    "he": "בקשות דחופות"
   },
   "Объясните, какие сведения нужны и почему. Срок запроса ограничен 14 днями. Используйте функцию для запроса сведений у компаний.": {
     "en": "Explain what information is needed and why. Requests expire within 14 days. Use this feature to ask companies for information.",
@@ -1450,5 +1450,133 @@
   "Новая ссылка нужна только компании на проверке": {
     "en": "Only a pending company needs a new verification link.",
     "he": "רק חברה הממתינה לבדיקה זקוקה לקישור אימות חדש."
+  },
+  "Войти через Google": {
+    "en": "Sign in with Google",
+    "he": "כניסה עם Google"
+  },
+  "Вход отменён. Можно попробовать ещё раз.": {
+    "en": "Sign-in cancelled. You can try again.",
+    "he": "הכניסה בוטלה. אפשר לנסות שוב."
+  },
+  "Ссылка входа истекла. Нажмите «Войти через Google» ещё раз.": {
+    "en": "Sign-in expired. Select “Sign in with Google” again.",
+    "he": "תוקף הכניסה פג. בחרו שוב בכניסה עם Google."
+  },
+  "Вход через Google настраивается. Попробуйте позже.": {
+    "en": "Google sign-in is being configured. Please try later.",
+    "he": "הכניסה עם Google בהגדרה. נסו מאוחר יותר."
+  },
+  "Не удалось войти через Google. Повторите вход или обратитесь к администратору.": {
+    "en": "Could not sign in with Google. Try again or contact the administrator.",
+    "he": "הכניסה עם Google נכשלה. נסו שוב או פנו למנהל."
+  },
+  "КАРТОЧКА РАБОТНИКА": {
+    "en": "WORKER PROFILE",
+    "he": "כרטיס עובד"
+  },
+  "Основные данные": {
+    "en": "Personal details",
+    "he": "פרטים עיקריים"
+  },
+  "Скопировать телефон": {
+    "en": "Copy phone number",
+    "he": "העתקת מספר הטלפון"
+  },
+  "Телефон скопирован": {
+    "en": "Phone number copied",
+    "he": "מספר הטלפון הועתק"
+  },
+  "Не удалось скопировать. Выделите номер телефона вручную.": {
+    "en": "Could not copy. Select the phone number manually.",
+    "he": "לא ניתן להעתיק. סמנו את מספר הטלפון ידנית."
+  },
+  "Компаний:": {
+    "en": "Companies:",
+    "he": "חברות:"
+  },
+  "Урегулировано:": {
+    "en": "Resolved:",
+    "he": "הוסדרו:"
+  },
+  "Есть срочный запрос сведений": {
+    "en": "Urgent information request",
+    "he": "בקשת מידע דחופה"
+  },
+  "Откройте срочные записи, чтобы увидеть запрос компании.": {
+    "en": "Open urgent reports to see the company’s request.",
+    "he": "פתחו דיווחים דחופים כדי לראות את בקשת החברה."
+  },
+  "Показать запросы": {
+    "en": "View requests",
+    "he": "הצגת בקשות"
+  },
+  "Знакомство с человеком": {
+    "en": "Companies that know this person",
+    "he": "היכרות עם האדם"
+  },
+  "Показать компании": {
+    "en": "View companies",
+    "he": "הצגת חברות"
+  },
+  "История случаев": {
+    "en": "Incident history",
+    "he": "היסטוריית מקרים"
+  },
+  "Сначала новые случаи": {
+    "en": "Newest incidents first",
+    "he": "מקרים חדשים תחילה"
+  },
+  "Фильтр записей": {
+    "en": "Report filter",
+    "he": "סינון דיווחים"
+  },
+  "Все записи": {
+    "en": "All reports",
+    "he": "כל הדיווחים"
+  },
+  "Открытые случаи": {
+    "en": "Open incidents",
+    "he": "מקרים פתוחים"
+  },
+  "Поиск по записям": {
+    "en": "Search reports",
+    "he": "חיפוש בדיווחים"
+  },
+  "Компания или текст случая": {
+    "en": "Company or incident text",
+    "he": "חברה או תוכן המקרה"
+  },
+  "Подходящих записей нет": {
+    "en": "No matching reports",
+    "he": "אין דיווחים מתאימים"
+  },
+  "Показать все записи": {
+    "en": "Show all reports",
+    "he": "הצגת כל הדיווחים"
+  },
+  "Дата случая:": {
+    "en": "Incident date:",
+    "he": "תאריך המקרה:"
+  },
+  "Читать полностью": {
+    "en": "Read more",
+    "he": "קריאה מלאה"
+  },
+  "Свернуть описание": {
+    "en": "Collapse description",
+    "he": "צמצום התיאור"
+  },
+  "Материалы": {
+    "en": "Attachments",
+    "he": "קבצים"
+  },
+  "О подтверждениях и компаниях": {
+    "en": "About confirmations and companies",
+    "he": "על אישורי היכרות וחברות"
+  },
+  "Добавить запись": {
+    "en": "Add report",
+    "he": "הוספת דיווח"
   }
 }

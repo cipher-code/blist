@@ -12,6 +12,85 @@ function fixture(){const sql=new DatabaseSync(':memory:');for(const file of read
  const approve=async(id)=>{if(sql.prepare('SELECT status FROM bl_entries WHERE id=?').get(id)?.status==='approved')return;const r=await call('entries/'+id+'/review',{status:'approved'},admin);assert.equal(r.status,200,JSON.stringify(r.data))};
  return {sql,env,call,apply,form,entry,approve,objects};}
 
+test('registration validates required fields, rejects duplicates, and creates one pending application', async () => {
+ const f=fixture(), body={name:'BList QA company',registration:'QA-REG-20261127',phone:'0500001234'};
+ assert.equal((await f.call('apply',body,null)).status,401);
+ assert.equal((await f.call('apply',body,admin)).status,400);
+ for(const change of [{name:''},{registration:''},{phone:'12'}])assert.equal((await f.call('apply',{...body,...change})).status,400);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_companies').get().n,0);
+ assert.equal((await f.call('apply',body)).status,200);
+ const pending=(await f.call('session')).data;
+ assert.equal(pending.company.status,'pending');
+ assert.equal(pending.company.phone,'972500001234');
+ assert.ok(pending.verification.code);
+ assert.equal((await f.call('apply',body)).status,400);
+ assert.equal((await f.call('apply',body,b)).status,409);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_company_verification').get().n,1);
+ assert.equal((await f.call('registry')).status,403);
+});
+
+function telegramFixture(t){
+ const f=fixture(), calls=[];
+ Object.assign(f.env,{BLIST_TELEGRAM_BOT_TOKEN:'fake-token',BLIST_TELEGRAM_CHANNEL_ID:'-1001234567890',BLIST_TELEGRAM_WEBHOOK_SECRET:'local-test-webhook-secret-with-32-characters'});
+ let failCopy=false;
+ t.mock.method(globalThis,'fetch',async(url,request)=>{
+  const method=url.split('/').at(-1),params=JSON.parse(request.body);calls.push({method,params});
+  if(method==='copyMessage'&&failCopy)return Response.json({ok:false},{status:502});
+  return Response.json({ok:true,result:method==='getChat'?{type:'channel'}:{message_id:900}});
+ });
+ const send=(update)=>f.call('telegram/verification',update,null,{'x-telegram-bot-api-secret-token':f.env.BLIST_TELEGRAM_WEBHOOK_SECRET});
+ let updateId=100;
+ const update=(chatId,content)=>({update_id:++updateId,message:{message_id:updateId,chat:{type:'private',id:chatId},...content}});
+ return {...f,calls,send,update,failCopy:()=>{failCopy=true},restoreCopy:()=>{failCopy=false}};
+}
+
+test('Telegram binding rejects unknown codes, another sender, and another pending company',async t=>{
+ const f=telegramFixture(t);await f.apply(a,false);await f.apply(b,false);
+ const aCode=(await f.call('session')).data.verification.code,bCode=(await f.call('session',undefined,b)).data.verification.code;
+ await f.send(f.update(101,{photo:[{file_id:'unlinked'}]}));
+ await f.send(f.update(101,{text:'/start '+crypto.randomUUID()}));
+ assert.equal(f.calls.filter(x=>x.method==='copyMessage').length,0);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_company_verification WHERE telegram_sender IS NOT NULL').get().n,0);
+ await f.send(f.update(101,{text:'/start '+aCode}));
+ await f.send(f.update(102,{text:'/start '+aCode}));
+ assert.match(f.calls.at(-1).params.text,/другому Telegram-чату/);
+ await f.send(f.update(101,{text:'/start '+bCode}));
+ assert.match(f.calls.at(-1).params.text,/другая заявка/);
+ await f.send(f.update(101,{document:{mime_type:'text/plain',file_id:'bad-format'}}));
+ assert.match(f.calls.at(-1).params.text,/фото либо файл PDF/);
+ assert.equal(f.calls.filter(x=>x.method==='copyMessage').length,0);
+ assert.equal((await f.call('session')).data.verification.received,null);
+});
+
+test('PDF delivery marks the correct application only after confirmed copy; approval and suspension gate access',async t=>{
+ const f=telegramFixture(t);await f.apply(a,false);const code=(await f.call('session')).data.verification.code;
+ await f.send(f.update(101,{text:'/start '+code}));
+ f.failCopy();const failed=f.update(101,{document:{mime_type:'application/pdf',file_id:'test-pdf'}});
+ assert.equal((await f.send(failed)).status,204);
+ assert.equal((await f.call('session')).data.verification.received,null);
+ assert.match(f.calls.at(-1).params.text,/не подтвердил передачу/);
+ f.restoreCopy();await f.send(failed);
+ assert.equal(f.calls.filter(x=>x.method==='copyMessage').length,1);
+ const proof=f.update(101,{document:{mime_type:'application/pdf',file_id:'test-pdf-new-message'}});
+ await f.send(proof);await f.send(proof);
+ const copied=f.calls.filter(x=>x.method==='copyMessage');assert.equal(copied.length,2);
+ assert.equal(copied.at(-1).params.from_chat_id,101);
+ assert.equal(copied.at(-1).params.protect_content,true);
+ assert.ok(copied.at(-1).params.caption.includes(code));
+ assert.ok((await f.call('session')).data.verification.received);
+ assert.equal(f.objects.size,0);
+ assert.equal((await f.call('registry')).status,403);
+ const listed=await f.call('moderation/companies',undefined,admin);
+ assert.ok(listed.data.find(c=>c.id===a.id).document_received);
+ assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true},admin)).status,200);
+ assert.equal((await f.call('session')).data.verification,null);
+ assert.equal((await f.call('registry')).status,200);
+ await f.send(f.update(101,{text:'/start '+code}));
+ assert.match(f.calls.at(-1).params.text,/уже рассмотрена/);
+ assert.equal((await f.call('moderation/companies',{id:a.id,status:'suspended'},admin)).status,200);
+ assert.equal((await f.call('registry')).status,403);
+});
+
 test('Telegram verification delivers to a private channel and keeps files out of BList', async t => {
  const f = fixture();
  await f.apply(a, false);
