@@ -1,0 +1,1 @@
+ALTER TABLE `bl_company_pins` ADD `digits` integer DEFAULT 6 NOT NULL;
