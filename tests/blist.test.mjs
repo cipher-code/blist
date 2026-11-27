@@ -60,6 +60,48 @@ test('Telegram verification delivers to a private channel and keeps files out of
  assert.ok(!methods.some(c => c.method === 'getFile'));
  assert.equal((await f.call('registry')).status, 403);
 });
+
+test('settlement requests are private until approved, preserve the entry and close only its urgent request', async () => {
+ const f = fixture();
+ await f.apply(a);
+ await f.apply(b);
+ const e = await f.entry({urgent:true,urgentReason:'Просим уточнить сведения о выполнении согласованного заказа.'});
+ const submit = 'entries/' + e.id + '/settlement';
+ const worker = 'workers/' + e.workerId;
+ assert.equal((await f.call(submit, {})).status, 409);
+ await f.approve(e.id);
+ assert.equal((await f.call(submit, {}, b)).status, 403);
+ const message = 'Закрыто по договорённости, подробности для модератора.';
+ const request = await f.call(submit, {message});
+ assert.equal(request.status, 200);
+ assert.equal((await f.call(submit, {})).status, 409);
+ assert.equal((await f.call(worker, undefined, b)).data.entries[0].settlement, null);
+ assert.equal((await f.call('moderation/settlements', undefined, b)).status, 403);
+ assert.equal((await f.call('moderation/settlements', undefined, admin)).data[0].message, message);
+ const decision = {id:request.data.id,status:'accepted'};
+ assert.equal((await f.call('moderation/settlements', decision, admin)).status, 200);
+ assert.equal((await f.call('moderation/settlements', decision, admin)).status, 409);
+ const entry = (await f.call(worker, undefined, b)).data.entries[0];
+ assert.equal(entry.status, 'approved');
+ assert.equal(entry.settlement.status, 'accepted');
+ assert.equal(entry.settlement.message, undefined);
+ assert.equal(entry.urgent, false);
+ assert.equal(entry.description, f.form().description);
+ assert.equal((await f.call('registry?urgent=1', undefined, b)).data.total, 0);
+ assert.equal((await f.call('notifications')).data.filter(n=>n.title.includes('урегулированная')).length, 1);
+});
+
+test('moderator can publish a pending entry as settled with no comment', async () => {
+ const f = fixture();
+ await f.apply(a);
+ const e = await f.entry({urgent:true,urgentReason:'Просим уточнить сведения о выполнении согласованного заказа.'});
+ assert.equal((await f.call('entries/'+e.id+'/review', {status:'settled'}, admin)).status, 200);
+ const entry = (await f.call('workers/'+e.workerId)).data.entries[0];
+ assert.equal(entry.settlement.status, 'accepted');
+ assert.equal(entry.settlement.comment, null);
+ assert.equal(entry.urgent, false);
+ assert.equal((await f.call('entries')).data[0].settled, 1);
+});
 test('only designated email is administrator; anonymous and pending users cannot see registry',async()=>{const f=fixture();assert.equal((await f.call('session',undefined,admin)).data.admin,true);assert.equal((await f.call('session',undefined,a)).data.admin,false);assert.equal((await f.call('registry',undefined,null)).status,401);await f.apply(a,false);assert.equal((await f.call('registry')).status,403);assert.equal((await f.call('moderation/companies',undefined,a)).status,403)});
 test('company activation requires administrator; suspension revokes data access immediately',async()=>{const f=fixture();await f.apply(a,false);assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',reason:'An unauthorized company cannot activate itself.'},a)).status,403);await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true,reason:'Company registration and representative checked.'},admin);assert.equal((await f.call('registry')).status,200);await f.call('moderation/companies',{id:a.id,status:'suspended',reason:'Access suspended pending repeat verification.'},admin);assert.equal((await f.call('registry')).status,403)});
 test('birth date and phone are mandatory and calendar dates are validated',async()=>{const f=fixture();await f.apply();for(const change of [{birthday:''},{birthday:'1990-02-31'},{birthday:'2990-01-01'},{phone:''},{phone:'12'}])assert.equal((await f.call('entries',{...f.form(),...change})).status,400);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_workers').get().n,0)});

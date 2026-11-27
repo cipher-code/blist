@@ -1,4 +1,5 @@
 import {sqliteTable,text,integer,index,uniqueIndex} from 'drizzle-orm/sqlite-core';
+import {sql} from 'drizzle-orm';
 export const companies=sqliteTable('bl_companies',{id:text('id').primaryKey(),email:text('email').notNull(),name:text('name').notNull(),registration:text('registration').notNull(),phone:text('phone').notNull(),status:text('status').notNull().default('pending'),reason:text('reason'),created:text('created').notNull(),reviewed:text('reviewed')},t=>[uniqueIndex('bl_company_email').on(t.email),uniqueIndex('bl_company_registration').on(t.registration)]);
 export const companyVerification = sqliteTable('bl_company_verification', {
   company: text('company').primaryKey().references(() => companies.id),
@@ -17,6 +18,18 @@ export const settings = sqliteTable('bl_settings', {
 export const workers=sqliteTable('bl_workers',{id:text('id').primaryKey(),name:text('name').notNull(),normalName:text('normal_name').notNull(),birthday:text('birthday').notNull(),phone:text('phone').notNull(),identityKey:text('identity_key').notNull(),creator:text('creator').notNull(),created:text('created').notNull()},t=>[uniqueIndex('bl_worker_identity').on(t.identityKey),index('bl_worker_name').on(t.normalName)]);
 export const entries=sqliteTable('bl_entries',{id:text('id').primaryKey(),worker:text('worker').notNull(),company:text('company').notNull(),title:text('title').notNull(),description:text('description').notNull(),eventDate:text('event_date').notNull(),kind:text('kind').notNull(),status:text('status').notNull().default('pending'),urgent:integer('urgent').notNull().default(0),urgentReason:text('urgent_reason'),urgentUntil:text('urgent_until'),moderationReason:text('moderation_reason'),created:text('created').notNull(),approved:text('approved'),reviewed:text('reviewed')},t=>[index('bl_entry_worker').on(t.worker,t.status),index('bl_entry_company').on(t.company,t.status),index('bl_entry_approved').on(t.approved)]);
 export const contacts=sqliteTable('bl_contacts',{id:text('id').primaryKey(),company:text('company').notNull(),sourceKey:text('source_key').notNull(),source:text('source').notNull(),name:text('name').notNull(),normalName:text('normal_name').notNull().default(''),phone:text('phone').notNull().default(''),birthday:text('birthday'),created:text('created').notNull(),updated:text('updated').notNull()},t=>[uniqueIndex('bl_contact_source').on(t.company,t.sourceKey)]);
+export const settlements = sqliteTable('bl_settlements', {
+  id: text('id').primaryKey(),
+  entry: text('entry').notNull().references(() => entries.id),
+  message: text('message').notNull(),
+  status: text('status').notNull().default('pending'),
+  created: text('created').notNull(),
+  reviewed: text('reviewed'),
+  comment: text('comment'),
+}, t => [
+  index('bl_settlement_entry').on(t.entry, t.created),
+  uniqueIndex('bl_settlement_open').on(t.entry).where(sql`${t.status} IN ('pending','accepted')`),
+]);
 export const materials=sqliteTable('bl_materials',{id:text('id').primaryKey(),entry:text('entry').notNull(),company:text('company').notNull(),name:text('name').notNull(),type:text('type').notNull(),size:integer('size').notNull(),hash:text('hash').notNull(),created:text('created').notNull()});
 export const notifications=sqliteTable('bl_notifications',{id:text('id').primaryKey(),company:text('company').notNull(),kind:text('kind').notNull(),title:text('title').notNull(),body:text('body').notNull(),read:integer('read').notNull().default(0),created:text('created').notNull()});
 export const digests=sqliteTable('bl_digests',{id:text('id').primaryKey(),company:text('company').notNull(),day:text('day').notNull(),recipient:text('recipient').notNull(),count:integer('count').notNull(),urgentCount:integer('urgent_count').notNull(),entryIds:text('entry_ids').notNull(),emailStatus:text('email_status').notNull().default('pending'),messageId:text('message_id'),claimed:text('claimed'),sent:text('sent'),error:text('error'),created:text('created').notNull()},t=>[uniqueIndex('bl_digest_day').on(t.company,t.day)]);
