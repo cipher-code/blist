@@ -1822,5 +1822,21 @@
   "Ссылка недействительна или истекла": {
     "en": "Link is invalid or expired",
     "he": "הקישור אינו תקין או שפג תוקפו"
+  },
+  "Этот телефон уже есть в базе. Сверьте имя и дату рождения перед дополнением.": {
+    "en": "This phone number is already in the database. Check the name and date of birth before adding a report.",
+    "he": "מספר הטלפון כבר קיים במאגר. בדקו את השם ותאריך הלידה לפני הוספת דיווח."
+  },
+  "Этот телефон уже есть в недоступной карточке. Обратитесь к администратору.": {
+    "en": "This phone number is already on a restricted profile. Contact the administrator.",
+    "he": "מספר הטלפון כבר קיים בכרטיס שאינו זמין. פנו למנהל."
+  },
+  "Другая карточка уже содержит этот телефон. Сверьте имя и дату рождения.": {
+    "en": "Another profile already has this phone number. Check the name and date of birth.",
+    "he": "כרטיס אחר כבר מכיל את מספר הטלפון. בדקו את השם ותאריך הלידה."
+  },
+  "Совпадение телефона не подтверждает личность. Сверьте имя и дату рождения.": {
+    "en": "A matching phone number does not confirm identity. Check the name and date of birth.",
+    "he": "התאמה במספר הטלפון אינה מאמתת זהות. בדקו את השם ותאריך הלידה."
   }
 }
