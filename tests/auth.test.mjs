@@ -15,25 +15,35 @@ function fixture(t){
  for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));
  const prepare=s=>{let args=[];return{bind(...values){args=values;return this},async first(){return sql.prepare(s).get(...args)||null},async all(){return {results:sql.prepare(s).all(...args)}},async run(){const r=sql.prepare(s).run(...args);return {meta:{changes:Number(r.changes)}}}}};
  const env={GOOGLE_CLIENT_ID:clientId,GOOGLE_CLIENT_SECRET:'test-only-secret',DB:{prepare,async batch(items){sql.exec('BEGIN');try{const r=[];for(const item of items)r.push(await item.run());sql.exec('COMMIT');return r}catch(e){sql.exec('ROLLBACK');throw e}}}};
- const requests=[];let tokenClaims={},exchangeError=false;
+ const requests=[];let tokenClaims={},tokenExtras={},exchangeError=false;
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   requests.push({url,options});
   if(url==='https://www.googleapis.com/oauth2/v3/certs')return Response.json({keys:[jwk]});
   assert.equal(url,'https://oauth2.googleapis.com/token');
   if(exchangeError)return Response.json({error:'provider_error'},{status:400});
   const flow=sql.prepare('SELECT nonce FROM bl_oauth_flows').get();
-  return Response.json({id_token:await jwt(currentNonce,tokenClaims),access_token:'never-store-access-token'});
+  return Response.json({id_token:await jwt(currentNonce,tokenClaims),access_token:'never-store-access-token',...tokenExtras});
  });
  let currentNonce;
- const begin=async()=>{
-  const response=await googleAuthRoute(new Request(origin+'/api/auth/google/start'),env);
-  const auth=new URL(response.headers.get('location')),cookie=response.headers.getSetCookie()[0].split(';')[0];
+ const begin=async(path='/api/auth/google/start',sessionCookie='')=>{
+  const response=await googleAuthRoute(new Request(origin+path,{headers:{cookie:sessionCookie}}),env);
+  const auth=new URL(response.headers.get('location')),cookie=response.headers.getSetCookie()[0].split(';')[0]+(sessionCookie?'; '+sessionCookie:'');
   currentNonce=auth.searchParams.get('nonce');
   return {response,auth,cookie,state:auth.searchParams.get('state')};
  };
  const complete=flow=>googleAuthRoute(new Request(origin+'/api/auth/google/callback?'+new URLSearchParams({state:flow.state,code:'single-use-test-code'}),{headers:{cookie:flow.cookie}}),env);
- return {env,sql,requests,begin,complete,setClaims:value=>{tokenClaims=value},failExchange:()=>{exchangeError=true}};
+ return {env,sql,requests,begin,complete,setClaims:value=>{tokenClaims=value},setTokens:value=>{tokenExtras=value},failExchange:()=>{exchangeError=true}};
 }
+
+test('contacts OAuth binds to current account without linking the selected Google identity',async t=>{
+ const f=fixture(t),login=await f.complete(await f.begin()),sessionCookie=login.headers.getSetCookie().find(v=>v.startsWith('__Host-blist_session=')).split(';')[0],user=await getGoogleUser(new Request(origin,{headers:{cookie:sessionCookie}}),f.env);
+ f.sql.prepare("INSERT INTO bl_companies (id,email,name,registration,phone,status,created) VALUES (?,?,?,?,?,'active',?)").run(user.id,user.email,'QA','REG-QA','972500000001',new Date().toISOString());
+ const flow=await f.begin('/api/auth/google/contacts/start',sessionCookie);assert.match(flow.auth.searchParams.get('scope'),/contacts.readonly/);assert.equal(flow.auth.searchParams.get('access_type'),'offline');
+ f.setClaims({sub:'another-google-contact-account',email:'contact-source@gmail.com'});f.setTokens({scope:'openid email https://www.googleapis.com/auth/contacts.readonly',refresh_token:'refresh-private-test'});
+ const complete=await f.complete(flow);assert.equal(complete.headers.get('location'),'/?contacts=connected');assert.equal(complete.headers.getSetCookie().some(v=>v.startsWith('__Host-blist_session=')),false);
+ const connected=f.sql.prepare('SELECT * FROM bl_google_contacts').get();assert.equal(connected.company,user.id);assert.equal(connected.email,'contact-source@gmail.com');assert.notEqual(connected.refresh,'refresh-private-test');assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_google_users').get().n,1);
+ const next=await f.begin('/api/auth/google/contacts/start',sessionCookie);f.sql.prepare('DELETE FROM bl_auth_sessions').run();const rejected=await f.complete(next);assert.equal(rejected.headers.get('location'),'/?contacts_error=failed');
+});
 
 test('Google JWT verification rejects wrong issuer, audience, nonce, expiry and unverified email',async()=>{
  assert.equal((await verifyGoogleToken(await jwt('nonce'),clientId,'nonce',jwks)).email,claims.email);

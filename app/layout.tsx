@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import {LanguageProvider} from './i18n';
+import {SupportChat} from './support-chat';
 
 export const metadata: Metadata = {
   title: "BList — проверка персонала",
@@ -19,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className="antialiased"><LanguageProvider>{children}</LanguageProvider></body>
+      <body className="antialiased"><LanguageProvider>{children}<SupportChat/></LanguageProvider></body>
     </html>
   );
 }

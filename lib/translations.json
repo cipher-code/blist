@@ -120,7 +120,7 @@
     "he": "יציאה"
   },
   "Проверка компании": {
-    "en": "Verify company",
+    "en": "Company verification",
     "he": "אימות חברה"
   },
   "Подключить компанию": {
@@ -1962,5 +1962,245 @@
   "Не удалось прочитать фото. Выберите JPG или PNG.": {
     "en": "Could not read the photo. Select JPG or PNG.",
     "he": "קריאת התמונה נכשלה. בחרו JPG או PNG."
+  },
+  "Поиск в общей базе": {
+    "en": "Search the shared database",
+    "he": "חיפוש במאגר המשותף"
+  },
+  "Карточки показываются только после поиска.": {
+    "en": "Profiles appear only after a search.",
+    "he": "כרטיסים מוצגים רק לאחר חיפוש."
+  },
+  "Мои сотрудники": {
+    "en": "My workers",
+    "he": "העובדים שלי"
+  },
+  "Работники, которых вы добавили или дополнили. Этот список не расходует поиски.": {
+    "en": "Workers you added or reported on. Viewing this list does not use your searches.",
+    "he": "עובדים שהוספתם או שדיווחתם עליהם. הצפייה ברשימה אינה מנצלת חיפושים."
+  },
+  "Вы ещё не добавили сотрудников": {
+    "en": "You have not added workers yet",
+    "he": "עדיין לא הוספתם עובדים"
+  },
+  "Найти в общей базе": {
+    "en": "Find in shared database",
+    "he": "חיפוש במאגר המשותף"
+  },
+  "Осталось поисков сегодня:": {
+    "en": "Searches left today:",
+    "he": "חיפושים שנותרו היום:"
+  },
+  "Лимит общий для компании. Обновляется в полночь по времени Израиля.": {
+    "en": "The limit is shared by your company and resets at midnight Israel time.",
+    "he": "המכסה משותפת לחברה ומתחדשת בחצות לפי שעון ישראל."
+  },
+  "Только срочные запросы": {
+    "en": "Urgent requests only",
+    "he": "בקשות דחופות בלבד"
+  },
+  "Ищем…": {
+    "en": "Searching…",
+    "he": "מחפש…"
+  },
+  "Найти": {
+    "en": "Search",
+    "he": "חיפוש"
+  },
+  "Введите минимум 2 символа или дату рождения и нажмите «Найти».": {
+    "en": "Enter at least 2 characters or a date of birth, then press Search.",
+    "he": "הזינו לפחות 2 תווים או תאריך לידה ולחצו על חיפוש."
+  },
+  "Дневной лимит 50 поисков исчерпан. Новый лимит доступен завтра по времени Израиля.": {
+    "en": "The daily limit of 50 searches has been reached. It resets at midnight Israel time.",
+    "he": "המכסה היומית של 50 חיפושים נוצלה. היא מתחדשת בחצות לפי שעון ישראל."
+  },
+  "Техническая поддержка": {
+    "en": "Technical support",
+    "he": "תמיכה טכנית"
+  },
+  "Поддержка": {
+    "en": "Support",
+    "he": "תמיכה"
+  },
+  "Обращения": {
+    "en": "Requests",
+    "he": "פניות"
+  },
+  "Фильтр обращений": {
+    "en": "Filter requests",
+    "he": "סינון פניות"
+  },
+  "Открытые": {
+    "en": "Open",
+    "he": "פתוחות"
+  },
+  "Решённые": {
+    "en": "Resolved",
+    "he": "טופלו"
+  },
+  "Все обращения": {
+    "en": "All requests",
+    "he": "כל הפניות"
+  },
+  "Поиск компании": {
+    "en": "Find a company",
+    "he": "חיפוש חברה"
+  },
+  "Решено": {
+    "en": "Resolved",
+    "he": "טופל"
+  },
+  "Ответ отправлен": {
+    "en": "Reply sent",
+    "he": "התשובה נשלחה"
+  },
+  "Ожидает ответа": {
+    "en": "Awaiting reply",
+    "he": "ממתין לתשובה"
+  },
+  "Обращений пока нет": {
+    "en": "No requests yet",
+    "he": "אין פניות עדיין"
+  },
+  "К обращениям": {
+    "en": "Back to requests",
+    "he": "חזרה לפניות"
+  },
+  "Открыть снова": {
+    "en": "Reopen",
+    "he": "פתיחה מחדש"
+  },
+  "Ранние сообщения": {
+    "en": "Earlier messages",
+    "he": "הודעות קודמות"
+  },
+  "Переписка с поддержкой": {
+    "en": "Support conversation",
+    "he": "התכתבות עם התמיכה"
+  },
+  "Ответ компании": {
+    "en": "Reply to company",
+    "he": "תשובה לחברה"
+  },
+  "Сообщение поддержке": {
+    "en": "Message support",
+    "he": "הודעה לתמיכה"
+  },
+  "Отправляем…": {
+    "en": "Sending…",
+    "he": "שולח…"
+  },
+  "Не удалось загрузить чат": {
+    "en": "Could not load chat",
+    "he": "לא ניתן לטעון את הצ׳אט"
+  },
+  "Выберите обращение, чтобы ответить компании.": {
+    "en": "Select a request to reply to the company.",
+    "he": "בחרו פנייה כדי להשיב לחברה."
+  },
+  "Выберите вопрос или напишите поддержке. Ответ появится здесь, без обновления страницы.": {
+    "en": "Choose a question or message support. Replies appear here automatically.",
+    "he": "בחרו שאלה או כתבו לתמיכה. התשובות מופיעות כאן אוטומטית."
+  },
+  "Опишите, что произошло и на каком шаге нужна помощь.": {
+    "en": "Describe what happened and where you need help.",
+    "he": "תארו מה קרה ובאיזה שלב נדרשת עזרה."
+  },
+  "Не отправляйте пароли, ПИН-коды и документы работников.": {
+    "en": "Do not send passwords, PINs or worker documents.",
+    "he": "אין לשלוח סיסמאות, קודי PIN או מסמכי עובדים."
+  },
+  "Сообщения переданы поддержке": {
+    "en": "Messages sent to support",
+    "he": "ההודעות נשלחו לתמיכה"
+  },
+  "Поддержка ответила": {
+    "en": "Support has replied",
+    "he": "התמיכה השיבה"
+  },
+  "Обращение решено. Новое сообщение откроет его снова.": {
+    "en": "This request is resolved. A new message will reopen it.",
+    "he": "הפנייה טופלה. הודעה חדשה תפתח אותה מחדש."
+  },
+  "Поиск работников": {
+    "en": "Worker search",
+    "he": "חיפוש עובדים"
+  },
+  "ПИН-код компании": {
+    "en": "Company PIN",
+    "he": "קוד PIN של החברה"
+  },
+  "Отправьте документ с номером компании через Telegram-бота на странице заявки. После проверки администратором откроется доступ.": {
+    "en": "Send a document with your company number through the Telegram bot on the application page. Access opens after administrator verification.",
+    "he": "שלחו מסמך עם מספר החברה דרך בוט הטלגרם בעמוד הבקשה. הגישה תיפתח לאחר בדיקת מנהל."
+  },
+  "Введите имя, телефон или дату рождения и нажмите «Найти». Компании доступно 50 поисков в день по времени Израиля.": {
+    "en": "Enter a name, phone or date of birth and select Search. Companies have 50 searches per day, using Israel time.",
+    "he": "הזינו שם, טלפון או תאריך לידה ולחצו חיפוש. לכל חברה 50 חיפושים ביום לפי שעון ישראל."
+  },
+  "ПИН-код меняется в настройках. Если забыли код, используйте восстановление на почту компании.": {
+    "en": "Change your PIN in Settings. If you forgot it, use recovery via your company email.",
+    "he": "אפשר לשנות את קוד ה-PIN בהגדרות. אם שכחתם אותו, השתמשו בשחזור דרך דוא״ל החברה."
+  },
+  "Google Контакты": {
+    "en": "Google Contacts",
+    "he": "אנשי קשר של Google"
+  },
+  "Подключить Google Контакты": {
+    "en": "Connect Google Contacts",
+    "he": "חיבור אנשי קשר של Google"
+  },
+  "Обновить контакты": {
+    "en": "Sync contacts",
+    "he": "סנכרון אנשי קשר"
+  },
+  "Загрузка контактов…": {
+    "en": "Importing contacts…",
+    "he": "טוען אנשי קשר…"
+  },
+  "Обновлено": {
+    "en": "Updated",
+    "he": "עודכן"
+  },
+  "Отключить": {
+    "en": "Disconnect",
+    "he": "ניתוק"
+  },
+  "Отключить Google Контакты? Импортированные контакты останутся в кабинете.": {
+    "en": "Disconnect Google Contacts? Imported contacts will remain in your account.",
+    "he": "לנתק את אנשי הקשר של Google? אנשי קשר שיובאו יישארו בחשבון."
+  },
+  "Контакты загружаются в ваш кабинет и обновляются автоматически, пока открыт этот раздел. Изменённые вами имена сохраняются.": {
+    "en": "Contacts import into your private account and sync automatically while this section is open. Names you edit are preserved.",
+    "he": "אנשי הקשר מיובאים לחשבון הפרטי ומסתנכרנים אוטומטית כשמסך זה פתוח. שמות שערכתם נשמרים."
+  },
+  "Не удалось подключить Google Контакты. Повторите подключение и разрешите чтение контактов.": {
+    "en": "Could not connect Google Contacts. Reconnect and allow read access to contacts.",
+    "he": "לא ניתן לחבר את אנשי הקשר של Google. התחברו שוב ואשרו גישה לקריאת אנשי קשר."
+  },
+  "Сначала подключите Google Контакты": {
+    "en": "Connect Google Contacts first",
+    "he": "תחילה חברו אנשי קשר של Google"
+  },
+  "Подключите Google Контакты повторно": {
+    "en": "Reconnect Google Contacts",
+    "he": "חברו מחדש את אנשי הקשר של Google"
+  },
+  "Google не разрешил чтение контактов. Проверьте People API и разрешение аккаунта.": {
+    "en": "Google did not allow contact access. Check People API and account consent.",
+    "he": "Google לא אישרה גישה לאנשי הקשר. בדקו את People API ואת הרשאת החשבון."
+  },
+  "Google временно ограничил синхронизацию. Повторите позже.": {
+    "en": "Google temporarily limited syncing. Try again later.",
+    "he": "Google הגבילה זמנית את הסנכרון. נסו שוב מאוחר יותר."
+  },
+  "Не удалось получить Google Контакты": {
+    "en": "Could not retrieve Google Contacts",
+    "he": "לא ניתן לקבל את אנשי הקשר של Google"
+  },
+  "Отправить": {
+    "en": "Send",
+    "he": "שליחה"
   }
 }
