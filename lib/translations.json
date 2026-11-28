@@ -2262,5 +2262,17 @@
   "Комментарии доступны проверенным компаниям": {
     "en": "Comments are available to verified companies",
     "he": "תגובות זמינות לחברות מאומתות"
+  },
+  "Объявить срочный розыск": {
+    "en": "Request urgent information",
+    "he": "פרסום בקשת מידע דחופה"
+  },
+  "Комментарий или сведения": {
+    "en": "Comment or information",
+    "he": "תגובה או מידע"
+  },
+  "Это те же карточки работников из общей базы со статусом «Срочный розыск».": {
+    "en": "These are the same worker profiles from the shared database, marked as urgent.",
+    "he": "אלה אותם כרטיסי עובדים מהמאגר המשותף עם סימון בקשת מידע דחופה."
   }
 }

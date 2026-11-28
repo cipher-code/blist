@@ -149,6 +149,7 @@ export default function App(){
  {worker&&<WorkerCard worker={worker} dialogRef={sheetRef} admin={session.admin} companyActive={session.company?.status==='active'} busy={busy} error={modal?'':error} date={date}
   onClose={()=>{sheetRef.current?.close();setWorker(null);setError('')}}
   onAdd={()=>openEntry(worker)}
+   onAddUrgent={()=>{openEntry(worker);setUrgent(true)}}
   onEdit={()=>{setError('');setModal({type:'worker-edit',profile:worker})}}
   onKnown={()=>attempt(async()=>{await request('workers/'+worker.id+'/acquaintance',{known:!worker.knownByMe});setWorker(await request('workers/'+worker.id))})}
   onResolveUrgent={entry=>attempt(async()=>{await request('entries/'+entry.id+'/resolve-urgent',{});setWorker(await request('workers/'+worker.id));await refresh();notify(t('Срочный запрос закрыт'))})}

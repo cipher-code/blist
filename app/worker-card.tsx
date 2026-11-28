@@ -5,7 +5,7 @@ import {useI18n} from './i18n';
 import {EvidenceInput} from './evidence-input';
 
 type R=Record<string,any>;
-type Props={worker:R;dialogRef:RefObject<HTMLDialogElement|null>;admin:boolean;companyActive:boolean;busy:boolean;error:string;date:(value:string)=>string;onClose:()=>void;onAdd:()=>void;onEdit:()=>void;onKnown:()=>void;onResolveUrgent:(entry:R)=>void;onSettlement:(entry:R)=>void;onSettlementReview:(entry:R)=>void;onReview:(entry:R)=>void;onUpload:(entry:R,file:File)=>void};
+type Props={worker:R;dialogRef:RefObject<HTMLDialogElement|null>;admin:boolean;companyActive:boolean;busy:boolean;error:string;date:(value:string)=>string;onClose:()=>void;onAdd:()=>void;onAddUrgent:()=>void;onEdit:()=>void;onKnown:()=>void;onResolveUrgent:(entry:R)=>void;onSettlement:(entry:R)=>void;onSettlementReview:(entry:R)=>void;onReview:(entry:R)=>void;onUpload:(entry:R,file:File)=>void};
 function Description({text}:{text:string}){
  const {t}=useI18n(),[expanded,setExpanded]=useState(false);
  return <><p className={'preserve worker-description '+(!expanded&&text.length>650?'is-collapsed':'')}>{text}</p>{text.length>650&&<button className="text-button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{t(expanded?'Свернуть описание':'Читать полностью')}</button>}</>;
@@ -20,7 +20,7 @@ export function WorkerCard(p:Props){
  const visible=entries.filter((e:R)=>(filter==='all'||filter==='open'&&!settled(e)||filter==='settled'&&settled(e)||filter==='urgent'&&e.urgent&&!settled(e))&&(!query||[e.title,e.description,e.company_name].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase())));
  const statusLabels:R={approved:'Опубликовано',settled:'Урегулировано',pending:'На проверке',rejected:'Отклонено',hidden:'Скрыто'};
  return <dialog className="sheet worker-sheet" ref={p.dialogRef} aria-labelledby="worker-title" onClose={p.onClose}>
-  <div className="dialog-head worker-head"><div><div className="section-kicker">{t('КАРТОЧКА РАБОТНИКА')}</div><h2 id="worker-title">{w.name}</h2></div><button className="icon-button" aria-label={t('Закрыть карточку')} onClick={p.onClose}><X/></button></div>
+  <div className="dialog-head worker-head"><div><div className="section-kicker">{t('КАРТОЧКА РАБОТНИКА')}</div><h2 id="worker-title">{w.name}</h2>{w.entries?.some((e:R)=>e.urgent)&&<span className="urgent-worker-badge">{t('Срочный розыск')}</span>}</div><button className="icon-button" aria-label={t('Закрыть карточку')} onClick={p.onClose}><X/></button></div>
   <div className="dialog-body worker-body">
    {p.error&&<div className="error" role="alert">{p.error}</div>}
    <section className="worker-overview" aria-label={t('Основные данные')}>
@@ -28,7 +28,7 @@ export function WorkerCard(p:Props){
     {copied&&<p className="worker-copy-status" role="status">{t('Телефон скопирован')}</p>}
     {copyError&&<p className="form-note" role="status">{t('Не удалось скопировать. Выделите номер телефона вручную.')}</p>}
     <div className="worker-summary"><span><FileText/>{t('Записей:')} <strong>{entries.length}</strong></span><span><Building2/>{t('Компаний:')} <strong>{new Set(entries.map((e:R)=>e.company)).size}</strong></span>{entries.some(settled)&&<span className="resolved"><Check/>{t('Урегулировано:')} <strong>{entries.filter(settled).length}</strong></span>}</div>
-    <div className="worker-primary-actions"><button className="button dark" disabled={p.busy} onClick={p.onAdd}><Plus/>{t('Добавить запись')}</button>{p.admin&&<button className="button" disabled={p.busy} onClick={p.onEdit}>{t('Исправить данные')}</button>}</div>
+    <div className="worker-primary-actions"><button className="button dark" disabled={p.busy} onClick={p.onAdd}><Plus/>{t('Добавить запись')}</button>{!urgent.length&&<button className="button" disabled={p.busy} onClick={p.onAddUrgent}><Flame/>{t('Объявить срочный розыск')}</button>}{p.admin&&<button className="button" disabled={p.busy} onClick={p.onEdit}>{t('Исправить данные')}</button>}</div>
    </section>
    {urgent.length>0&&<button className="worker-urgent-strip" onClick={()=>{setFilter('urgent');setQuery('');document.getElementById('worker-history-title')?.scrollIntoView({behavior:'smooth',block:'start'})}}><Flame/><span>{t('Срочные запросы')} <strong>{urgent.length}</strong></span><span>{t('Показать запросы')}</span></button>}
    <section className="worker-acquaintances" aria-label={t('Подтверждения знакомства')}>

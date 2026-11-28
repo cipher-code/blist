@@ -8,7 +8,7 @@ const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-8640000
 test('urgent feed is gated, independent of search quota, and excludes closed and expired requests',async()=>{
  const f=fixture();await f.apply();const e=await f.entry({urgent:true,urgentReason:'Нужно уточнить сведения по конкретной ситуации.'});
  assert.equal((await f.call('urgent',undefined,null)).status,401);assert.equal((await f.call('urgent',undefined,outsider)).status,403);
- const feed=(await f.call('urgent')).data;assert.equal(feed.total,1);assert.equal(feed.rows[0].id,e.id);assert.equal(feed.canPublish,false);assert.equal((await f.call('search-status')).data.remaining,50);
+ const feed=(await f.call('urgent')).data;assert.equal(feed.total,1);assert.equal(feed.rows[0].id,e.id);const common=(await f.call('registry?q=Работник')).data.rows[0];assert.equal(common.id,feed.rows[0].worker);assert.equal(common.urgent,1);assert.equal(feed.canPublish,false);assert.equal((await f.call('search-status')).data.remaining,49);
  f.sql.prepare("UPDATE bl_entries SET urgent_until='2000-01-01T00:00:00Z' WHERE id=?").run(e.id);assert.equal((await f.call('urgent')).data.total,0);
  assert.equal((await f.call('urgent/'+e.id+'/comments',{text:'Сведения компании',requestId:crypto.randomUUID()})).status,404);
 });
