@@ -124,6 +124,21 @@ function telegramFixture(t){
  const update=(chatId,content)=>({update_id:++updateId,message:{message_id:updateId,chat:{type:'private',id:chatId},...content}});
  return {...f,calls,send,update,failCopy:()=>{failCopy=true},restoreCopy:()=>{failCopy=false}};
 }
+test('Telegram full flow preserves activation binding and restores previously lost links',async t=>{
+ const f=telegramFixture(t);await f.apply(a,false);await f.apply(b);await f.entry({},b);
+ const code=(await f.call('session')).data.verification.code;
+ await f.send(f.update(901,{text:'/start '+code}));await f.send(f.update(901,{document:{mime_type:'application/pdf',file_id:'fictional-QA-proof'}}));
+ const sender=f.sql.prepare('SELECT telegram_sender FROM bl_company_verification WHERE company=?').get(a.id).telegram_sender;assert.ok(sender);
+ assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true},admin)).status,200);
+ assert.equal(f.sql.prepare('SELECT telegram_sender FROM bl_company_verification WHERE company=?').get(a.id).telegram_sender,sender);
+ await f.send(f.update(901,{text:'/status'}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
+ await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/Найдены записи/);
+ assert.equal((await f.call('search-status')).data.remaining,49);
+ f.sql.prepare('UPDATE bl_company_verification SET telegram_sender=NULL WHERE company=?').run(a.id);
+ await f.send(f.update(901,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
+ await f.send(f.update(902,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/другому Telegram-чату/);
+ await f.call('moderation/companies',{id:a.id,status:'suspended'},admin);await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/только проверенной/);
+});
 test('Telegram menu persists language per chat and combines verification with gated search',async t=>{
  const f=telegramFixture(t);
  await f.send(f.update(801,{text:'English'}));assert.match(f.calls.at(-1).params.text,/BList Bot — choose/);assert.equal(f.calls.at(-1).params.reply_markup.is_persistent,true);
@@ -176,7 +191,7 @@ test('PDF delivery marks the correct application only after confirmed copy; appr
  assert.equal((await f.call('session')).data.verification,null);
  assert.equal((await f.call('registry?q=Работник')).status,200);
  await f.send(f.update(101,{text:'/start '+code}));
- assert.match(f.calls.at(-1).params.text,/уже рассмотрена/);
+ assert.match(f.calls.at(-1).params.text,/Компания проверена/);
  assert.equal((await f.call('moderation/companies',{id:a.id,status:'suspended'},admin)).status,200);
  assert.equal((await f.call('registry?q=Работник')).status,403);
 });
