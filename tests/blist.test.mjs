@@ -204,6 +204,7 @@ test('PDF delivery marks the correct application only after confirmed copy; appr
  assert.equal(copied.at(-1).params.from_chat_id,101);
  assert.equal(copied.at(-1).params.protect_content,true);
  assert.ok(copied.at(-1).params.caption.includes(code));
+ assert.ok(copied.at(-1).params.caption.includes('Название компании: Company '+a.id));
  assert.ok((await f.call('session')).data.verification.received);
  assert.equal(f.objects.size,0);
  assert.equal((await f.call('registry?q=Работник')).status,403);
@@ -551,4 +552,11 @@ test('admin verification reset, bulk urgency and acquaintance removal work throu
  assert.equal((await f.call('registry?urgent=1&q=Работник')).data.total,0);
  assert.equal((await f.call('admin/dashboard',undefined,admin)).data.urgent,0);
  assert.deepEqual((await f.call('admin/duplicates',undefined,admin)).data,[]);
+});
+
+test('company website is optional, validated and saved with the application',async()=>{
+ const f=fixture(),body={name:'Website QA',registration:'SITE-12345',phone:'0500001234'};
+ for(const website of ['javascript:alert(1)','ftp://example.com','https://user:pass@example.com','invalid'])assert.equal((await f.call('apply',{...body,website})).status,400);
+ assert.equal((await f.call('apply',{...body,website:'https://example.com/about'})).status,200);
+ assert.equal((await f.call('session')).data.company.website,'https://example.com/about');
 });

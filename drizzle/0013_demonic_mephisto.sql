@@ -1,0 +1,1 @@
+ALTER TABLE `bl_companies` ADD `website` text;

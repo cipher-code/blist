@@ -2274,5 +2274,13 @@
   "Это те же карточки работников из общей базы со статусом «Срочный розыск».": {
     "en": "These are the same worker profiles from the shared database, marked as urgent.",
     "he": "אלה אותם כרטיסי עובדים מהמאגר המשותף עם סימון בקשת מידע דחופה."
+  },
+  "Сайт компании (необязательно)": {
+    "en": "Company website (optional)",
+    "he": "אתר החברה (לא חובה)"
+  },
+  "Укажите корректный адрес сайта (https://example.com)": {
+    "en": "Enter a valid website URL (https://example.com)",
+    "he": "הזינו כתובת אתר תקינה (https://example.com)"
   }
 }
