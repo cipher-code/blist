@@ -5,6 +5,28 @@ import {hasProfanity} from '../lib/profanity.mjs';
 import {sealContactToken,syncGoogleContacts,saveGoogleContactsGrant,CONTACTS_SCOPE} from '../lib/google-contacts.mjs';
 const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.test'},b={id:'b',email:'company-b@example.test'},outsider={id:'outsider',email:'unverified@example.test'};
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
+test('urgent feed is gated, independent of search quota, and excludes closed and expired requests',async()=>{
+ const f=fixture();await f.apply();const e=await f.entry({urgent:true,urgentReason:'Нужно уточнить сведения по конкретной ситуации.'});
+ assert.equal((await f.call('urgent',undefined,null)).status,401);assert.equal((await f.call('urgent',undefined,outsider)).status,403);
+ const feed=(await f.call('urgent')).data;assert.equal(feed.total,1);assert.equal(feed.rows[0].id,e.id);assert.equal(feed.canPublish,false);assert.equal((await f.call('search-status')).data.remaining,50);
+ f.sql.prepare("UPDATE bl_entries SET urgent_until='2000-01-01T00:00:00Z' WHERE id=?").run(e.id);assert.equal((await f.call('urgent')).data.total,0);
+ assert.equal((await f.call('urgent/'+e.id+'/comments',{text:'Сведения компании',requestId:crypto.randomUUID()})).status,404);
+});
+test('urgent publication quota is one per rolling 7 days per company and failures create no worker',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);const requestId=crypto.randomUUID(),first={urgent:true,urgentReason:'Нужно уточнить сведения по конкретной ситуации.',requestId};const e=await f.entry(first);assert.equal((await f.call('entries',{...f.form(),...first})).data.id,e.id);
+ await f.call('entries/'+e.id+'/resolve-urgent',{});const next={...f.form(),phone:'0501111234',name:'Другой Тестовый Работник',urgent:true,urgentReason:first.urgentReason};
+ assert.equal((await f.call('entries',next)).status,429);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_workers').get().n,1);
+ await f.entry({...next,phone:'0501111235',name:'Третий Тестовый Работник'},b);
+ await f.entry({...next,urgent:false,phone:'0501111236',name:'Обычный Тестовый Работник'});
+ f.sql.prepare('UPDATE bl_urgent_quota SET created=? WHERE company=?').run(Date.now()-8*86400000,a.id);assert.equal((await f.call('entries',next)).status,200);
+});
+test('urgent comments are company scoped, validated, idempotent and do not consume publication quota',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);const e=await f.entry({urgent:true,urgentReason:'Нужно уточнить сведения по конкретной ситуации.'});const path='urgent/'+e.id+'/comments',body={text:'Есть сведения об этом случае.',requestId:crypto.randomUUID()};
+ assert.equal((await f.call(path,body,outsider)).status,403);assert.equal((await f.call(path,body,b)).status,200);assert.equal((await f.call(path,body,b)).status,200);assert.equal((await f.call(path)).data.length,1);
+ assert.equal((await f.call(path,{...body,text:'Изменённый текст'},b)).status,409);assert.equal((await f.call(path,{...body,text:'x'.repeat(2001)},b)).status,400);
+ assert.equal((await f.call('urgent')).data.rows[0].comments,1);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_urgent_quota').get().n,1);
+ await f.call('moderation/companies',{id:b.id,status:'suspended'},admin);assert.equal((await f.call(path,undefined,b)).status,403);
+});
 test('support allows pending and blocked accounts, keeps threads private, and is idempotent',async()=>{
  const f=fixture();await f.apply(a,false);await f.apply(b);const id=crypto.randomUUID(),body={text:'Не открывается проверка компании',clientId:id};
  assert.equal((await f.call('support/state',undefined,null)).status,401);
