@@ -124,6 +124,15 @@ function telegramFixture(t){
  const update=(chatId,content)=>({update_id:++updateId,message:{message_id:updateId,chat:{type:'private',id:chatId},...content}});
  return {...f,calls,send,update,failCopy:()=>{failCopy=true},restoreCopy:()=>{failCopy=false}};
 }
+test('Telegram menu persists language per chat and combines verification with gated search',async t=>{
+ const f=telegramFixture(t);
+ await f.send(f.update(801,{text:'English'}));assert.match(f.calls.at(-1).params.text,/BList Bot — choose/);assert.equal(f.calls.at(-1).params.reply_markup.is_persistent,true);
+ await f.send(f.update(801,{text:'Verify company'}));assert.match(f.calls.at(-1).params.text,/First apply/);
+ await f.send(f.update(801,{text:'/search +972501234567'}));assert.match(f.calls.at(-1).params.text,/verified company/);
+ await f.send(f.update(801,{text:'עברית'}));await f.send(f.update(801,{text:'/status'}));assert.match(f.calls.at(-1).params.text,/תחילה/);
+ await f.send(f.update(802,{text:'/start'}));assert.match(f.calls.at(-1).params.text,/выберите действие/);
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_settings WHERE key LIKE 'telegram-language:%'").get().n,1);
+});
 
 test('Telegram binding rejects unknown codes, another sender, and another pending company',async t=>{
  const f=telegramFixture(t);await f.apply(a,false);await f.apply(b,false);
