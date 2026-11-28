@@ -132,7 +132,7 @@ test('Telegram full flow preserves activation binding and restores previously lo
  assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true},admin)).status,200);
  assert.equal(f.sql.prepare('SELECT telegram_sender FROM bl_company_verification WHERE company=?').get(a.id).telegram_sender,sender);
  await f.send(f.update(901,{text:'/status'}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
- await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/Найдены записи/);
+ await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/Найдены записи/);assert.ok(f.calls.at(-1).params.text.includes(f.form().description));assert.ok(!f.calls.at(-1).params.text.includes(f.form().birthday));assert.equal(f.calls.at(-1).params.protect_content,true);
  assert.equal((await f.call('search-status')).data.remaining,49);
  f.sql.prepare('UPDATE bl_company_verification SET telegram_sender=NULL WHERE company=?').run(a.id);
  await f.send(f.update(901,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
