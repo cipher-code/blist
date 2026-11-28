@@ -2282,5 +2282,13 @@
   "Укажите корректный адрес сайта (https://example.com)": {
     "en": "Enter a valid website URL (https://example.com)",
     "he": "הזינו כתובת אתר תקינה (https://example.com)"
+  },
+  "Дневной лимит поисков исчерпан. Повторите завтра по времени Израиля.": {
+    "en": "The daily search limit has been reached. Try tomorrow, using Israel time.",
+    "he": "מכסת החיפושים היומית נוצלה. נסו שוב מחר לפי שעון ישראל."
+  },
+  "Введите имя, телефон или дату рождения и нажмите «Найти».": {
+    "en": "Enter a name, phone or date of birth and select Search.",
+    "he": "הזינו שם, טלפון או תאריך לידה ולחצו חיפוש."
   }
 }

@@ -8,7 +8,7 @@ const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-8640000
 test('urgent feed is gated, independent of search quota, and excludes closed and expired requests',async()=>{
  const f=fixture();await f.apply();const e=await f.entry({urgent:true,urgentReason:'Нужно уточнить сведения по конкретной ситуации.'});
  assert.equal((await f.call('urgent',undefined,null)).status,401);assert.equal((await f.call('urgent',undefined,outsider)).status,403);
- const feed=(await f.call('urgent')).data;assert.equal(feed.total,1);assert.equal(feed.rows[0].id,e.id);const common=(await f.call('registry?q=Работник')).data.rows[0];assert.equal(common.id,feed.rows[0].worker);assert.equal(common.urgent,1);assert.equal(feed.canPublish,false);assert.equal((await f.call('search-status')).data.remaining,49);
+ const feed=(await f.call('urgent')).data;assert.equal(feed.total,1);assert.equal(feed.rows[0].id,e.id);const common=(await f.call('registry?q=Работник')).data.rows[0];assert.equal(common.id,feed.rows[0].worker);assert.equal(common.urgent,1);assert.equal(feed.canPublish,false);assert.equal((await f.call('search-status')).data.remaining,29);
  f.sql.prepare("UPDATE bl_entries SET urgent_until='2000-01-01T00:00:00Z' WHERE id=?").run(e.id);assert.equal((await f.call('urgent')).data.total,0);
  assert.equal((await f.call('urgent/'+e.id+'/comments',{text:'Сведения компании',requestId:crypto.randomUUID()})).status,404);
 });
@@ -155,7 +155,7 @@ test('Telegram full flow preserves activation binding and restores previously lo
  assert.equal(f.sql.prepare('SELECT telegram_sender FROM bl_company_verification WHERE company=?').get(a.id).telegram_sender,sender);
  await f.send(f.update(901,{text:'/status'}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
  await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/Найдены записи/);assert.ok(f.calls.at(-1).params.text.includes(f.form().description));assert.ok(!f.calls.at(-1).params.text.includes(f.form().birthday));assert.equal(f.calls.at(-1).params.protect_content,true);
- assert.equal((await f.call('search-status')).data.remaining,49);
+ assert.equal((await f.call('search-status')).data.remaining,29);
  f.sql.prepare('UPDATE bl_company_verification SET telegram_sender=NULL WHERE company=?').run(a.id);
  await f.send(f.update(901,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
  await f.send(f.update(902,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/другому Telegram-чату/);
@@ -335,7 +335,7 @@ const photoForm=(size=1000)=>{const bytes=new Uint8Array(size);bytes.set([255,21
 test('global registry stays empty without a search, including urgent filter, and does not consume quota',async()=>{
  const f=fixture();await f.apply();await f.entry();
  for(const path of ['registry','registry?urgent=1','registry?q= ','registry?q=a']){const r=await f.call(path);assert.equal(r.status,200);assert.equal(r.data.total,0);assert.deepEqual(r.data.rows,[])}
- assert.equal((await f.call('search-status')).data.remaining,50);
+ assert.equal((await f.call('search-status')).data.remaining,30);
 });
 test('my workers are company scoped, deduplicated and remain searchable globally',async()=>{
  const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();
@@ -343,18 +343,18 @@ test('my workers are company scoped, deduplicated and remain searchable globally
  assert.equal((await f.call('registry?scope=mine&company=a',undefined,b)).data.total,0);
  await f.entry({workerId:e.workerId},b);await f.entry({workerId:e.workerId},b);
  const own=(await f.call('registry?scope=mine',undefined,b)).data;assert.equal(own.total,1);assert.equal(own.rows[0].id,e.workerId);
- assert.equal((await f.call('search-status',undefined,b)).data.remaining,50);
+ assert.equal((await f.call('search-status',undefined,b)).data.remaining,30);
  assert.equal((await f.call('registry?q=0500009991',undefined,b)).data.rows[0].id,e.workerId);
- assert.equal((await f.call('search-status',undefined,b)).data.remaining,49);
+ assert.equal((await f.call('search-status',undefined,b)).data.remaining,29);
 });
-test('daily global search quota is 50 per company, including misses; mine stays available',async()=>{
+test('daily global search quota is 30 per company, including misses; mine stays available',async()=>{
  const f=fixture();await f.apply();await f.apply(b);await f.entry();
- for(let i=0;i<50;i++)assert.equal((await f.call('registry?q=notfound')).status,200);
+ for(let i=0;i<30;i++)assert.equal((await f.call('registry?q=notfound')).status,200);
  assert.equal((await f.call('registry?q=Работник')).status,429);
  assert.equal((await f.call('search-status')).data.remaining,0);
  assert.equal((await f.call('registry?scope=mine')).data.total,1);
  assert.equal((await f.call('registry?q=Работник',undefined,b)).status,200);
- assert.equal((await f.call('search-status',undefined,b)).data.remaining,49);
+ assert.equal((await f.call('search-status',undefined,b)).data.remaining,29);
  assert.equal((await f.call('registry?q=Работник',undefined,admin)).status,200);
  assert.equal((await f.call('search-status',undefined,admin)).data.limit,null);
 });
@@ -559,4 +559,27 @@ test('company website is optional, validated and saved with the application',asy
  for(const website of ['javascript:alert(1)','ftp://example.com','https://user:pass@example.com','invalid'])assert.equal((await f.call('apply',{...body,website})).status,400);
  assert.equal((await f.call('apply',{...body,website:'https://example.com/about'})).status,200);
  assert.equal((await f.call('session')).data.company.website,'https://example.com/about');
+});
+
+test('deleted workers cannot be read or confirmed by direct identifier',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();
+ assert.equal((await f.call('admin/workers',{action:'delete',ids:[e.workerId]},admin)).status,200);
+ assert.equal((await f.call('workers/'+e.workerId,undefined,b)).status,404);
+ assert.equal((await f.call('workers/'+e.workerId+'/acquaintance',{known:true},b)).status,404);
+});
+test('website and Telegram share the atomic 30 search limit',async t=>{
+ const f=telegramFixture(t);await f.apply();const code=f.sql.prepare('SELECT code FROM bl_company_verification WHERE company=?').get(a.id).code;
+ await f.send(f.update(101,{text:'/start '+code}));
+ for(let i=0;i<29;i++)assert.equal((await f.call('registry?q=missing')).status,200);
+ await f.send(f.update(101,{text:'0500001234'}));
+ assert.equal((await f.call('search-status')).data.remaining,0);
+ await f.send(f.update(101,{text:'0500001234'}));assert.match(f.calls.at(-1).params.text,/Дневной лимит поисков исчерпан/);
+ assert.equal((await f.call('registry?q=missing')).status,429);
+});
+
+test('PDF uploads reject spoofed content and accept a PDF signature',async()=>{
+ const f=fixture();await f.apply();const e=await f.entry(),path='entries/'+e.id+'/materials';
+ const form=content=>{const data=new FormData();data.append('file',new Blob([content],{type:'application/pdf'}),'proof.pdf');return data};
+ assert.equal((await f.call(path,form('<html>not a PDF</html>'))).status,400);
+ assert.equal((await f.call(path,form('%PDF-1.7\nfixture'))).status,200);
 });
