@@ -1,0 +1,1 @@
+ALTER TABLE `bl_support_threads` ADD `mode` text DEFAULT 'operator' NOT NULL;

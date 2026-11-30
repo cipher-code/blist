@@ -38,8 +38,8 @@ test('support allows pending and blocked accounts, keeps threads private, and is
  assert.equal((await f.call('support/threads')).status,403);
  assert.equal((await f.call('support/state',undefined,admin)).data.attention,1);
  const reply=await f.call('support/send',{text:'Проверьте ссылку на бота на странице заявки',clientId:crypto.randomUUID(),threadId},admin);assert.equal(reply.status,200);
- assert.equal((await f.call('support/state')).data.unread,1);
- const chat=(await f.call('support/thread')).data;assert.equal(chat.messages.length,2);assert.equal(chat.thread.status,'answered');
+ assert.equal((await f.call('support/state')).data.unread,2);
+ const chat=(await f.call('support/thread')).data;assert.equal(chat.messages.length,3);assert.equal(chat.thread.status,'answered');
  assert.equal((await f.call('support/status',{threadId,status:'resolved'},a)).status,403);
  await f.call('support/read',{threadId,seq:999999});assert.equal((await f.call('support/state')).data.unread,0);
  await f.call('support/status',{threadId,status:'resolved'},admin);
@@ -51,7 +51,7 @@ test('support history paginates without gaps and clamps read cursors to real mes
  const f=fixture();const first=await f.call('support/send',{text:'Первое сообщение',clientId:crypto.randomUUID()},outsider),id=first.data.threadId;
  for(let i=0;i<53;i++)await f.call('support/send',{text:'Сообщение '+i,clientId:crypto.randomUUID()},outsider);
  const latest=(await f.call('support/thread',undefined,outsider)).data;assert.equal(latest.messages.length,50);assert.equal(latest.hasOlder,true);
- const older=(await f.call('support/thread?before='+latest.messages[0].id,undefined,outsider)).data;assert.equal(older.messages.length,4);assert.equal(older.hasOlder,false);
+ const older=(await f.call('support/thread?before='+latest.messages[0].id,undefined,outsider)).data;assert.equal(older.messages.length,5);assert.equal(older.hasOlder,false);
  await f.call('support/read',{threadId:id,seq:999999},admin);const read=f.sql.prepare('SELECT operator_read FROM bl_support_threads').get().operator_read;assert.equal(read,latest.messages.at(-1).id);
  await f.call('support/send',{text:'Ещё сообщение',clientId:crypto.randomUUID()},outsider);assert.equal((await f.call('support/state',undefined,admin)).data.attention,1);
  assert.equal((await f.call('support/send',{text:'',clientId:crypto.randomUUID()},outsider)).status,400);
@@ -329,7 +329,7 @@ test('global search supports name, normalized telephone, and birthday',async()=>
 test('urgent internal request publishes immediately, requires a reason, and expires',async()=>{const f=fixture();await f.apply();await f.apply(b);assert.equal((await f.call('entries',{...f.form(),urgent:true,urgentReason:'short'})).status,400);const e=await f.entry({urgent:true,urgentReason:'Просим сообщить сведения о выполнении согласованного заказа.'});assert.equal((await f.call('registry?urgent=1&q=Работник',undefined,b)).data.total,1);await f.approve(e.id);assert.equal((await f.call('registry?urgent=1&q=Работник',undefined,b)).data.total,1);assert.equal((await f.call('entries/'+e.id+'/resolve-urgent',{},b)).status,403);f.sql.prepare("UPDATE bl_entries SET urgent_until='2000-01-01' WHERE id=?").run(e.id);assert.equal((await f.call('registry?urgent=1&q=Работник',undefined,b)).data.total,0)});
 test('contacts import is private, renaming is separate from global worker, birthday can be completed later',async()=>{const f=fixture();await f.apply();await f.apply(b);const r=await f.call('contacts',{source:'google-csv',items:[{name:'Рабочее имя контакта',phone:'+972500009991',birthday:''},{name:'Другой контакт',phone:'+972500009992',birthday:'1988-01-01'}]});assert.equal(r.data.created,2);assert.equal((await f.call('contacts',undefined,b)).data.length,0);assert.equal((await f.call('registry?q=Работник')).data.total,0);const c=(await f.call('contacts')).data.find(c=>!c.birthday);assert.equal((await f.call('contacts/'+c.id,{name:'Исправленное имя',phone:c.phone,birthday:'1990-03-15'})).status,200);assert.equal((await f.call('contacts?q='+encodeURIComponent('исправленное'))).data.length,1);assert.equal((await f.call('contacts/'+c.id,{name:'Чужое изменение',phone:c.phone,birthday:'1990-03-15'},b)).status,404)});
 test('reimport does not create repeated contacts or overwrite edited names',async()=>{const f=fixture();await f.apply();const payload={source:'google-csv',items:[{name:'Имя из Google',phone:'0500001234',birthday:'1990-01-01'}]};await f.call('contacts',payload);const c=(await f.call('contacts')).data[0];await f.call('contacts/'+c.id,{name:'Имя в BList',phone:c.phone,birthday:c.birthday});const again=await f.call('contacts',payload);assert.equal(again.data.created,0);assert.equal((await f.call('contacts')).data[0].name,'Имя в BList')});
-test('materials on published entries are available only to active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();const fd=new FormData();fd.append('file',new File(['test material'],'test.txt',{type:'text/plain'}));assert.equal((await f.call('entries/'+e.id+'/materials',fd)).status,200);const file=f.sql.prepare('SELECT id FROM bl_materials').get();assert.equal((await f.call('materials/'+file.id,undefined,b)).status,200);await f.approve(e.id);assert.equal((await f.call('materials/'+file.id,undefined,b)).status,200);assert.equal((await f.call('materials/'+file.id,undefined,null)).status,401)});
+test('materials on published entries are available only to active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();const fd=new FormData();fd.append('file',new File([new Uint8Array([255,216,255,1])],'photo.jpg',{type:'image/jpeg'}));assert.equal((await f.call('entries/'+e.id+'/materials',fd)).status,200);const file=f.sql.prepare('SELECT id FROM bl_materials').get();assert.equal((await f.call('materials/'+file.id,undefined,b)).status,200);await f.approve(e.id);assert.equal((await f.call('materials/'+file.id,undefined,b)).status,200);assert.equal((await f.call('materials/'+file.id,undefined,null)).status,401)});
 
 const photoForm=(size=1000)=>{const bytes=new Uint8Array(size);bytes.set([255,216,255]);const fd=new FormData();fd.append('file',new File([bytes],'photo.jpg',{type:'image/jpeg'}));return fd};
 test('global registry stays empty without a search, including urgent filter, and does not consume quota',async()=>{
@@ -366,7 +366,7 @@ test('worker photos have a 200 KB server limit and one slot across companies and
  assert.equal((await f.call('entries/'+addition.id+'/materials',photoForm(),b)).status,409);
  assert.equal((await f.call('workers/'+e.workerId)).data.photoCount,1);
  const txt=new FormData();txt.append('file',new File(['Evidence'],'evidence.txt',{type:'text/plain'}));
- assert.equal((await f.call('entries/'+addition.id+'/materials',txt,b)).status,200);
+ assert.equal((await f.call('entries/'+addition.id+'/materials',txt,b)).status,400);
  assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_materials WHERE type='image/jpeg'").get().n,1);
 });
 test('photo validation rejects multiple files and fake signatures; simultaneous uploads keep one slot',async()=>{
@@ -510,7 +510,7 @@ test('admin hide and restore affect the normal registry, files and original publ
  const f=fixture();await f.apply(a);await f.apply(b);
  const e=await f.entry();
  const publication=f.sql.prepare('SELECT approved FROM bl_entries WHERE id=?').get(e.id).approved;
- const fd=new FormData();fd.append('file',new File(['attachment'],'proof.txt',{type:'text/plain'}));
+ const fd=new FormData();fd.append('file',new File([new Uint8Array([255,216,255,1])],'photo.jpg',{type:'image/jpeg'}));
  await f.call('entries/'+e.id+'/materials',fd);
  const file=f.sql.prepare('SELECT id FROM bl_materials').get().id;
  assert.equal((await f.call('admin/entry',{id:e.id,action:'hide'},admin)).status,200);
@@ -577,11 +577,11 @@ test('website and Telegram share the atomic 30 search limit',async t=>{
  assert.equal((await f.call('registry?q=missing')).status,429);
 });
 
-test('PDF uploads reject spoofed content and accept a PDF signature',async()=>{
+test('worker uploads reject all documents including valid PDF signatures',async()=>{
  const f=fixture();await f.apply();const e=await f.entry(),path='entries/'+e.id+'/materials';
  const form=content=>{const data=new FormData();data.append('file',new Blob([content],{type:'application/pdf'}),'proof.pdf');return data};
  assert.equal((await f.call(path,form('<html>not a PDF</html>'))).status,400);
- assert.equal((await f.call(path,form('%PDF-1.7\nfixture'))).status,200);
+ assert.equal((await f.call(path,form('%PDF-1.7\nfixture'))).status,400);
 });
 
 test('anonymous urgent comments hide identity from companies but preserve administrator attribution',async()=>{
@@ -619,4 +619,23 @@ test('notifications contain daily case details and distinguish related company a
  f.sql.prepare('UPDATE bl_entries SET approved=?').run(yesterday()+'T12:00:00Z');await prepareDigest(f.env);
  const daily=(await f.call('notifications')).data.find(n=>n.kind==='daily');assert.equal(daily.records.length,3);assert.equal(daily.records[0].name,'Тестовый Работник');
  f.sql.prepare('UPDATE bl_workers SET deleted=1 WHERE id=?').run(e.workerId);assert.equal((await f.call('notifications')).data.find(n=>n.kind==='daily').records.length,0);
+});
+
+test('support answers selected topics in three languages and hands off once to an operator',async()=>{
+ const f=fixture();
+ for(const [locale,match] of [['ru',/200 КБ/],['en',/200 KB/],['he',/200 ק״ב/]]){
+ const user={id:'topic-'+locale,email:locale+'@example.test'},body={text:'photo',topic:'photo',locale,clientId:crypto.randomUUID()};
+ assert.equal((await f.call('support/send',body,user)).status,200);await f.call('support/send',body,user);
+ const chat=(await f.call('support/thread',undefined,user)).data;assert.equal(chat.messages.length,2);assert.equal(chat.thread.mode,'bot');assert.match(chat.messages[1].text,match);
+ const handoff={clientId:crypto.randomUUID(),locale};await f.call('support/handoff',handoff,user);await f.call('support/handoff',handoff,user);
+ const next=(await f.call('support/thread',undefined,user)).data;assert.equal(next.messages.length,4);assert.equal(next.thread.mode,'operator');
+ await f.call('support/send',{...body,clientId:crypto.randomUUID()},user);assert.equal((await f.call('support/thread',undefined,user)).data.messages.length,5);
+ }
+ assert.equal((await f.call('support/state',undefined,admin)).data.attention,3);
+});
+
+test('legacy documents are not exposed in worker profiles or direct downloads',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();const stamp=new Date().toISOString();
+ f.sql.prepare('INSERT INTO bl_materials (id,entry,company,name,type,size,hash,created) VALUES (?,?,?,?,?,?,?,?)').run('old-pdf',e.id,a.id,'old.pdf','application/pdf',20,'hash',stamp);
+ assert.equal((await f.call('workers/'+e.workerId)).data.materials.length,0);assert.equal((await f.call('materials/old-pdf',undefined,b)).status,404);
 });

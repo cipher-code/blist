@@ -2334,5 +2334,57 @@
   "Сводка содержит новые публикации предыдущего дня: имя, телефон и описание случая. Сведения доступны прямо в письме и уведомлениях, без ссылки на сайт.": {
     "en": "The summary includes new reports from the previous day: name, phone and incident description. Details appear directly in email and notifications, without a website link.",
     "he": "הסיכום כולל דיווחים חדשים מהיום הקודם: שם, טלפון ותיאור המקרה. הפרטים מופיעים ישירות בדוא״ל ובהתראות, ללא קישור לאתר."
+  },
+  "Связаться с оператором": {
+    "en": "Contact an operator",
+    "he": "פנייה לנציג"
+  },
+  "Помощник · база знаний": {
+    "en": "Assistant · knowledge base",
+    "he": "עוזר · מאגר ידע"
+  },
+  "Выберите тему помощи": {
+    "en": "Choose a help topic",
+    "he": "בחרו נושא לעזרה"
+  },
+  "Ответы из базы знаний": {
+    "en": "Knowledge base answers",
+    "he": "תשובות ממאגר הידע"
+  },
+  "Помощник отвечает по базе знаний BList. Если точного ответа нет, передаст переписку оператору.": {
+    "en": "The assistant answers from the BList knowledge base. If there is no exact answer, it sends the conversation to an operator.",
+    "he": "העוזר משיב ממאגר הידע של BList. ללא תשובה מדויקת השיחה מועברת לנציג."
+  },
+  "Фото работника (необязательно)": {
+    "en": "Worker photo (optional)",
+    "he": "תמונת עובד (לא חובה)"
+  },
+  "Одно фото на работника, до 200 КБ после автоматического сжатия. Документы не принимаются. Скройте сведения посторонних людей.": {
+    "en": "One photo per worker, up to 200 KB after automatic compression. Documents are not accepted. Hide unrelated personal information.",
+    "he": "תמונה אחת לעובד, עד 200 ק״ב לאחר דחיסה אוטומטית. לא ניתן לצרף מסמכים. הסתירו פרטים של אנשים אחרים."
+  },
+  "Можно загрузить только фото JPG, PNG или WebP.": {
+    "en": "Only JPG, PNG or WebP photos are accepted.",
+    "he": "ניתן להעלות רק תמונות JPG, PNG או WebP."
+  },
+  "Можно загрузить только фото JPG или PNG.": {
+    "en": "Only JPG or PNG photos are accepted.",
+    "he": "ניתן להעלות רק תמונות JPG או PNG."
+  },
+  "Фото до сжатия должно быть не больше 20 МБ.": {
+    "en": "The photo must be at most 20 MB before compression.",
+    "he": "גודל התמונה לפני דחיסה עד 20 מ״ב."
+  },
+  "Фото работника": {
+    "en": "Worker photo",
+    "he": "תמונת עובד"
+  },
+  "К работнику можно добавить одно фото до 200 КБ после сжатия. Документы не принимаются. Скройте данные посторонних людей. Документы проверки компании отправляются отдельно через Telegram-бота.": {
+    "en": "A worker may have one photo up to 200 KB after compression. Documents are not accepted. Hide unrelated personal data. Company verification documents are sent separately through the Telegram bot.",
+    "he": "ניתן לצרף תמונה אחת לעובד עד 200 ק״ב לאחר דחיסה. לא מתקבלים מסמכים. הסתירו פרטים של אחרים. מסמכי אימות חברה נשלחים בנפרד דרך בוט הטלגרם."
+  },
+  "Импортированные контакты доступны вашей компании. В общей базе появляется только сохранённая публикация. Ежедневная сводка в кабинете и на email содержит сведения о работниках и случаях без ссылки на сайт.": {
+    "en": "Imported contacts are private to your company. Only saved reports appear in the shared database. Daily email and account summaries contain worker and incident details without a website link.",
+    "he": "אנשי קשר מיובאים זמינים רק לחברה שלכם. רק דיווח שנשמר מופיע במאגר המשותף. הסיכום היומי בחשבון ובדוא״ל כולל פרטי עובדים ומקרים ללא קישור לאתר."
   }
 }
