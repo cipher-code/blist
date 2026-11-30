@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync,readdirSync} from 'node:fs';
-import {simpleHandle,handleMcp,ADMIN_EMAIL,prepareDigest,claimEmail,finishEmail,localDay,dayStart} from '../lib/blist.mjs';
+import {simpleHandle,handleMcp,sendDailyDigest,ADMIN_EMAIL,prepareDigest,claimEmail,finishEmail,localDay,dayStart} from '../lib/blist.mjs';
 import {parseContactFile,importBirthday,phoneContacts} from '../lib/contact-import.mjs';
 import {hasProfanity} from '../lib/profanity.mjs';
 import {sealContactToken,syncGoogleContacts,saveGoogleContactsGrant,CONTACTS_SCOPE} from '../lib/google-contacts.mjs';
@@ -383,7 +383,7 @@ test('failed photo storage releases the reserved slot and legacy photos still bl
  f.env.BUCKET.put=put;assert.equal((await f.call(path,photoForm())).status,200);
  f.sql.prepare('UPDATE bl_materials SET photo_worker=NULL').run();assert.equal((await f.call(path,photoForm())).status,409);
 });
-test('daily digest is idempotent, has no birth dates or phones, sends only to active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);await f.apply(outsider,false);const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const first=await prepareDigest(f.env);assert.equal(first.companies,2);assert.equal(first.entries,1);assert.equal(first.pending.length,2);await prepareDigest(f.env);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_digests').get().n,2);assert.equal(f.sql.prepare("SELECT count(*) AS n FROM bl_notifications WHERE kind='daily'").get().n,2);const claimed=await claimEmail(f.env,first.pending[0].id);assert.equal(claimed.claimed,true);assert.ok(!claimed.text.includes('1990-03-15'));assert.ok(!claimed.text.includes('972500009991'));assert.equal((await claimEmail(f.env,first.pending[0].id)).claimed,false);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'test-message-id'})).ok,true);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'repeat'})).ok,false)});
+test('daily digest includes case details without links and is idempotent for active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);await f.apply(outsider,false);const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const first=await prepareDigest(f.env);assert.equal(first.companies,2);assert.equal(first.entries,1);assert.equal(first.pending.length,2);await prepareDigest(f.env);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_digests').get().n,2);assert.equal(f.sql.prepare("SELECT count(*) AS n FROM bl_notifications WHERE kind='daily'").get().n,2);const claimed=await claimEmail(f.env,first.pending[0].id);assert.equal(claimed.claimed,true);assert.ok(!claimed.text.includes('1990-03-15'));assert.ok(claimed.text.includes('972500009991'));assert.ok(claimed.text.includes('Описание вымышленного случая'));assert.ok(!claimed.text.includes('https://blist.moventis.co.il'));assert.ok(!claimed.html.includes('<a '));assert.equal((await claimEmail(f.env,first.pending[0].id)).claimed,false);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'test-message-id'})).ok,true);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'repeat'})).ok,false)});
 test('queued email cannot be claimed after company suspension',async()=>{const f=fixture();await f.apply();const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const digest=await prepareDigest(f.env);f.sql.prepare("UPDATE bl_companies SET status='suspended' WHERE id=?").run(a.id);assert.equal((await claimEmail(f.env,digest.pending[0].id)).claimed,false)});
 test('MCP daily writer rejects non-administrator',async()=>{const f=fixture();await f.apply();const req=()=>new Request('https://blist.test/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'blist_prepare_daily_digest',arguments:{}}})});const denied=await (await handleMcp(req(),f.env,a)).json();assert.equal(denied.result.isError,true);const allowed=await (await handleMcp(req(),f.env,admin)).json();assert.equal(allowed.result.isError,undefined)});
 test('Jerusalem daily boundary accounts for summer and winter offsets',()=>{assert.equal(dayStart('2026-11-27'),'2026-11-26T22:00:00.000Z');assert.equal(dayStart('2026-07-15'),'2026-07-14T21:00:00.000Z')});
@@ -582,4 +582,41 @@ test('PDF uploads reject spoofed content and accept a PDF signature',async()=>{
  const form=content=>{const data=new FormData();data.append('file',new Blob([content],{type:'application/pdf'}),'proof.pdf');return data};
  assert.equal((await f.call(path,form('<html>not a PDF</html>'))).status,400);
  assert.equal((await f.call(path,form('%PDF-1.7\nfixture'))).status,200);
+});
+
+test('anonymous urgent comments hide identity from companies but preserve administrator attribution',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);const e=await f.entry({urgent:true,urgentReason:'Нужно уточнить сведения по конкретной ситуации.'}),path='urgent/'+e.id+'/comments';
+ const body={text:'Есть сведения, хочу поделиться анонимно.',requestId:crypto.randomUUID(),anonymous:true};
+ assert.equal((await f.call(path,{...body,anonymous:'true'},b)).status,400);
+ assert.equal((await f.call(path,body,b)).status,200);assert.equal((await f.call(path,body,b)).status,200);
+ assert.equal((await f.call(path,{...body,anonymous:false},b)).status,409);
+ for(const viewer of [a,b]){const comments=(await f.call(path,undefined,viewer)).data;assert.equal(comments.length,1);assert.equal(comments[0].company_name,'Анонимная компания');assert.equal(comments[0].anonymous,1);assert.equal(comments[0].author_name,null);assert.ok(!JSON.stringify(comments).includes('Company b'));assert.ok(!JSON.stringify(comments).includes(b.email));assert.ok(!('company' in comments[0]));}
+ assert.equal((await f.call(path,undefined,admin)).data[0].author_name,'Company b');
+ assert.equal(f.sql.prepare('SELECT company,anonymous FROM bl_urgent_comments').get().company,b.id);
+ assert.equal((await f.call(path,{text:'Открытый комментарий',requestId:crypto.randomUUID()},b)).status,200);
+ assert.equal((await f.call(path)).data.find(c=>!c.anonymous).company_name,'Company b');
+});
+
+test('daily mail batch sends through service sender once, skips blocked companies and never retries uncertain delivery',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);
+ let calls=[];const send=async(env,mail)=>{calls.push(mail);if(mail.to===b.email)throw new Error('uncertain');return 'test-confirmed-id'};
+ const first=await sendDailyDigest(f.env,send);assert.equal(first.sent,1);assert.equal(first.uncertain,1);assert.equal(first.remaining,0);assert.equal(calls.length,2);assert.ok(calls[0].text.includes('Тестовый Работник'));assert.ok(!calls[0].text.includes('https://blist.moventis.co.il'));
+ await sendDailyDigest(f.env,send);assert.equal(calls.length,2);
+});
+test('digest excludes hidden/deleted entries at send time and escapes HTML',async()=>{
+ const f=fixture();await f.apply();const e=await f.entry();f.sql.prepare('UPDATE bl_entries SET approved=?,description=? WHERE id=?').run(yesterday()+'T12:00:00Z','<script>alert(1)</script>',e.id);
+ const queued=await prepareDigest(f.env),mail=await claimEmail(f.env,queued.pending[0].id);assert.ok(mail.html.includes('&lt;script&gt;'));assert.ok(!mail.html.includes('<script>'));
+ const g=fixture();await g.apply();const x=await g.entry();g.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',x.id);const waiting=await prepareDigest(g.env);g.sql.prepare('UPDATE bl_workers SET deleted=1 WHERE id=?').run(x.workerId);assert.equal((await claimEmail(g.env,waiting.pending[0].id)).claimed,false);
+});
+
+test('notifications contain daily case details and distinguish related company additions and urgent comments',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();
+ const addition=await f.entry({workerId:e.workerId,urgent:true,urgentReason:'Просим срочно поделиться сведениями по случаю.'},b);
+ const mine=(await f.call('notifications')).data.find(n=>JSON.parse(n.body).entryId===addition.id);assert.equal(mine.title,'Срочный розыск по работнику из ваших записей');assert.equal(mine.records[0].phone,'972500009991');assert.ok(mine.records[0].description);
+ const comment={text:'Анонимные сведения по срочному запросу.',requestId:crypto.randomUUID(),anonymous:true};await f.call('urgent/'+addition.id+'/comments',comment);await f.call('urgent/'+addition.id+'/comments',comment);
+ const note=(await f.call('notifications',undefined,b)).data.filter(n=>n.kind==='urgent_comment');assert.equal(note.length,1);assert.equal(note[0].comment.company_name,'Анонимная компания');assert.equal(note[0].comment.author_name,null);assert.ok(!('company' in note[0].comment));
+ const second=await f.entry({workerId:e.workerId,title:'Другой конкретный случай'},b);assert.equal((await f.call('notifications')).data.find(n=>JSON.parse(n.body).entryId===second.id).title,'Новая ситуация по работнику из ваших записей');
+ f.sql.prepare('UPDATE bl_entries SET approved=?').run(yesterday()+'T12:00:00Z');await prepareDigest(f.env);
+ const daily=(await f.call('notifications')).data.find(n=>n.kind==='daily');assert.equal(daily.records.length,3);assert.equal(daily.records[0].name,'Тестовый Работник');
+ f.sql.prepare('UPDATE bl_workers SET deleted=1 WHERE id=?').run(e.workerId);assert.equal((await f.call('notifications')).data.find(n=>n.kind==='daily').records.length,0);
 });

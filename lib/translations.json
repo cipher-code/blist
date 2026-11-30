@@ -2290,5 +2290,49 @@
   "Введите имя, телефон или дату рождения и нажмите «Найти».": {
     "en": "Enter a name, phone or date of birth and select Search.",
     "he": "הזינו שם, טלפון או תאריך לידה ולחצו חיפוש."
+  },
+  "Анонимная компания": {
+    "en": "Anonymous company",
+    "he": "חברה אנונימית"
+  },
+  "Опубликовать анонимно": {
+    "en": "Post anonymously",
+    "he": "פרסום אנונימי"
+  },
+  "Автор (виден администратору):": {
+    "en": "Author (visible to administrator):",
+    "he": "מחבר (גלוי למנהל):"
+  },
+  "Название компании будет скрыто от других компаний. Администратор видит автора.": {
+    "en": "Your company name will be hidden from other companies. The administrator can see the author.",
+    "he": "שם החברה יוסתר מחברות אחרות. המנהל יכול לראות מי כתב את התגובה."
+  },
+  "Ежедневная сводка по работникам": {
+    "en": "Daily worker summary",
+    "he": "סיכום יומי על עובדים"
+  },
+  "Новая ситуация по работнику из ваших записей": {
+    "en": "Another company reported a new incident involving a worker in your records",
+    "he": "חברה אחרת דיווחה על מקרה חדש לגבי עובד מהרשומות שלכם"
+  },
+  "Срочный розыск по работнику из ваших записей": {
+    "en": "Urgent information request for a worker in your records",
+    "he": "בקשת מידע דחופה לגבי עובד מהרשומות שלכם"
+  },
+  "Новый срочный розыск": {
+    "en": "New urgent information request",
+    "he": "בקשת מידע דחופה חדשה"
+  },
+  "Новый комментарий к вашему срочному розыску": {
+    "en": "New comment on your urgent information request",
+    "he": "תגובה חדשה לבקשת המידע הדחופה שלכם"
+  },
+  "Записи сводки больше недоступны.": {
+    "en": "The summary records are no longer available.",
+    "he": "רשומות הסיכום אינן זמינות עוד."
+  },
+  "Сводка содержит новые публикации предыдущего дня: имя, телефон и описание случая. Сведения доступны прямо в письме и уведомлениях, без ссылки на сайт.": {
+    "en": "The summary includes new reports from the previous day: name, phone and incident description. Details appear directly in email and notifications, without a website link.",
+    "he": "הסיכום כולל דיווחים חדשים מהיום הקודם: שם, טלפון ותיאור המקרה. הפרטים מופיעים ישירות בדוא״ל ובהתראות, ללא קישור לאתר."
   }
 }

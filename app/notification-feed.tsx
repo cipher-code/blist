@@ -1,0 +1,7 @@
+ 'use client';
+import {Bell} from 'lucide-react';
+import {useI18n} from './i18n';
+type R=Record<string,any>;
+export function NotificationFeed({rows,date}:{rows:R[],date:(v:string)=>string}){
+ const {t}=useI18n();return <div className="simple-list">{rows.map(n=>{let body:R={};try{body=JSON.parse(n.body)}catch{}return <article className={'list-row '+(!n.read?'unread':'')} key={n.id}><Bell/><div style={{flex:1,minWidth:0}}><h3>{t(n.kind==='daily'?'Ежедневная сводка по работникам':n.title)}</h3><p>{date(n.created)}{body.reason?' · '+body.reason:''}</p>{n.kind==='announcement'&&body.message&&<p className="preserve">{body.message}</p>}{(n.records||[]).map((r:R)=><section key={r.id} style={{borderTop:'1px solid #ddd',marginTop:12,paddingTop:12}}><h4>{r.name}</h4><p><bdi>+{r.phone}</bdi> · {r.company_name} · {date(r.event_date)}</p><p><strong>{r.title}</strong></p><p className="preserve">{r.description}</p>{!!r.urgent&&r.urgent_until>new Date().toISOString()&&<p className="preserve"><strong>{t('Срочный розыск')}</strong>: {r.urgent_reason}</p>}{!!r.settled&&<p>{t('Урегулировано')}</p>}</section>)}{n.comment&&<section style={{marginTop:12}}><strong>{n.comment.anonymous?t('Анонимная компания'):n.comment.company_name}</strong>{n.comment.author_name&&<small> · {t('Автор (виден администратору):')} {n.comment.author_name}</small>}<p className="preserve">{n.comment.body}</p></section>}{n.kind==='daily'&&!n.records?.length&&<p>{t('Записи сводки больше недоступны.')}</p>}</div></article>})}</div>
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `bl_urgent_comments` ADD `anonymous` integer DEFAULT 0 NOT NULL;
