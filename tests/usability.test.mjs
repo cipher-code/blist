@@ -10,3 +10,6 @@ test('dates use the selected language and Israel timezone and phones share one d
 
 
 test('scheduled indicator advances exactly at four-day boundaries',async()=>{const {databaseCounter,COUNTER_PERIOD_MS}=await import('../lib/database-counter.mjs');const start='2026-12-01T12:00:00Z',stamp=Date.parse(start);assert.equal(databaseCounter(1,15,start,stamp),16);assert.equal(databaseCounter(1,15,start,stamp+COUNTER_PERIOD_MS-1),16);assert.equal(databaseCounter(1,15,start,stamp+COUNTER_PERIOD_MS),18);assert.equal(databaseCounter(1,15,start,stamp+2*COUNTER_PERIOD_MS),20);assert.equal(databaseCounter(2,15,start,stamp+2*COUNTER_PERIOD_MS),21);assert.equal(databaseCounter(1,15,start,stamp-1),16)});
+
+
+test('company website accepts a bare domain and rejects unsafe schemes',async()=>{const {companyWebsite}=await import('../lib/company-url.mjs');assert.equal(companyWebsite('example.com'),'https://example.com/');assert.equal(companyWebsite(' www.example.co.il/path '),'https://www.example.co.il/path');assert.equal(companyWebsite('http://example.com'),'http://example.com/');assert.equal(companyWebsite(''),null);for(const value of ['javascript:alert(1)','data:text/html,bad','https://user:password@example.com','not a domain','example..com','https://-bad.com'])assert.throws(()=>companyWebsite(value))});

@@ -113,7 +113,7 @@ export default function App(){
     <Field name="name" label={t("Название компании")}/>
     <Field name="registration" label={t("Номер компании (ח״פ или עוסק מורשה)")}/>
     <Field name="phone" label={t("Рабочий телефон")} type="tel"/>
-    <Field name="website" label={t("Сайт компании (необязательно)")} type="url" required={false} placeholder="https://example.com"/>
+    <Field name="website" label={t("Сайт компании (необязательно)")} type="text" required={false} placeholder="example.com"/>
     <p className="form-note">{t("После подачи заявки отправьте документ с номером компании через Telegram.")}</p>
     <button className="button dark" disabled={busy}>{t("Создать заявку")}</button>
    </form>}

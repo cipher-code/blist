@@ -766,3 +766,8 @@ test('registry counts additions and distinct contributing companies without hidd
 test('calculated database indicator adds two per completed four-day period without changing worker records',async()=>{
  const f=fixture();await f.apply();f.sql.prepare("UPDATE bl_settings SET value=? WHERE key='worker_counter_started_at'").run(new Date(Date.now()-8*86400000-1000).toISOString());const summary=(await f.call('summary')).data;assert.equal(summary.displayWorkers,20);assert.equal(summary.workers,0);assert.equal(summary.counterMode,'calculated');assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_workers').get().n,0);
 });
+
+
+test('registration and profile both normalize a bare company domain',async()=>{
+ const f=fixture();const registration=await f.call('apply',{name:'Компания Домен',registration:'543210987',phone:'0501112233',website:'example.co.il'});assert.equal(registration.status,200);assert.equal(f.sql.prepare('SELECT website FROM bl_companies WHERE id=?').get(a.id).website,'https://example.co.il/');await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true},admin);assert.equal((await f.call('company/profile',{name:'Компания Домен',phone:'0501112233',website:'www.example.com',socialLinks:[]})).status,200);assert.equal((await f.call('company/profile')).data.website,'https://www.example.com/');
+});

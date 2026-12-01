@@ -10,7 +10,7 @@ export function CompanyProfile({request,company,onSaved,onDirty}:{request:(p:str
  <div className="profile-fixed"><span>{t('Номер компании')}: <bdi>{profile.registration}</bdi></span><span>Email: <bdi>{profile.email}</bdi></span></div>
  <label className="field">{t('Название компании')}<input name="name" defaultValue={profile.name} minLength={2} maxLength={150} autoComplete="organization" required/></label>
  <label className="field">{t('Контактный телефон')}<input name="phone" type="tel" dir="ltr" defaultValue={'+'+profile.phone} maxLength={40} autoComplete="tel" required/></label>
- <label className="field">{t('Сайт компании (необязательно)')}<input name="website" type="url" dir="ltr" defaultValue={profile.website} maxLength={500} placeholder="https://example.com" autoComplete="url"/></label>
+ <label className="field">{t('Сайт компании (необязательно)')}<input name="website" type="text" inputMode="url" dir="ltr" defaultValue={profile.website} maxLength={500} placeholder="example.com" autoComplete="url"/></label>
  <label className="field">{t('Профили в соцсетях')}<textarea name="socialLinks" dir="ltr" defaultValue={profile.socialLinks.join('\n')} rows={3} maxLength={2504} placeholder="https://www.facebook.com/your-company"/></label><p className="form-note">{t('До 5 ссылок, каждая с новой строки.')}</p>
  <div className="detail-actions"><button className="button dark" disabled={busy}>{t(busy?'Сохраняем…':'Сохранить профиль')}</button>{saved&&<span role="status">{t('Профиль сохранён')}</span>}</div>
  </form>:!error&&<p role="status">{t('Загрузка…')}</p>}</section>

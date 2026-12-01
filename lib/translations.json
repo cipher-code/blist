@@ -2830,5 +2830,9 @@
   "Включает стартовое значение, новые карточки и плановый прирост. Это не количество опубликованных работников.": {
     "en": "Includes a starting value, new profiles and scheduled growth. This is not the number of published workers.",
     "he": "כולל ערך התחלתי, כרטיסים חדשים ותוספת מתוכננת. זה אינו מספר העובדים שפורסמו."
+  },
+  "Укажите корректный домен или адрес сайта": {
+    "en": "Enter a valid domain or website address",
+    "he": "הזינו דומיין או כתובת אתר תקינים"
   }
 }
