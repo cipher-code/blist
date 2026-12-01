@@ -1,0 +1,57 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {invitationRows,checkWorkbookArchive} from '../lib/sms-import.mjs';
+import {useI18n} from './i18n';
+type R=Record<string,any>;
+const labels:R={pending:'Ожидает отправки',sending:'Отправляется',queued:'В очереди SimBridge',claimed:'Принято телефоном',sent:'Отправлено',delivered:'Доставлено',failed:'Ошибка',unknown:'Требует проверки',cancelled:'Отменено'};
+export function SimBridgeAdmin({request}:{request:(path:string,body?:any)=>Promise<any>}){
+ const {t}=useI18n(),[state,setState]=useState<R>({devices:[],campaigns:[]}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[apiKey,setApiKey]=useState(''),[device,setDevice]=useState(''),[sheets,setSheets]=useState<any[]>([]),[sheet,setSheet]=useState(0),[columns,setColumns]=useState({phone:0,name:-1,header:true}),[selected,setSelected]=useState<Set<string>>(new Set()),[filter,setFilter]=useState(''),[message,setMessage]=useState('Приглашаем {компания} в BList — сервис обмена опытом сотрудничества для перевозчиков. Регистрация: {ссылка}'),[campaign,setCampaign]=useState<R|null>(null),[confirmed,setConfirmed]=useState(false),[note,setNote]=useState('');
+ const stop=useRef(false),mounted=useRef(true),requestId=useRef('');
+ const api=(p:string,b?:any)=>request('admin/simbridge'+p,b);
+ const load=async()=>{const s=await api('');if(mounted.current){setState(s);setDevice(v=>s.devices.some((x:R)=>x.id===v)?v:s.devices.find((x:R)=>x.online)?.id||'')}};
+ useEffect(()=>{mounted.current=true;load().catch(e=>setError(e.message));return()=>{mounted.current=false;stop.current=true}},[]);
+ const act=async(fn:()=>Promise<void>)=>{if(busy)return;setBusy(true);setError('');setNote('');try{await fn()}catch(e:any){if(mounted.current)setError(e.message)}finally{if(mounted.current)setBusy(false)}};
+ const rows=sheets[sheet]?.data||[],preview=invitationRows(rows,columns.phone,columns.name,columns.header),visible=preview.items.filter((r:any)=>(r.name+' '+r.phone).toLocaleLowerCase().includes(filter.toLocaleLowerCase()));
+ const reset=()=>{requestId.current='';setCampaign(null);setConfirmed(false)};
+ async function read(file?:File){if(!file)return;await act(async()=>{
+  if(!/\.xlsx$/i.test(file.name))throw new Error(t('Сохраните файл в формате .xlsx'));
+  if(file.size>5*1024*1024)throw new Error(t('Файл должен быть не больше 5 МБ'));
+  checkWorkbookArchive(await file.arrayBuffer());
+  const {default:readXlsx}=await import('read-excel-file/browser');
+  const result=await readXlsx(file);
+  if(result.some((s:any)=>s.data.length>5001||s.data.some((r:any[])=>r.length>100)))throw new Error(t('В файле допускается до 5000 строк и 100 столбцов'));
+  const header=result[0]?.data[0]||[],phoneColumn=header.findIndex((x:any)=>/телефон|phone|mobile|טלפון|נייד/i.test(String(x))),nameColumn=header.findIndex((x:any)=>/компани|назван|company|business|חברה|שם/i.test(String(x)));
+  setSheets(result);setSheet(0);setColumns({phone:phoneColumn<0?0:phoneColumn,name:nameColumn,header:true});setSelected(new Set());reset();
+ })}
+ async function open(id:string){const c=await api('/campaign?id='+encodeURIComponent(id));if(mounted.current){setCampaign(c);setConfirmed(false)}}
+ async function send(){if(!campaign||!confirmed)return;stop.current=false;await act(async()=>{
+  while(!stop.current&&mounted.current){const result=await api('/send',{id:campaign.id});await open(campaign.id);if(!result.remaining)break}
+  if(mounted.current){setNote(t(stop.current?'Рассылка приостановлена':'Обработка рассылки завершена'));await load()}
+ })}
+ const pending=campaign?.recipients.filter((r:R)=>r.status==='pending').length||0;
+ return <section className="sms-module">
+  {error&&<div className="alert" role="alert">{error}</div>}{note&&<p role="status">{note}</p>}
+  <details className="panel" open={!state.connected}><summary>{t('Подключение и настройки')}</summary><div className="sms-settings">
+   <p>{t('API-ключ компании SimBridge: devices:read, sms:send и sms:read. Ключ хранится зашифрованным.')}</p>
+   <form onSubmit={e=>{e.preventDefault();act(async()=>{await api('/connect',{apiKey});setApiKey('');await load()})}} className="sms-connect"><label className="field">{t('API-ключ')}<input type="password" autoComplete="off" value={apiKey} onChange={e=>setApiKey(e.target.value)} required minLength={16} maxLength={1000}/></label><button className="button" disabled={busy}>{t(state.connected?'Заменить ключ':'Подключить')}</button>{state.connected&&<button type="button" className="button" disabled={busy} onClick={()=>act(async()=>{await api('/disconnect',{});await load()})}>{t('Отключить')}</button>}</form>
+   <label className="sms-check"><input type="checkbox" checked={!!state.skipTelegram} disabled={busy} onChange={e=>act(async()=>{await api('/settings',{skipTelegram:e.target.checked});await load()})}/>{t('Активировать приглашённые компании без проверки через Telegram')}</label><p className="form-note">{t('Только по персональной ссылке из SMS и с совпадающим телефоном. Вход через Google или email сохраняется. Настройка применяется к новым рассылкам.')}</p>
+  </div></details>
+  {state.connectionError&&<p className="alert">{t(state.connectionError)}</p>}
+  {state.connected&&<details className="panel" open={!campaign}><summary>{t('Приглашения компаниям')}</summary><div className="sms-compose"><label className="field">{t('Телефон отправителя')}<select disabled={busy} value={device} onChange={e=>{setDevice(e.target.value);reset()}}><option value="">{t('Выберите телефон')}</option>{state.devices.map((d:R)=><option key={d.id} value={d.id} disabled={!d.online}>{d.name} · {t(d.online?'В сети':'Не в сети')}</option>)}</select></label>
+   <label className="field">{t('Excel с телефонами компаний')}<input type="file" accept=".xlsx" disabled={busy} onChange={e=>{read(e.target.files?.[0]);e.target.value=''}}/><small>{t('До 5000 строк, файл до 5 МБ. За одну рассылку — до 500 компаний.')}</small></label>
+   {sheets.length>0&&<><div className="sms-mapping">{sheets.length>1&&<label className="field">{t('Лист')}<select value={sheet} disabled={busy} onChange={e=>{setSheet(Number(e.target.value));setSelected(new Set());reset()}}>{sheets.map((s,i)=><option key={i} value={i}>{s.sheet}</option>)}</select></label>}{[['phone','Столбец телефона'],['name','Столбец названия компании']].map(([key,label])=><label className="field" key={key}>{t(label)}<select disabled={busy} value={(columns as R)[key]} onChange={e=>{setColumns({...columns,[key]:Number(e.target.value)});setSelected(new Set());reset()}}>{key==='name'&&<option value={-1}>{t('Не указан')}</option>}{Array.from({length:Math.max(0,...rows.slice(0,20).map((r:any[])=>r.length))},(_,i)=><option key={i} value={i}>{i+1}: {String(rows[0]?.[i]??'').slice(0,60)}</option>)}</select></label>)}</div><label className="sms-check"><input type="checkbox" checked={columns.header} disabled={busy} onChange={e=>{setColumns({...columns,header:e.target.checked});setSelected(new Set());reset()}}/>{t('Первая строка — заголовки')}</label>
+    <p>{t('Корректных номеров')}: {preview.items.length} · {t('Дублей')}: {preview.duplicates} · {t('Неверных')}: {preview.invalid} · {t('Выбрано')}: {selected.size}</p><div className="sms-actions"><input aria-label={t('Поиск получателей')} placeholder={t('Название или телефон')} value={filter} onChange={e=>setFilter(e.target.value)}/><button className="button" disabled={busy} onClick={()=>{setSelected(new Set(visible.slice(0,500).map((r:any)=>r.phone)));reset()}}>{t('Выбрать найденные')}</button><button className="button" disabled={busy} onClick={()=>{setSelected(new Set());reset()}}>{t('Снять выбор')}</button></div>
+    <div className="sms-table"><table><thead><tr><th>{t('Выбор')}</th><th>{t('Компания')}</th><th>{t('Телефон')}</th></tr></thead><tbody>{visible.slice(0,500).map((r:any)=><tr key={r.phone}><td><input aria-label={t('Выбрать')+' '+r.phone} type="checkbox" checked={selected.has(r.phone)} disabled={busy||!selected.has(r.phone)&&selected.size>=500} onChange={e=>{const next=new Set(selected);e.target.checked?next.add(r.phone):next.delete(r.phone);setSelected(next);reset()}}/></td><td>{r.name||'—'}</td><td dir="ltr">{r.phone}</td></tr>)}</tbody></table></div>{visible.length>500&&<p className="form-note">{t('Показаны первые 500. Уточните поиск для остальных получателей.')}</p>}
+   </>}
+   <label className="field">{t('Текст SMS')}<textarea rows={4} maxLength={1400} value={message} disabled={busy} onChange={e=>{setMessage(e.target.value);reset()}}/></label><small>{t('{компания} — название получателя; {ссылка} — персональная ссылка. Если ссылки нет в тексте, она добавится в конце.')}</small>
+   <button className="button dark" disabled={busy||!selected.size||!message.trim()||!device} onClick={()=>act(async()=>{if(!requestId.current)requestId.current=crypto.randomUUID();const c=await api('/campaign',{requestId:requestId.current,deviceId:device,message,recipients:preview.items.filter((r:any)=>selected.has(r.phone))});await open(c.id);await load()})}>{t('Подготовить рассылку')}</button>
+  </div></details>}
+  {campaign&&<div className="panel sms-campaign"><h2>{t('Проверка и отправка')}</h2><p>{campaign.device_name} · {campaign.recipients.length} {t('получателей')}</p><p className="sms-preview">{campaign.message.replaceAll('{компания}',campaign.recipients[0]?.name||t('Ваша компания')).replaceAll('{ссылка}','https://blist.moventis.co.il/?invite=…')}{!campaign.message.includes('{ссылка}')&&'\nhttps://blist.moventis.co.il/?invite=…'}</p><p>{t(campaign.skip_telegram?'Приглашённые компании смогут активироваться без Telegram':'Компании проходят обычную проверку через Telegram')}</p>
+   <div className="sms-counts">{Object.entries(labels).map(([s,label])=>{const n=campaign.recipients.filter((r:R)=>r.status===s).length;return n?<span key={s}>{t(label)}: <b>{n}</b></span>:null})}</div>
+   {pending>0&&<label className="sms-check"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/>{t('Проверил текст и получателей. Подтверждаю отправку приглашений.')}</label>}
+   <div className="sms-actions">{busy?<button className="button" onClick={()=>{stop.current=true}}>{t('Пауза после текущей отправки')}</button>:<>{pending>0&&<button className="button dark" disabled={!confirmed} onClick={send}>{t('Отправить')}: {pending}</button>}<button className="button" onClick={()=>act(async()=>{await api('/sync',{id:campaign.id});await open(campaign.id)})}>{t('Обновить доставку')}</button>{pending>0&&<button className="button" onClick={()=>act(async()=>{await api('/cancel',{id:campaign.id});await open(campaign.id)})}>{t('Отменить неотправленные')}</button>}</>}</div>
+   <div className="sms-table"><table><thead><tr><th>{t('Компания')}</th><th>{t('Телефон')}</th><th>{t('Статус')}</th></tr></thead><tbody>{campaign.recipients.map((r:R)=><tr key={r.id}><td>{r.name||'—'}</td><td dir="ltr">{r.phone}</td><td>{t(labels[r.status]||r.status)}{r.registered?' · '+t('Зарегистрирована'):''}{r.error&&<small>{t(r.error)}</small>}</td></tr>)}</tbody></table></div>
+  </div>}
+  <details className="panel"><summary>{t('История рассылок')} ({state.campaigns.length})</summary><div className="sms-history">{state.campaigns.map((c:R)=><button className="button" disabled={busy} key={c.id} onClick={()=>act(()=>open(c.id))}>{new Date(c.created).toLocaleDateString()} · {c.total} · {c.message.slice(0,65)}</button>)}</div></details>
+ </section>;
+}

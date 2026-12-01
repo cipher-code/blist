@@ -5,6 +5,75 @@ import {hasProfanity} from '../lib/profanity.mjs';
 import {sealContactToken,syncGoogleContacts,saveGoogleContactsGrant,CONTACTS_SCOPE} from '../lib/google-contacts.mjs';
 const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.test'},b={id:'b',email:'company-b@example.test'},outsider={id:'outsider',email:'unverified@example.test'};
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
+
+const smsPath='admin/simbridge';
+function mockSms(t,f,{offline=false,uncertain=false}={}){
+ f.env.GOOGLE_CLIENT_SECRET='fixture-sms-encryption';const sends=[];
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  assert.ok(String(url).startsWith('https://api.simbridge24.com/v1/'));assert.equal(opts.redirect,'error');
+  assert.equal(opts.headers['x-api-key'],'fixture-company-api-key-1234');
+  if(String(url).endsWith('/devices'))return Response.json({items:[{id:'device-a',name:'Test phone',online:!offline}]});
+  if(String(url).endsWith('/sms/send')){const body=JSON.parse(opts.body);sends.push(body);assert.equal(opts.headers['Idempotency-Key'],body.externalId);if(uncertain)throw new Error('network');return Response.json({id:'remote-'+body.externalId,status:'queued'},{status:202})}
+  return Response.json({id:String(url).split('/').at(-1),status:'delivered'});
+ });return sends;
+}
+const smsCampaign=(extra={})=>({requestId:crypto.randomUUID(),deviceId:'device-a',message:'Приглашаем {компания}: {ссылка}',recipients:[{phone:'0501112233',name:'Test company'}],...extra});
+async function connectSms(f){assert.equal((await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234'},admin)).status,200)}
+test('SMS module guards all routes before external access and encrypts company key',async t=>{
+ const f=fixture();await f.apply();let accesses=0;t.mock.method(globalThis,'fetch',async()=>{accesses++;return Response.json({items:[]})});
+ for(const u of [a,outsider,null])for(const p of ['', '/connect','/campaign','/send','/settings','/disconnect','/sync'])assert.ok([401,403].includes((await f.call(smsPath+p,p?{}:undefined,u)).status));assert.equal(accesses,0);
+ f.env.GOOGLE_CLIENT_SECRET='fixture';await connectSms(f);
+ assert.ok(!f.sql.prepare("SELECT value FROM bl_settings WHERE key='simbridge_connection'").get().value.includes('fixture-company-api-key-1234'));
+ assert.ok(!JSON.stringify((await f.call(smsPath,undefined,admin)).data).includes('fixture-company-api-key-1234'));
+ assert.equal((await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234'},admin,{origin:'https://evil.example'})).status,403);
+ await f.call(smsPath+'/disconnect',{},admin);assert.equal((await f.call(smsPath,undefined,admin)).data.connected,false);
+});
+test('SMS campaign validates recipients, preserves idempotency and does not send while preparing',async t=>{
+ const f=fixture(),sends=mockSms(t,f);await connectSms(f);
+ for(const recipients of [[{phone:'text'}],[{phone:'0501112233'},{phone:'+972501112233'}],[],Array.from({length:501},()=>({phone:'0501112233'}))])assert.equal((await f.call(smsPath+'/campaign',smsCampaign({recipients}),admin)).status,400);
+ assert.equal((await f.call(smsPath+'/campaign',smsCampaign({deviceId:'foreign-device'}),admin)).status,400);
+ const form=smsCampaign(),r=await f.call(smsPath+'/campaign',form,admin);assert.equal(r.status,200,JSON.stringify(r.data));assert.equal(sends.length,0);
+ assert.equal((await f.call(smsPath+'/campaign',form,admin)).data.duplicate,true);
+ assert.equal((await f.call(smsPath+'/campaign',{...form,message:'different'},admin)).status,409);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_sms_recipients').get().n,1);
+ const result=await Promise.all([f.call(smsPath+'/send',{id:r.data.id},admin),f.call(smsPath+'/send',{id:r.data.id},admin)]);assert.ok(result.every(x=>x.status===200));assert.equal(sends.length,1);assert.equal(sends[0].phoneNumber,'+972501112233');
+ await f.call(smsPath+'/send',{id:r.data.id},admin);assert.equal(sends.length,1);
+ assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients').get().status,'queued');
+ await f.call(smsPath+'/sync',{id:r.data.id},admin);assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients').get().status,'delivered');
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_workers').get().n,0);
+});
+test('SMS uncertain response is never automatically resent and cancellation affects pending only',async t=>{
+ const f=fixture(),sends=mockSms(t,f,{uncertain:true});await connectSms(f);
+ const c=(await f.call(smsPath+'/campaign',smsCampaign(),admin)).data;
+ await f.call(smsPath+'/send',{id:c.id},admin);await f.call(smsPath+'/send',{id:c.id},admin);assert.equal(sends.length,1);assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients').get().status,'unknown');
+ const second=(await f.call(smsPath+'/campaign',smsCampaign({recipients:[{phone:'0502223344'}]}),admin)).data;
+ await f.call(smsPath+'/cancel',{id:second.id},admin);await f.call(smsPath+'/send',{id:second.id},admin);assert.equal(sends.length,1);
+ assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients WHERE campaign=?').get(second.id).status,'cancelled');
+});
+test('SMS invitation activation requires auth, sent secret link, matching phone and explicit admin setting',async t=>{
+ const f=fixture(),sends=mockSms(t,f);await connectSms(f);
+ await f.call(smsPath+'/settings',{skipTelegram:true},admin);
+ const c=(await f.call(smsPath+'/campaign',smsCampaign(),admin)).data;await f.call(smsPath+'/send',{id:c.id},admin);
+ const token=sends[0].message.match(/invite=([a-f0-9]{64})/)[1],form={name:'Invited company',registration:'INV-123456',phone:'0501112233',invite:token};
+ assert.equal((await f.call('apply',form,null)).status,401);
+ assert.equal((await f.call('apply',{...form,phone:'0501112244'},outsider)).status,400);
+ assert.equal((await f.call('apply',{...form,invite:'a'.repeat(64)},outsider)).status,400);
+ assert.equal((await f.call('apply',form,outsider)).status,200);
+ assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(outsider.id).status,'active');
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_company_verification').get().n,0);
+ assert.equal((await f.call('apply',{...form,registration:'INV-654321'},b)).status,400);
+ const pending=(await f.call(smsPath+'/campaign',smsCampaign({recipients:[{phone:'0504445566'}]}),admin)).data;
+ const raw=f.sql.prepare('SELECT message FROM bl_sms_recipients WHERE campaign=?').get(pending.id).message.match(/invite=([a-f0-9]{64})/)[1];
+ assert.equal((await f.call('apply',{...form,invite:raw,phone:'0504445566',registration:'INV-765432'},b)).status,400);
+ await f.call(smsPath+'/send',{id:pending.id},admin);await f.call(smsPath+'/settings',{skipTelegram:false},admin);
+ assert.equal((await f.call('apply',{...form,invite:raw,phone:'0504445566',registration:'INV-765432'},b)).status,200);
+ assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(b.id).status,'pending');
+});
+test('SMS cannot use an offline device or save a rejected API key',async t=>{
+ const f=fixture();mockSms(t,f,{offline:true});await connectSms(f);assert.equal((await f.call(smsPath+'/campaign',smsCampaign(),admin)).status,400);
+ t.mock.method(globalThis,'fetch',async()=>new Response('',{status:403}));assert.equal((await f.call(smsPath+'/connect',{apiKey:'another-company-api-key-5678'},admin)).status,403);
+ assert.equal((await f.call(smsPath,undefined,admin)).data.connected,true);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_sms_campaigns').get().n,0);
+});
 test('urgent feed is gated, independent of search quota, and excludes closed and expired requests',async()=>{
  const f=fixture();await f.apply();const e=await f.entry({urgent:true,urgentReason:'Нужно уточнить сведения по конкретной ситуации.'});
  assert.equal((await f.call('urgent',undefined,null)).status,401);assert.equal((await f.call('urgent',undefined,outsider)).status,403);

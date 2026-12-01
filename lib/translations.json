@@ -2834,5 +2834,229 @@
   "Укажите корректный домен или адрес сайта": {
     "en": "Enter a valid domain or website address",
     "he": "הזינו דומיין או כתובת אתר תקינים"
+  },
+  "Подключение и настройки": {
+    "en": "Connection and settings",
+    "he": "חיבור והגדרות"
+  },
+  "API-ключ компании SimBridge: devices:read, sms:send и sms:read. Ключ хранится зашифрованным.": {
+    "en": "SimBridge company API key: devices:read, sms:send and sms:read. The key is encrypted at rest.",
+    "he": "מפתח API של חברת SimBridge: devices:read, sms:send ו-sms:read. המפתח נשמר מוצפן."
+  },
+  "API-ключ": {
+    "en": "API key",
+    "he": "מפתח API"
+  },
+  "Заменить ключ": {
+    "en": "Replace key",
+    "he": "החלפת מפתח"
+  },
+  "Подключить": {
+    "en": "Connect",
+    "he": "חיבור"
+  },
+  "Активировать приглашённые компании без проверки через Telegram": {
+    "en": "Activate invited companies without Telegram verification",
+    "he": "הפעלת חברות מוזמנות ללא אימות ב-Telegram"
+  },
+  "Только по персональной ссылке из SMS и с совпадающим телефоном. Вход через Google или email сохраняется. Настройка применяется к новым рассылкам.": {
+    "en": "Only with a personal SMS link and matching phone. Google or email sign-in is still required. Applies to new campaigns.",
+    "he": "רק עם קישור אישי ב-SMS ומספר טלפון תואם. עדיין נדרשת כניסה עם Google או אימייל. חל על משלוחים חדשים."
+  },
+  "Приглашения компаниям": {
+    "en": "Company invitations",
+    "he": "הזמנות לחברות"
+  },
+  "Телефон отправителя": {
+    "en": "Sending device",
+    "he": "מכשיר שולח"
+  },
+  "Выберите телефон": {
+    "en": "Select a device",
+    "he": "בחירת מכשיר"
+  },
+  "В сети": {
+    "en": "Online",
+    "he": "מחובר"
+  },
+  "Не в сети": {
+    "en": "Offline",
+    "he": "לא מחובר"
+  },
+  "Excel с телефонами компаний": {
+    "en": "Excel with company phone numbers",
+    "he": "Excel עם מספרי טלפון של חברות"
+  },
+  "До 5000 строк, файл до 5 МБ. За одну рассылку — до 500 компаний.": {
+    "en": "Up to 5,000 rows and 5 MB. Up to 500 companies per campaign.",
+    "he": "עד 5,000 שורות ו-5 MB. עד 500 חברות במשלוח אחד."
+  },
+  "Столбец телефона": {
+    "en": "Phone column",
+    "he": "עמודת טלפון"
+  },
+  "Столбец названия компании": {
+    "en": "Company name column",
+    "he": "עמודת שם החברה"
+  },
+  "Лист": {
+    "en": "Sheet",
+    "he": "גיליון"
+  },
+  "Первая строка — заголовки": {
+    "en": "First row contains headers",
+    "he": "השורה הראשונה מכילה כותרות"
+  },
+  "Корректных номеров": {
+    "en": "Valid numbers",
+    "he": "מספרים תקינים"
+  },
+  "Дублей": {
+    "en": "Duplicates",
+    "he": "כפילויות"
+  },
+  "Неверных": {
+    "en": "Invalid",
+    "he": "לא תקינים"
+  },
+  "Выбрано": {
+    "en": "Selected",
+    "he": "נבחרו"
+  },
+  "Поиск получателей": {
+    "en": "Search recipients",
+    "he": "חיפוש נמענים"
+  },
+  "Название или телефон": {
+    "en": "Name or phone",
+    "he": "שם או טלפון"
+  },
+  "Выбрать найденные": {
+    "en": "Select results",
+    "he": "בחירת תוצאות"
+  },
+  "Снять выбор": {
+    "en": "Clear selection",
+    "he": "ביטול בחירה"
+  },
+  "Выбор": {
+    "en": "Select",
+    "he": "בחירה"
+  },
+  "Показаны первые 500. Уточните поиск для остальных получателей.": {
+    "en": "Showing the first 500. Refine your search to find other recipients.",
+    "he": "מוצגות 500 התוצאות הראשונות. צמצמו את החיפוש למציאת נמענים נוספים."
+  },
+  "Текст SMS": {
+    "en": "SMS text",
+    "he": "תוכן SMS"
+  },
+  "{компания} — название получателя; {ссылка} — персональная ссылка. Если ссылки нет в тексте, она добавится в конце.": {
+    "en": "{компания} inserts the company name; {ссылка} inserts a personal link. A missing link is added at the end.",
+    "he": "{компания} מוסיף את שם החברה; {ссылка} מוסיף קישור אישי. אם אין קישור בטקסט, הוא יתווסף בסוף."
+  },
+  "Подготовить рассылку": {
+    "en": "Prepare campaign",
+    "he": "הכנת משלוח"
+  },
+  "Проверка и отправка": {
+    "en": "Review and send",
+    "he": "בדיקה ושליחה"
+  },
+  "получателей": {
+    "en": "recipients",
+    "he": "נמענים"
+  },
+  "Ваша компания": {
+    "en": "Your company",
+    "he": "החברה שלכם"
+  },
+  "Приглашённые компании смогут активироваться без Telegram": {
+    "en": "Invited companies can activate without Telegram",
+    "he": "חברות מוזמנות יוכלו להפעיל גישה ללא Telegram"
+  },
+  "Компании проходят обычную проверку через Telegram": {
+    "en": "Companies follow normal Telegram verification",
+    "he": "חברות עוברות אימות רגיל ב-Telegram"
+  },
+  "Проверил текст и получателей. Подтверждаю отправку приглашений.": {
+    "en": "I checked the text and recipients and confirm sending the invitations.",
+    "he": "בדקתי את התוכן והנמענים ואני מאשר את שליחת ההזמנות."
+  },
+  "Пауза после текущей отправки": {
+    "en": "Pause after the current batch",
+    "he": "השהיה לאחר הקבוצה הנוכחית"
+  },
+  "Обновить доставку": {
+    "en": "Refresh delivery",
+    "he": "עדכון מצב מסירה"
+  },
+  "Отменить неотправленные": {
+    "en": "Cancel unsent invitations",
+    "he": "ביטול הזמנות שטרם נשלחו"
+  },
+  "История рассылок": {
+    "en": "Campaign history",
+    "he": "היסטוריית משלוחים"
+  },
+  "Ожидает отправки": {
+    "en": "Pending",
+    "he": "ממתין לשליחה"
+  },
+  "В очереди SimBridge": {
+    "en": "Queued in SimBridge",
+    "he": "בתור של SimBridge"
+  },
+  "Принято телефоном": {
+    "en": "Accepted by device",
+    "he": "התקבל במכשיר"
+  },
+  "Доставлено": {
+    "en": "Delivered",
+    "he": "נמסר"
+  },
+  "Отменено": {
+    "en": "Cancelled",
+    "he": "בוטל"
+  },
+  "Зарегистрирована": {
+    "en": "Registered",
+    "he": "נרשמה"
+  },
+  "Рассылка приостановлена": {
+    "en": "Campaign paused",
+    "he": "המשלוח הושהה"
+  },
+  "Обработка рассылки завершена": {
+    "en": "Campaign processing finished",
+    "he": "עיבוד המשלוח הסתיים"
+  },
+  "Сохраните файл в формате .xlsx": {
+    "en": "Save the file in .xlsx format",
+    "he": "שמרו את הקובץ בפורמט .xlsx"
+  },
+  "Файл должен быть не больше 5 МБ": {
+    "en": "The file must not exceed 5 MB",
+    "he": "גודל הקובץ לא יכול לעלות על 5 MB"
+  },
+  "В файле допускается до 5000 строк и 100 столбцов": {
+    "en": "The file may contain up to 5,000 rows and 100 columns",
+    "he": "הקובץ יכול להכיל עד 5,000 שורות ו-100 עמודות"
+  },
+  "После подачи заявки отправьте документ с номером компании через Telegram. По персональному SMS-приглашению проверка может быть пропущена.": {
+    "en": "After applying, send a document with your company number via Telegram. A personal SMS invitation may allow you to skip this step.",
+    "he": "לאחר הגשת הבקשה, שלחו מסמך עם מספר החברה דרך Telegram. הזמנה אישית ב-SMS עשויה לאפשר דילוג על שלב זה."
+  },
+  "Можно подать обычную заявку": {
+    "en": "You can submit a standard application",
+    "he": "אפשר להגיש בקשה רגילה"
+  },
+  "Подать обычную заявку без приглашения": {
+    "en": "Apply without an invitation",
+    "he": "הגשת בקשה ללא הזמנה"
+  },
+  "Компания": {
+    "en": "Company",
+    "he": "חברה"
   }
 }
