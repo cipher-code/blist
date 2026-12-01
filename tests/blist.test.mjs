@@ -719,3 +719,19 @@ test('first publication award counts a published addition even before bronze and
  const extra=await f.entry({workerId:e.workerId},b);const c=(await f.call('session',undefined,b)).data.company;assert.equal(c.firstPublication,true);assert.equal(c.contributions,0);assert.equal(c.participantTier,null);
  await f.call('admin/entry',{id:extra.id,action:'hide'},admin);assert.equal((await f.call('session',undefined,b)).data.company.firstPublication,false);
 });
+
+
+test('my reports search is private paginated and independent of shared search quota',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);
+ const first=await f.entry({name:'Ёлкин Тестовый',phone:'0507771234'});await f.entry({name:'Другой Работник',phone:'0507771235'},b);
+ const before=f.sql.prepare('SELECT count(*) n FROM bl_limits WHERE id LIKE ?').get('search:%').n;
+ for(const term of ['ёлкин','ЕЛКИН','0507771234','+972 50 777 1234','1990-03-15','15.03.1990',yesterday()]){const r=await f.call('entries/search?q='+encodeURIComponent(term));assert.equal(r.status,200);assert.equal(r.data.total,1);assert.equal(r.data.rows[0].id,first.id)}
+ assert.equal((await f.call('entries/search?q=%25')).data.total,0);assert.equal((await f.call('entries/search?q=Другой')).data.total,0);
+ assert.equal((await f.call('entries/search',undefined,null)).status,401);assert.equal((await f.call('entries/search',undefined,outsider)).status,403);assert.equal((await f.call('entries/search',{})).status,405);
+ const template=f.sql.prepare('SELECT * FROM bl_entries WHERE id=?').get(first.id);for(let i=0;i<205;i++){const copy={...template,id:'my-search-'+String(i).padStart(3,'0')};f.sql.prepare('INSERT INTO bl_entries ('+Object.keys(copy).join(',')+') VALUES ('+Object.keys(copy).map(()=>'?').join(',')+')').run(...Object.values(copy))}
+ let r=(await f.call('entries/search')).data;assert.equal(r.total,206);assert.equal(r.rows.length,20);assert.equal(r.pages,11);
+ const all=new Set();for(let page=1;page<=11;page++)for(const e of (await f.call('entries/search?page='+page)).data.rows)all.add(e.id);assert.equal(all.size,206);
+ assert.equal((await f.call('entries/search?page=999')).data.page,11);assert.equal((await f.call('entries/search?page=NaN')).data.page,1);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_limits WHERE id LIKE ?').get('search:%').n,before);
+ await f.call('admin/workers',{ids:[first.workerId],action:'delete'},admin);assert.equal((await f.call('entries/search')).data.total,0);
+});
