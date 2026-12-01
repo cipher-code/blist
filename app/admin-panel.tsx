@@ -90,6 +90,7 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
    <div className="admin-actions">
     {['active','suspended'].includes(row.status)&&button(row.status==='active'?'Заблокировать доступ':'Восстановить доступ',()=>{if(window.confirm(t(row.status==='active'?'Заблокировать доступ компании?':'Восстановить доступ компании?')+' '+row.name))act(()=>request('moderation/companies',{id:row.id,status:row.status==='active'?'suspended':'active',documentChecked:true}))})}
     {button('Сбросить PIN',()=>{if(window.confirm(t('Сбросить PIN компании? Потребуется задать новый PIN.')+' '+row.name))act(()=>request('admin/company-pin-reset',{id:row.id}))})}
+    {row.status==='active'&&button(row.participant?'Снять статус активного участника':'Назначить активным участником',()=>act(()=>request('admin/company',{id:row.id,action:'participant',enabled:!row.participant})))}
     {button('Реквизиты',()=>setEditor({...row,type:'details'}))}{button('Внутренняя заметка',()=>setEditor({...row,type:'note'}))}{button('Лимит публикаций',()=>setEditor({...row,type:'quota'}))}
     {button('История компании',()=>act(async()=>setHistory(await request('admin/company?id='+encodeURIComponent(row.id)))))}
     {row.status==='pending'&&button('Новая ссылка проверки',()=>setEditor({...row,type:'verification'}))}

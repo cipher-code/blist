@@ -1,0 +1,1 @@
+INSERT INTO bl_settings (key,value) SELECT 'worker_counter_offset',CAST(30-count(*) AS TEXT) FROM bl_workers w WHERE w.deleted=0 AND EXISTS(SELECT 1 FROM bl_entries e WHERE e.worker=w.id AND e.status='approved') ON CONFLICT(key) DO NOTHING;

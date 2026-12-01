@@ -1,0 +1,1 @@
+CREATE INDEX `bl_urgent_quota_company_time` ON `bl_urgent_quota` (`company`,`created`);

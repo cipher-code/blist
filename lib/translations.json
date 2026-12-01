@@ -2386,5 +2386,41 @@
   "Импортированные контакты доступны вашей компании. В общей базе появляется только сохранённая публикация. Ежедневная сводка в кабинете и на email содержит сведения о работниках и случаях без ссылки на сайт.": {
     "en": "Imported contacts are private to your company. Only saved reports appear in the shared database. Daily email and account summaries contain worker and incident details without a website link.",
     "he": "אנשי קשר מיובאים זמינים רק לחברה שלכם. רק דיווח שנשמר מופיע במאגר המשותף. הסיכום היומי בחשבון ובדוא״ל כולל פרטי עובדים ומקרים ללא קישור לאתר."
+  },
+  "Всего работников в базе:": {
+    "en": "Total workers in the database:",
+    "he": "סה״כ עובדים במאגר:"
+  },
+  "Активный участник": {
+    "en": "Active contributor",
+    "he": "משתתף פעיל"
+  },
+  "50 поисков в день и 2 срочных публикации за 7 дней.": {
+    "en": "50 daily searches and 2 urgent publications per 7 days.",
+    "he": "50 חיפושים ביום ו־2 פרסומים דחופים ב־7 ימים."
+  },
+  "Полезный вклад помогает получить статус активного участника: дополнительные поиски и срочная публикация. Статус назначает администратор.": {
+    "en": "Helpful contributions can earn active contributor status: extra searches and an urgent publication. The administrator awards the status.",
+    "he": "תרומה מועילה יכולה לזכות במעמד משתתף פעיל: חיפושים נוספים ופרסום דחוף נוסף. המנהל מעניק את המעמד."
+  },
+  "Назначить активным участником": {
+    "en": "Award active contributor status",
+    "he": "הענקת מעמד משתתף פעיל"
+  },
+  "Снять статус активного участника": {
+    "en": "Remove active contributor status",
+    "he": "ביטול מעמד משתתף פעיל"
+  },
+  "Две публикации срочного розыска за 7 дней на компанию.": {
+    "en": "Two urgent publications per 7 days per company.",
+    "he": "שני פרסומים דחופים ב־7 ימים לכל חברה."
+  },
+  "Лимит публикаций срочного розыска за 7 дней исчерпан": {
+    "en": "The urgent publication limit for the last 7 days has been reached.",
+    "he": "מכסת הפרסומים הדחופים ל־7 הימים האחרונים נוצלה."
+  },
+  "Статус доступен проверенной компании": {
+    "en": "This status is available to verified companies.",
+    "he": "המעמד זמין לחברות מאומתות."
   }
 }

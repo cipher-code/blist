@@ -27,6 +27,7 @@ export const settings = sqliteTable('bl_settings', {
 export const companyAdmin = sqliteTable('bl_company_admin', {
  company:text('company').primaryKey().references(()=>companies.id),
  note:text('note').notNull().default(''),
+ participant:integer('participant').notNull().default(0),
  entryLimit:integer('entry_limit').notNull().default(50),
  updated:text('updated').notNull(),
 });
@@ -62,5 +63,5 @@ export const emailChallenges=sqliteTable('bl_email_challenges',{id:text('id').pr
 export const supportThreads=sqliteTable('bl_support_threads',{id:text('id').primaryKey(),company:text('company').notNull().unique(),status:text('status').notNull().default('open'),mode:text('mode').notNull().default('operator'),updated:text('updated').notNull(),userRead:integer('user_read').notNull().default(0),operatorRead:integer('operator_read').notNull().default(0)});
 export const supportMessages=sqliteTable('bl_support_messages',{id:integer('id').primaryKey({autoIncrement:true}),thread:text('thread').notNull().references(()=>supportThreads.id),actor:text('actor').notNull(),clientId:text('client_id').notNull(),kind:text('kind').notNull(),text:text('text').notNull(),created:text('created').notNull()},t=>[uniqueIndex('bl_support_request').on(t.actor,t.clientId),index('bl_support_history').on(t.thread,t.id)]);
 export const googleContacts=sqliteTable('bl_google_contacts',{company:text('company').primaryKey(),email:text('email').notNull(),refresh:text('refresh').notNull(),lastSync:text('last_sync'),pageToken:text('page_token'),syncToken:text('sync_token'),lockedUntil:integer('locked_until').notNull().default(0)});
-export const urgentQuota=sqliteTable('bl_urgent_quota',{company:text('company').primaryKey(),entry:text('entry').notNull(),created:integer('created').notNull()});
+export const urgentQuota=sqliteTable('bl_urgent_quota',{company:text('company').notNull(),entry:text('entry').primaryKey(),created:integer('created').notNull()},t=>[index('bl_urgent_quota_company_time').on(t.company,t.created)]);
 export const urgentComments=sqliteTable('bl_urgent_comments',{id:text('id').primaryKey(),entry:text('entry').notNull().references(()=>entries.id),company:text('company').notNull(),body:text('body').notNull(),anonymous:integer('anonymous').notNull().default(0),created:text('created').notNull()},t=>[index('bl_urgent_comment_entry').on(t.entry,t.created)]);

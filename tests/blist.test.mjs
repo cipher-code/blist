@@ -639,3 +639,22 @@ test('legacy documents are not exposed in worker profiles or direct downloads',a
  f.sql.prepare('INSERT INTO bl_materials (id,entry,company,name,type,size,hash,created) VALUES (?,?,?,?,?,?,?,?)').run('old-pdf',e.id,a.id,'old.pdf','application/pdf',20,'hash',stamp);
  assert.equal((await f.call('workers/'+e.workerId)).data.materials.length,0);assert.equal((await f.call('materials/old-pdf',undefined,b)).status,404);
 });
+
+test('display counter starts at 30 and changes once per worker without changing real totals',async()=>{
+ const f=fixture();await f.apply();assert.equal((await f.call('summary')).data.displayWorkers,30);const e=await f.entry();assert.equal((await f.call('summary')).data.displayWorkers,31);assert.equal((await f.call('summary')).data.workers,1);
+ await f.entry({workerId:e.workerId});assert.equal((await f.call('summary')).data.displayWorkers,31);
+ await f.call('admin/workers',{action:'delete',ids:[e.workerId]},admin);assert.equal((await f.call('summary')).data.displayWorkers,30);
+});
+test('only admin can grant participant benefits; searches and urgent quota change and revoke immediately',async()=>{
+ const f=fixture();await f.apply();const grant=enabled=>({id:a.id,action:'participant',enabled});
+ assert.equal((await f.call('admin/company',grant(true))).status,403);
+ assert.equal((await f.call('admin/company',grant(true),admin)).status,200);assert.equal((await f.call('session')).data.company.activeParticipant,true);assert.equal((await f.call('search-status')).data.limit,50);
+ const urgent={urgent:true,urgentReason:'Срочно просим уточнить сведения по случаю.'};await f.entry(urgent);await f.entry({...urgent,phone:'0501234567',name:'Другой тестовый работник'});
+ assert.equal((await f.call('urgent')).data.canPublish,false);assert.equal((await f.call('entries',{...f.form(),...urgent,phone:'0501234568',name:'Третий тестовый работник'})).status,429);
+ for(let i=0;i<50;i++)assert.equal((await f.call('registry?q=missing')).status,200);assert.equal((await f.call('registry?q=missing')).status,429);
+ assert.equal((await f.call('admin/company',grant(false),admin)).status,200);assert.equal((await f.call('search-status')).data.limit,30);assert.equal((await f.call('session')).data.company.activeParticipant,false);
+});
+test('participant Telegram searches share the extended site quota',async t=>{
+ const f=telegramFixture(t);await f.apply();await f.call('admin/company',{id:a.id,action:'participant',enabled:true},admin);const code=f.sql.prepare('SELECT code FROM bl_company_verification WHERE company=?').get(a.id).code;await f.send(f.update(101,{text:'/start '+code}));
+ for(let i=0;i<49;i++)await f.call('registry?q=missing');await f.send(f.update(101,{text:'0501234567'}));assert.equal((await f.call('search-status')).data.remaining,0);await f.send(f.update(101,{text:'0501234567'}));assert.match(f.calls.at(-1).params.text,/Дневной лимит поисков исчерпан/);
+});
