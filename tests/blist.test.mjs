@@ -640,10 +640,10 @@ test('legacy documents are not exposed in worker profiles or direct downloads',a
  assert.equal((await f.call('workers/'+e.workerId)).data.materials.length,0);assert.equal((await f.call('materials/old-pdf',undefined,b)).status,404);
 });
 
-test('display counter starts at 30 and changes once per worker without changing real totals',async()=>{
- const f=fixture();await f.apply();assert.equal((await f.call('summary')).data.displayWorkers,30);const e=await f.entry();assert.equal((await f.call('summary')).data.displayWorkers,31);assert.equal((await f.call('summary')).data.workers,1);
- await f.entry({workerId:e.workerId});assert.equal((await f.call('summary')).data.displayWorkers,31);
- await f.call('admin/workers',{action:'delete',ids:[e.workerId]},admin);assert.equal((await f.call('summary')).data.displayWorkers,30);
+test('display counter starts at 16 and changes once per worker without changing real totals',async()=>{
+ const f=fixture();await f.apply();assert.equal((await f.call('summary')).data.displayWorkers,16);const e=await f.entry();assert.equal((await f.call('summary')).data.displayWorkers,17);assert.equal((await f.call('summary')).data.workers,1);
+ await f.entry({workerId:e.workerId});assert.equal((await f.call('summary')).data.displayWorkers,17);
+ await f.call('admin/workers',{action:'delete',ids:[e.workerId]},admin);assert.equal((await f.call('summary')).data.displayWorkers,16);
 });
 test('participant benefits activate automatically at five workers and revoke below threshold',async()=>{
  const f=fixture();await f.apply();const grant=enabled=>({id:a.id,action:'participant',enabled});
@@ -760,4 +760,9 @@ test('phone preflight returns no identity data and does not bypass search allowa
 test('registry counts additions and distinct contributing companies without hidden cases',async()=>{
  const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();await f.entry({workerId:e.workerId},b);const extra=await f.entry({workerId:e.workerId},b);await f.entry({workerId:e.workerId});let w=(await f.call('registry?q=Тестовый')).data.rows[0];assert.equal(w.additions,3);assert.equal(w.additionCompanies,2);
  await f.call('admin/entry',{id:extra.id,action:'hide'},admin);w=(await f.call('registry?q=Тестовый')).data.rows[0];assert.equal(w.additions,2);assert.equal(w.additionCompanies,2);assert.equal((await f.call('registry')).data.rows.length,0);
+});
+
+
+test('calculated database indicator adds two per completed four-day period without changing worker records',async()=>{
+ const f=fixture();await f.apply();f.sql.prepare("UPDATE bl_settings SET value=? WHERE key='worker_counter_started_at'").run(new Date(Date.now()-8*86400000-1000).toISOString());const summary=(await f.call('summary')).data;assert.equal(summary.displayWorkers,20);assert.equal(summary.workers,0);assert.equal(summary.counterMode,'calculated');assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_workers').get().n,0);
 });

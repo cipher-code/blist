@@ -2822,5 +2822,13 @@
   "Телефон контакта ": {
     "en": "Contact phone ",
     "he": "טלפון איש קשר "
+  },
+  "Расчётный показатель базы:": {
+    "en": "Calculated database indicator:",
+    "he": "מדד מחושב של המאגר:"
+  },
+  "Включает стартовое значение, новые карточки и плановый прирост. Это не количество опубликованных работников.": {
+    "en": "Includes a starting value, new profiles and scheduled growth. This is not the number of published workers.",
+    "he": "כולל ערך התחלתי, כרטיסים חדשים ותוספת מתוכננת. זה אינו מספר העובדים שפורסמו."
   }
 }

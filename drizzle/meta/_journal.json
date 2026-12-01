@@ -148,6 +148,13 @@
       "when": 1796155188076,
       "tag": "0020_silly_prowler",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796161278810,
+      "tag": "0021_calculated_counter_16",
+      "breakpoints": true
     }
   ]
 }
