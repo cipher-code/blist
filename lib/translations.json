@@ -3142,5 +3142,17 @@
   "Ответ SimBridge не получен. Проверьте доступность сервиса и повторите подключение.": {
     "en": "No response from SimBridge. Check availability and try connecting again.",
     "he": "לא התקבלה תשובה מ-SimBridge. בדקו זמינות ונסו להתחבר שוב."
+  },
+  "Компания SimBridge": {
+    "en": "SimBridge company",
+    "he": "חברת SimBridge"
+  },
+  "Выберите компанию": {
+    "en": "Select a company",
+    "he": "בחירת חברה"
+  },
+  "Выберите компанию SimBridge и нажмите «Подключить» повторно": {
+    "en": "Select your SimBridge company and click Connect again",
+    "he": "בחרו חברת SimBridge ולחצו שוב על חיבור"
   }
 }

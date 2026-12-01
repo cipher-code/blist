@@ -7,6 +7,22 @@ const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.te
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
 
 const smsPath='admin/simbridge';
+test('SMS corporate token discovers its authorized company and preserves workspace for every request',async t=>{
+ const f=fixture();f.env.GOOGLE_CLIENT_SECRET='fixture';let multiple=false;const sent=[];
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  if(String(url).endsWith('/workspaces'))return Response.json({items:multiple?[{id:'company-1',name:'One'},{id:'company-2',name:'Two'}]:[{id:'company-1',name:'One'}]});
+  if(!opts.headers['X-Workspace-Id'])return new Response('',{status:400});
+  assert.equal(opts.headers['X-Workspace-Id'],'company-1');
+  if(String(url).endsWith('/devices'))return Response.json({items:[{id:'device-a',name:'Phone',online:true}]});
+  const b=JSON.parse(opts.body);sent.push(b);return Response.json({id:'remote-'+b.externalId,status:'queued'});
+ });
+ await connectSms(f);const status=await f.call(smsPath,undefined,admin);assert.equal(status.data.reachable,true);assert.equal(status.data.workspaceName,'One');
+ const campaign=await f.call(smsPath+'/campaign',smsCampaign(),admin);assert.equal(campaign.status,200);await f.call(smsPath+'/send',{id:campaign.data.id},admin);assert.equal(sent.length,1);
+ await f.call(smsPath+'/disconnect',{},admin);multiple=true;
+ const pick=await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234'},admin);assert.equal(pick.data.needsWorkspace,true);assert.equal(pick.data.workspaces.length,2);assert.equal((await f.call(smsPath,undefined,admin)).data.connected,false);
+ assert.equal((await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234',workspaceId:'foreign'},admin)).status,403);
+ assert.equal((await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234',workspaceId:'company-1'},admin)).status,200);
+});
 test('SMS chooses the reserved device only for unsent messages and remembers sender choices',async t=>{
  const f=fixture();f.env.GOOGLE_CLIENT_SECRET='fixture';let mainOnline=true,backupOnline=true;const sent=[];
  t.mock.method(globalThis,'fetch',async(url,opts)=>{
