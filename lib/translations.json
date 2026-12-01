@@ -169,7 +169,7 @@
   },
   "Название компании": {
     "en": "Company name",
-    "he": "שם חברה"
+    "he": "שם החברה"
   },
   "Номер компании (ח״פ или עוסק מורשה)": {
     "en": "Company number (company or licensed business)",
@@ -2506,5 +2506,77 @@
   "По 1 баллу: новый работник; полное описание с датой и текстом от 200 символов; полезный ответ, отмеченный автором розыска; урегулирование в течение 30 дней после публикации. Каждый вид вклада учитывается один раз на работника от компании. Скрытые и удалённые записи не учитываются.": {
     "en": "1 point each: a new worker; a complete case with a date and at least 200 characters; a helpful reply marked by the request owner; settlement within 30 days of publication. Each category counts once per worker per company. Hidden and deleted records do not count.",
     "he": "נקודה אחת לכל סוג: עובד חדש; תיאור מלא עם תאריך ולפחות 200 תווים; תשובה מועילה שסומנה בידי מפרסם הבקשה; הסדרה בתוך 30 יום מהפרסום. כל סוג תרומה נספר פעם אחת לעובד ולחברה. רשומות מוסתרות או מחוקות אינן נספרות."
+  },
+  "Профиль компании": {
+    "en": "Company profile",
+    "he": "פרופיל החברה"
+  },
+  "Данные компании": {
+    "en": "Company details",
+    "he": "פרטי החברה"
+  },
+  "Контактный телефон": {
+    "en": "Contact phone",
+    "he": "טלפון ליצירת קשר"
+  },
+  "Профили в соцсетях": {
+    "en": "Social profiles",
+    "he": "פרופילים ברשתות חברתיות"
+  },
+  "До 5 ссылок, каждая с новой строки.": {
+    "en": "Up to 5 links, one per line.",
+    "he": "עד 5 קישורים, אחד בכל שורה."
+  },
+  "Сохранить профиль": {
+    "en": "Save profile",
+    "he": "שמירת פרופיל"
+  },
+  "Профиль сохранён": {
+    "en": "Profile saved",
+    "he": "הפרופיל נשמר"
+  },
+  "Награды и вклад": {
+    "en": "Awards and contributions",
+    "he": "הישגים ותרומה"
+  },
+  "Награды компании": {
+    "en": "Company awards",
+    "he": "הישגי החברה"
+  },
+  "Первая публикация": {
+    "en": "First publication",
+    "he": "פרסום ראשון"
+  },
+  "За первый опубликованный случай сотрудничества.": {
+    "en": "For your first published case of working together.",
+    "he": "על המקרה הראשון שפרסמתם על עבודה משותפת."
+  },
+  "Получена": {
+    "en": "Earned",
+    "he": "הושג"
+  },
+  "Пока не получена": {
+    "en": "Not earned yet",
+    "he": "טרם הושג"
+  },
+  "5 баллов вклада: 50 поисков в день и 2 срочные публикации за 7 дней.": {
+    "en": "5 contribution points: 50 daily searches and 2 urgent publications per 7 days.",
+    "he": "5 נקודות תרומה: 50 חיפושים ביום ו־2 פרסומים דחופים ב־7 ימים."
+  },
+  "10 баллов вклада: 75 поисков в день и 3 срочные публикации за 7 дней.": {
+    "en": "10 contribution points: 75 daily searches and 3 urgent publications per 7 days.",
+    "he": "10 נקודות תרומה: 75 חיפושים ביום ו־3 פרסומים דחופים ב־7 ימים."
+  },
+  "20 баллов вклада: 100 поисков в день и 4 срочные публикации за 7 дней.": {
+    "en": "20 contribution points: 100 daily searches and 4 urgent publications per 7 days.",
+    "he": "20 נקודות תרומה: 100 חיפושים ביום ו־4 פרסומים דחופים ב־7 ימים."
+  },
+  "Укажите не более 5 ссылок на соцсети": {
+    "en": "Enter up to 5 social profile links",
+    "he": "הזינו עד 5 קישורים לרשתות חברתיות"
+  },
+  "Профиль доступен проверенной компании": {
+    "en": "The profile is available to verified companies",
+    "he": "הפרופיל זמין לחברות מאומתות"
   }
 }

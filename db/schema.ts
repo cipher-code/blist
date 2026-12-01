@@ -9,7 +9,7 @@ export const authSessions=sqliteTable('bl_auth_sessions',{
 export const oauthFlows=sqliteTable('bl_oauth_flows',{
  stateHash:text('state_hash').primaryKey(),verifier:text('verifier').notNull(),nonce:text('nonce').notNull(),expires:integer('expires').notNull(),purpose:text('purpose').notNull().default('login'),owner:text('owner'),
 },t=>[index('bl_oauth_flow_expiry').on(t.expires)]);
-export const companies=sqliteTable('bl_companies',{id:text('id').primaryKey(),email:text('email').notNull(),name:text('name').notNull(),registration:text('registration').notNull(),phone:text('phone').notNull(),website:text('website'),status:text('status').notNull().default('pending'),reason:text('reason'),created:text('created').notNull(),reviewed:text('reviewed')},t=>[uniqueIndex('bl_company_email').on(t.email),uniqueIndex('bl_company_registration').on(t.registration)]);
+export const companies=sqliteTable('bl_companies',{id:text('id').primaryKey(),email:text('email').notNull(),name:text('name').notNull(),registration:text('registration').notNull(),phone:text('phone').notNull(),website:text('website'),socialLinks:text('social_links').notNull().default('[]'),status:text('status').notNull().default('pending'),reason:text('reason'),created:text('created').notNull(),reviewed:text('reviewed')},t=>[uniqueIndex('bl_company_email').on(t.email),uniqueIndex('bl_company_registration').on(t.registration)]);
 export const companyVerification = sqliteTable('bl_company_verification', {
   company: text('company').primaryKey().references(() => companies.id),
   code: text('code').notNull().unique(),

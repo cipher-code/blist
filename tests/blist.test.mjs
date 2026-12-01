@@ -696,3 +696,26 @@ test('contribution points combine complete cases helpful replies and timely sett
  await f.call('admin/workers',{ids:[e.workerId],action:'delete'},admin);assert.equal(await points(a),1);
  const rows=(await f.call('admin/companies',undefined,admin)).data;assert.equal(rows.find(c=>c.id===a.id).contributions,1);
 });
+
+
+test('company profile edits are tenant scoped and validate links without changing verification identity',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);await f.apply(outsider,false);
+ assert.equal((await f.call('company/profile',undefined,null)).status,401);
+ assert.equal((await f.call('company/profile',undefined,outsider)).status,403);
+ const before=(await f.call('company/profile')).data;
+ const body={id:b.id,name:'Обновлённая Компания',phone:'0501234567',website:'https://example.com',socialLinks:['https://www.facebook.com/example','https://www.instagram.com/example'],registration:'changed',status:'suspended',email:'changed@example.test'};
+ assert.equal((await f.call('company/profile',body)).status,200);
+ const p=(await f.call('company/profile')).data;assert.equal(p.name,body.name);assert.equal(p.phone,'972501234567');assert.equal(p.website,'https://example.com/');assert.deepEqual(p.socialLinks,body.socialLinks);assert.equal(p.registration,before.registration);assert.equal(p.email,before.email);
+ assert.notEqual((await f.call('company/profile',undefined,b)).data.name,body.name);assert.equal((await f.call('session')).data.company.status,'active');
+ for(const invalid of [{website:'javascript:alert(1)'},{socialLinks:['data:text/html,bad']},{socialLinks:['https://user:password@example.com']},{socialLinks:Array(6).fill('https://example.com')},{socialLinks:'https://example.com'},{phone:'123'},{name:'x'}])assert.equal((await f.call('company/profile',{...body,...invalid})).status,400);
+ assert.equal((await f.call('company/profile')).data.name,body.name);
+ assert.equal((await f.call('company/profile',{...body,website:'',socialLinks:[]})).status,200);assert.deepEqual((await f.call('company/profile')).data.socialLinks,[]);
+});
+
+test('first publication award counts a published addition even before bronze and excludes hidden records',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);
+ assert.equal((await f.call('session')).data.company.firstPublication,false);
+ const e=await f.entry();assert.equal((await f.call('session')).data.company.firstPublication,true);
+ const extra=await f.entry({workerId:e.workerId},b);const c=(await f.call('session',undefined,b)).data.company;assert.equal(c.firstPublication,true);assert.equal(c.contributions,0);assert.equal(c.participantTier,null);
+ await f.call('admin/entry',{id:extra.id,action:'hide'},admin);assert.equal((await f.call('session',undefined,b)).data.company.firstPublication,false);
+});

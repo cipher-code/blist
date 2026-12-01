@@ -1,0 +1,1 @@
+ALTER TABLE `bl_companies` ADD `social_links` text DEFAULT '[]' NOT NULL;
