@@ -645,16 +645,29 @@ test('display counter starts at 30 and changes once per worker without changing 
  await f.entry({workerId:e.workerId});assert.equal((await f.call('summary')).data.displayWorkers,31);
  await f.call('admin/workers',{action:'delete',ids:[e.workerId]},admin);assert.equal((await f.call('summary')).data.displayWorkers,30);
 });
-test('only admin can grant participant benefits; searches and urgent quota change and revoke immediately',async()=>{
+test('participant benefits activate automatically at five workers and revoke below threshold',async()=>{
  const f=fixture();await f.apply();const grant=enabled=>({id:a.id,action:'participant',enabled});
  assert.equal((await f.call('admin/company',grant(true))).status,403);
- assert.equal((await f.call('admin/company',grant(true),admin)).status,200);assert.equal((await f.call('session')).data.company.activeParticipant,true);assert.equal((await f.call('search-status')).data.limit,50);
+ assert.equal((await f.call('admin/company',grant(true),admin)).status,409);for(let i=0;i<5;i++)await f.entry({name:'Добавленный Работник '+i,phone:'050900000'+i});assert.equal((await f.call('session')).data.company.activeParticipant,true);assert.equal((await f.call('search-status')).data.limit,50);
  const urgent={urgent:true,urgentReason:'Срочно просим уточнить сведения по случаю.'};await f.entry(urgent);await f.entry({...urgent,phone:'0501234567',name:'Другой тестовый работник'});
  assert.equal((await f.call('urgent')).data.canPublish,false);assert.equal((await f.call('entries',{...f.form(),...urgent,phone:'0501234568',name:'Третий тестовый работник'})).status,429);
  for(let i=0;i<50;i++)assert.equal((await f.call('registry?q=missing')).status,200);assert.equal((await f.call('registry?q=missing')).status,429);
- assert.equal((await f.call('admin/company',grant(false),admin)).status,200);assert.equal((await f.call('search-status')).data.limit,30);assert.equal((await f.call('session')).data.company.activeParticipant,false);
+ for(const row of f.sql.prepare('SELECT id FROM bl_workers LIMIT 3').all())f.sql.prepare('UPDATE bl_workers SET deleted=1 WHERE id=?').run(row.id);assert.equal((await f.call('search-status')).data.limit,30);assert.equal((await f.call('session')).data.company.activeParticipant,false);
 });
 test('participant Telegram searches share the extended site quota',async t=>{
- const f=telegramFixture(t);await f.apply();await f.call('admin/company',{id:a.id,action:'participant',enabled:true},admin);const code=f.sql.prepare('SELECT code FROM bl_company_verification WHERE company=?').get(a.id).code;await f.send(f.update(101,{text:'/start '+code}));
+ const f=telegramFixture(t);await f.apply();for(let i=0;i<5;i++)await f.entry({name:'Добавленный Работник '+i,phone:'050900000'+i});const code=f.sql.prepare('SELECT code FROM bl_company_verification WHERE company=?').get(a.id).code;await f.send(f.update(101,{text:'/start '+code}));
  for(let i=0;i<49;i++)await f.call('registry?q=missing');await f.send(f.update(101,{text:'0501234567'}));assert.equal((await f.call('search-status')).data.remaining,0);await f.send(f.update(101,{text:'0501234567'}));assert.match(f.calls.at(-1).params.text,/Дневной лимит поисков исчерпан/);
+});
+
+test('automatic bronze gold platinum levels count distinct original published workers only',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);let first;f.sql.prepare('INSERT INTO bl_company_admin (company,participant,updated) VALUES (?,?,?)').run(a.id,1,new Date().toISOString());assert.equal((await f.call('session')).data.company.participantTier,null);
+ for(let i=0;i<20;i++){
+  const e=await f.entry({name:'Отдельный Работник '+i,phone:'05080000'+String(i).padStart(2,'0')});first=first||e;
+  const company=(await f.call('session')).data.company,expected=i+1>=20?'platinum':i+1>=10?'gold':i+1>=5?'bronze':null;
+  assert.equal(company.participantTier,expected);assert.equal(company.contributions,i+1);
+  if([5,10,20].includes(i+1)){const r=(await f.call('search-status')).data,u=(await f.call('urgent')).data;assert.equal(r.limit,i+1===5?50:i+1===10?75:100);assert.equal(u.urgentLimit,i+1===5?2:i+1===10?3:4)}
+ }
+ const w=(await f.call('workers/'+first.workerId)).data;await f.entry({workerId:w.id,name:w.name,phone:w.phone,birthday:w.birthday});assert.equal((await f.call('session')).data.company.contributions,20);await f.entry({workerId:w.id,name:w.name,phone:w.phone,birthday:w.birthday},b);assert.equal((await f.call('session',undefined,b)).data.company.contributions,0);assert.equal((await f.call('session')).data.company.contributions,20);
+ const e=f.sql.prepare('SELECT id FROM bl_entries WHERE worker=? AND company=?').get(first.workerId,a.id);await f.call('admin/entry',{id:e.id,action:'hide'},admin);assert.equal((await f.call('session')).data.company.participantTier,'gold');await f.call('admin/entry',{id:e.id,action:'restore'},admin);assert.equal((await f.call('session')).data.company.participantTier,'platinum');
+ const adminRows=(await f.call('admin/companies',undefined,admin)).data;assert.equal(adminRows.find(c=>c.id===a.id).tier,'platinum');
 });

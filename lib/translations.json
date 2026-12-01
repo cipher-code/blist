@@ -2422,5 +2422,49 @@
   "Статус доступен проверенной компании": {
     "en": "This status is available to verified companies.",
     "he": "המעמד זמין לחברות מאומתות."
+  },
+  "Бронзовый участник": {
+    "en": "Bronze contributor",
+    "he": "משתתף ברונזה"
+  },
+  "Золотой участник": {
+    "en": "Gold contributor",
+    "he": "משתתף זהב"
+  },
+  "Платиновый участник": {
+    "en": "Platinum contributor",
+    "he": "משתתף פלטינה"
+  },
+  "Автоматический уровень за добавленных работников": {
+    "en": "Automatic level for workers you added",
+    "he": "דרגה אוטומטית לפי העובדים שהוספתם"
+  },
+  "Уровни присваиваются автоматически: бронзовый — 5 работников, золотой — 10, платиновый — 20.": {
+    "en": "Levels are awarded automatically: bronze at 5 workers, gold at 10, platinum at 20.",
+    "he": "הדרגות ניתנות אוטומטית: ברונזה ב־5 עובדים, זהב ב־10 ופלטינה ב־20."
+  },
+  "Ваш вклад:": {
+    "en": "Your contribution:",
+    "he": "התרומה שלכם:"
+  },
+  "75 поисков в день и 3 срочные публикации за 7 дней.": {
+    "en": "75 daily searches and 3 urgent publications per 7 days.",
+    "he": "75 חיפושים ביום ו־3 פרסומים דחופים ב־7 ימים."
+  },
+  "100 поисков в день и 4 срочные публикации за 7 дней.": {
+    "en": "100 daily searches and 4 urgent publications per 7 days.",
+    "he": "100 חיפושים ביום ו־4 פרסומים דחופים ב־7 ימים."
+  },
+  "Три публикации срочного розыска за 7 дней на компанию.": {
+    "en": "Three urgent publications per 7 days per company.",
+    "he": "שלושה פרסומים דחופים ב־7 ימים לכל חברה."
+  },
+  "Четыре публикации срочного розыска за 7 дней на компанию.": {
+    "en": "Four urgent publications per 7 days per company.",
+    "he": "ארבעה פרסומים דחופים ב־7 ימים לכל חברה."
+  },
+  "Уровень участника определяется автоматически по опубликованным карточкам": {
+    "en": "The contributor level is determined automatically by published worker profiles.",
+    "he": "דרגת המשתתף נקבעת אוטומטית לפי כרטיסי עובדים שפורסמו."
   }
 }
