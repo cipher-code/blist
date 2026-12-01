@@ -1,0 +1,136 @@
+{
+  "scope": "20 согласованных улучшений и таблица чёрного списка",
+  "items": [
+    {
+      "id": "search-return",
+      "change": "Сохранение поиска и позиции",
+      "implementation": "app/page.tsx; app/worker-search.tsx; app/my-records.tsx",
+      "validation": "Переход между разделами и закрытие карточки в браузере"
+    },
+    {
+      "id": "status-filter",
+      "change": "Фильтр статуса",
+      "implementation": "app/my-records.tsx; lib/blist.mjs",
+      "validation": "Серверные тесты own report filters"
+    },
+    {
+      "id": "period-filter",
+      "change": "Фильтр периода",
+      "implementation": "app/my-records.tsx; lib/blist.mjs",
+      "validation": "Валидация периода и выборка в тестах"
+    },
+    {
+      "id": "case-text-search",
+      "change": "Поиск по названию и описанию",
+      "implementation": "lib/text-search.mjs; lib/blist.mjs",
+      "validation": "Тесты регистра кириллицы и изоляции компании, браузерный поиск"
+    },
+    {
+      "id": "latest-updates",
+      "change": "Последние изменения первыми",
+      "implementation": "lib/blist.mjs",
+      "validation": "Тест сортировки по журналу изменений"
+    },
+    {
+      "id": "phone-check",
+      "change": "Ранняя проверка телефона",
+      "implementation": "app/entry-form.tsx; lib/blist.mjs",
+      "validation": "Браузер и тест отсутствия идентифицирующих данных в preflight"
+    },
+    {
+      "id": "identity-compare",
+      "change": "Сравнение работника",
+      "implementation": "app/entry-form.tsx",
+      "validation": "Браузер: ввели и найдено, явное подтверждение"
+    },
+    {
+      "id": "field-errors",
+      "change": "Ошибки полей и фокус",
+      "implementation": "lib/entry-form.mjs; app/entry-form.tsx",
+      "validation": "Пустая форма, невозможные даты, фокус первого поля"
+    },
+    {
+      "id": "draft",
+      "change": "Автоматический черновик",
+      "implementation": "app/entry-form.tsx",
+      "validation": "Восстановление после закрытия; очистка после публикации; TTL 24 часа"
+    },
+    {
+      "id": "unsaved-warning",
+      "change": "Защита несохранённых изменений",
+      "implementation": "app/page.tsx; app/entry-form.tsx; app/company-profile.tsx",
+      "validation": "Подтверждение закрытия и beforeunload"
+    },
+    {
+      "id": "worker-summary",
+      "change": "Главное наверху карточки",
+      "implementation": "app/worker-card.tsx",
+      "validation": "Браузер: имя, телефон, состояние, обновление"
+    },
+    {
+      "id": "collapse-description",
+      "change": "Сворачивание описаний",
+      "implementation": "app/worker-card.tsx",
+      "validation": "Существующая функция сохранена; проверены длинный текст и раскрытие"
+    },
+    {
+      "id": "history",
+      "change": "Хронология с датами и авторами",
+      "implementation": "app/worker-card.tsx",
+      "validation": "Сохранён порядок, добавлена дата публикации и оформление истории"
+    },
+    {
+      "id": "copy-phone",
+      "change": "Копирование телефона",
+      "implementation": "app/copy-phone.tsx; app/worker-card.tsx",
+      "validation": "Браузер: подтверждение копирования, единый формат"
+    },
+    {
+      "id": "photo-zoom",
+      "change": "Крупное фото с увеличением",
+      "implementation": "app/photo-viewer.tsx; lib/blist.mjs",
+      "validation": "Браузер: 100–150%, закрытие возвращает в карточку; тест MIME"
+    },
+    {
+      "id": "urgent-time",
+      "change": "Оставшийся срок розыска",
+      "implementation": "app/time-remaining.tsx; app/urgent-search.tsx",
+      "validation": "Браузер: остаток в разделе и карточке"
+    },
+    {
+      "id": "new-comments",
+      "change": "Новые комментарии",
+      "implementation": "app/urgent-search.tsx",
+      "validation": "Маркер и подсветка; отметка прочтения в текущей вкладке"
+    },
+    {
+      "id": "settlement-summary",
+      "change": "Пояснение урегулирования",
+      "implementation": "app/page.tsx",
+      "validation": "Перед действием показаны человек, случай, дата и последствия"
+    },
+    {
+      "id": "notification-groups",
+      "change": "Группы уведомлений по работнику",
+      "implementation": "app/notification-feed.tsx; lib/notification-groups.mjs",
+      "validation": "Браузерная группа из двух событий; тест сохранности всех событий"
+    },
+    {
+      "id": "formatting",
+      "change": "Единые даты, телефоны и подписи",
+      "implementation": "lib/display-format.mjs; lib/translations.json",
+      "validation": "RU/EN/HE, часовой пояс Израиля; проверены таблица и мобильный иврит"
+    }
+  ],
+  "table": {
+    "columns": [
+      "Работник и дата рождения",
+      "Телефон",
+      "Статус",
+      "Дополнений",
+      "Компаний с дополнениями",
+      "Действия"
+    ],
+    "privacy": "Только после поиска; счётчики по опубликованным дополнениям"
+  }
+}
