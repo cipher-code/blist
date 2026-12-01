@@ -3058,5 +3058,89 @@
   "Компания": {
     "en": "Company",
     "he": "חברה"
+  },
+  "Импорт телефонов из Excel": {
+    "en": "Import phone numbers from Excel",
+    "he": "ייבוא מספרי טלפון מ-Excel"
+  },
+  "Импорт доступен без подключения SimBridge. Для отправки подключите API-ключ ниже.": {
+    "en": "You can import before connecting SimBridge. Connect your API key below to send.",
+    "he": "ניתן לייבא לפני חיבור SimBridge. לשליחה חברו את מפתח ה-API למטה."
+  },
+  "SimBridge подключён": {
+    "en": "SimBridge connected",
+    "he": "SimBridge מחובר"
+  },
+  "SimBridge не подключён": {
+    "en": "SimBridge not connected",
+    "he": "SimBridge לא מחובר"
+  },
+  "Ключ сохранён, связь с SimBridge недоступна": {
+    "en": "Key saved; SimBridge is unreachable",
+    "he": "המפתח נשמר; אין תקשורת עם SimBridge"
+  },
+  "Подключение сохранено. Выберите основное и резервное устройства.": {
+    "en": "Connection saved. Select a primary and backup device.",
+    "he": "החיבור נשמר. בחרו מכשיר ראשי ומכשיר גיבוי."
+  },
+  "Устройства SimBridge": {
+    "en": "SimBridge devices",
+    "he": "מכשירי SimBridge"
+  },
+  "Обновить устройства": {
+    "en": "Refresh devices",
+    "he": "עדכון מכשירים"
+  },
+  "Не удалось загрузить устройства": {
+    "en": "Could not load devices",
+    "he": "לא ניתן לטעון מכשירים"
+  },
+  "По этому API-ключу нет доступных устройств": {
+    "en": "No devices are available for this API key",
+    "he": "אין מכשירים זמינים עבור מפתח API זה"
+  },
+  "Основное устройство": {
+    "en": "Primary device",
+    "he": "מכשיר ראשי"
+  },
+  "Резервное устройство": {
+    "en": "Backup device",
+    "he": "מכשיר גיבוי"
+  },
+  "Без резерва": {
+    "en": "No backup",
+    "he": "ללא גיבוי"
+  },
+  "Если основное устройство не в сети, новые сообщения отправляются с выбранного резервного. Уже принятые сообщения повторно не отправляются.": {
+    "en": "If the primary device is offline, new messages use the selected backup. Accepted messages are never sent again.",
+    "he": "אם המכשיר הראשי לא מחובר, הודעות חדשות יישלחו ממכשיר הגיבוי שנבחר. הודעות שכבר התקבלו לא יישלחו שוב."
+  },
+  "Сохранить выбор устройств": {
+    "en": "Save device selection",
+    "he": "שמירת בחירת מכשירים"
+  },
+  "Выбор устройств сохранён": {
+    "en": "Device selection saved",
+    "he": "בחירת המכשירים נשמרה"
+  },
+  "Резерв": {
+    "en": "Backup",
+    "he": "גיבוי"
+  },
+  "Устройство": {
+    "en": "Device",
+    "he": "מכשיר"
+  },
+  "Основное и резервное устройства не в сети": {
+    "en": "Primary and backup devices are offline",
+    "he": "המכשיר הראשי ומכשיר הגיבוי אינם מחוברים"
+  },
+  "SimBridge вернул перенаправление. Подключение остановлено для защиты ключа.": {
+    "en": "SimBridge returned a redirect. Connection stopped to protect the key.",
+    "he": "SimBridge החזיר הפניה. החיבור נעצר להגנת המפתח."
+  },
+  "Ответ SimBridge не получен. Проверьте доступность сервиса и повторите подключение.": {
+    "en": "No response from SimBridge. Check availability and try connecting again.",
+    "he": "לא התקבלה תשובה מ-SimBridge. בדקו זמינות ונסו להתחבר שוב."
   }
 }

@@ -7,10 +7,35 @@ const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.te
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
 
 const smsPath='admin/simbridge';
+test('SMS chooses the reserved device only for unsent messages and remembers sender choices',async t=>{
+ const f=fixture();f.env.GOOGLE_CLIENT_SECRET='fixture';let mainOnline=true,backupOnline=true;const sent=[];
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  assert.equal(opts.redirect,'manual');
+  if(String(url).endsWith('/devices'))return Response.json({items:[{id:'device-a',name:'Primary',online:mainOnline},{id:'backup',name:'Backup',online:backupOnline}]});
+  sent.push(JSON.parse(opts.body));mainOnline=false;return Response.json({id:'remote-'+sent.length,status:'queued'});
+ });
+ assert.equal((await f.call(smsPath+'/connect',{apiKey:'Bearer fixture-company-api-key-1234'},admin)).status,200);
+ assert.equal((await f.call(smsPath+'/devices',{primary:'device-a',fallback:'foreign'},admin)).status,400);
+ assert.equal((await f.call(smsPath+'/devices',{primary:'device-a',fallback:'device-a'},admin)).status,400);
+ assert.equal((await f.call(smsPath+'/devices',{primary:'device-a',fallback:'backup'},admin)).status,200);
+ assert.deepEqual((await f.call(smsPath,undefined,admin)).data.senders,{primary:'device-a',fallback:'backup'});
+ const form=smsCampaign({fallbackDeviceId:'backup',recipients:[{phone:'0501112233'},{phone:'0502223344'},{phone:'0503334455'}]}),c=await f.call(smsPath+'/campaign',form,admin);assert.equal(c.status,200);
+ assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).status,200);
+ assert.deepEqual(sent.map(x=>x.deviceId),['device-a','backup','backup']);assert.equal(new Set(sent.map(x=>x.externalId)).size,3);
+ const rows=(await f.call(smsPath+'/campaign?id='+c.data.id,undefined,admin)).data.recipients;assert.deepEqual(rows.map(x=>x.device_name).sort(),['Backup','Backup','Primary']);
+ await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(sent.length,3);
+ const fallbackOnly=await f.call(smsPath+'/campaign',smsCampaign({fallbackDeviceId:'backup'}),admin);assert.equal(fallbackOnly.status,200);
+ backupOnline=false;assert.equal((await f.call(smsPath+'/send',{id:fallbackOnly.data.id},admin)).status,400);assert.equal(sent.length,3);assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients WHERE campaign=?').get(fallbackOnly.data.id).status,'pending');
+});
+test('SMS rejects redirect responses without following or storing the credential',async t=>{
+ const f=fixture();f.env.GOOGLE_CLIENT_SECRET='fixture';let calls=0;
+ t.mock.method(globalThis,'fetch',async(_url,opts)=>{calls++;assert.equal(opts.redirect,'manual');return new Response('',{status:302,headers:{location:'https://untrusted.example'}})});
+ const r=await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234'},admin);assert.equal(r.status,502);assert.match(r.data.error,/перенаправление/);assert.equal(calls,1);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_settings WHERE key='simbridge_connection'").get().n,0);
+});
 function mockSms(t,f,{offline=false,uncertain=false}={}){
  f.env.GOOGLE_CLIENT_SECRET='fixture-sms-encryption';const sends=[];
  t.mock.method(globalThis,'fetch',async(url,opts)=>{
-  assert.ok(String(url).startsWith('https://api.simbridge24.com/v1/'));assert.equal(opts.redirect,'error');
+  assert.ok(String(url).startsWith('https://api.simbridge24.com/v1/'));assert.equal(opts.redirect,'manual');
   assert.equal(opts.headers['x-api-key'],'fixture-company-api-key-1234');
   if(String(url).endsWith('/devices'))return Response.json({items:[{id:'device-a',name:'Test phone',online:!offline}]});
   if(String(url).endsWith('/sms/send')){const body=JSON.parse(opts.body);sends.push(body);assert.equal(opts.headers['Idempotency-Key'],body.externalId);if(uncertain)throw new Error('network');return Response.json({id:'remote-'+body.externalId,status:'queued'},{status:202})}
