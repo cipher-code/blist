@@ -671,3 +671,28 @@ test('automatic bronze gold platinum levels count distinct original published wo
  const e=f.sql.prepare('SELECT id FROM bl_entries WHERE worker=? AND company=?').get(first.workerId,a.id);await f.call('admin/entry',{id:e.id,action:'hide'},admin);assert.equal((await f.call('session')).data.company.participantTier,'gold');await f.call('admin/entry',{id:e.id,action:'restore'},admin);assert.equal((await f.call('session')).data.company.participantTier,'platinum');
  const adminRows=(await f.call('admin/companies',undefined,admin)).data;assert.equal(adminRows.find(c=>c.id===a.id).tier,'platinum');
 });
+
+
+test('contribution points combine complete cases helpful replies and timely settlement without duplicate credit',async()=>{
+ const f=fixture();await f.apply();await f.apply(b);
+ const description='Подробное описание фактов, обстоятельств сотрудничества и результата случая. '.repeat(4);
+ const e=await f.entry({description,urgent:true,urgentReason:'Просим уточнить сведения по конкретной ситуации.'});
+ const points=async who=>(await f.call('session',undefined,who)).data.company.contributions;
+ assert.equal(await points(a),2);
+ await f.entry({workerId:e.workerId,description});assert.equal(await points(a),2);
+ const path='urgent/'+e.id+'/comments',requestId=crypto.randomUUID();
+ await f.call(path,{text:'Полезные сведения о сотрудничестве',requestId},b);
+ assert.equal(await points(b),0);
+ assert.equal((await f.call(path,{action:'useful',commentId:requestId,useful:true},b)).status,403);
+ assert.equal((await f.call(path,{action:'useful',commentId:requestId,useful:true},a)).status,200);
+ assert.equal(await points(b),1);
+ await f.call(path,{action:'useful',commentId:requestId,useful:true},a);assert.equal(await points(b),1);
+ const view=(await f.call(path)).data;assert.equal(view[0].canMarkUseful,1);assert.equal(view[0].useful,1);assert.equal(view[0].company,undefined);
+ await f.call(path,{action:'useful',commentId:requestId,useful:false},a);assert.equal(await points(b),0);
+ await f.call('entries/'+e.id+'/settlement',{});assert.equal(await points(a),3);
+ await f.call('entries/'+e.id+'/settlement',{});assert.equal(await points(a),3);
+ const old=await f.entry({name:'Другой Архивный Работник',phone:'0505551234'});f.sql.prepare("UPDATE bl_entries SET created='2000-01-01T00:00:00Z',approved='2000-01-01T00:00:00Z' WHERE id=?").run(old.id);
+ await f.call('entries/'+old.id+'/settlement',{});assert.equal(await points(a),4);
+ await f.call('admin/workers',{ids:[e.workerId],action:'delete'},admin);assert.equal(await points(a),1);
+ const rows=(await f.call('admin/companies',undefined,admin)).data;assert.equal(rows.find(c=>c.id===a.id).contributions,1);
+});

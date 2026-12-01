@@ -2466,5 +2466,45 @@
   "Уровень участника определяется автоматически по опубликованным карточкам": {
     "en": "The contributor level is determined automatically by published worker profiles.",
     "he": "דרגת המשתתף נקבעת אוטומטית לפי כרטיסי עובדים שפורסמו."
+  },
+  "Уровни за баллы вклада: бронзовый — 5, золотой — 10, платиновый — 20.": {
+    "en": "Contribution levels: bronze at 5 points, gold at 10, platinum at 20.",
+    "he": "דרגות לפי נקודות תרומה: ברונזה ב־5, זהב ב־10 ופלטינה ב־20."
+  },
+  "Баллы вклада:": {
+    "en": "Contribution points:",
+    "he": "נקודות תרומה:"
+  },
+  "Активный участник — уровень за полезный вклад": {
+    "en": "Active participant — a level for useful contributions",
+    "he": "משתתף פעיל — דרגה על תרומה מועילה"
+  },
+  "За что начисляются баллы?": {
+    "en": "How do I earn points?",
+    "he": "איך צוברים נקודות?"
+  },
+  "Есть свой опыт сотрудничества? Добавьте случай": {
+    "en": "Have experience working together? Add a case.",
+    "he": "יש לכם ניסיון בעבודה משותפת? הוסיפו מקרה."
+  },
+  "Добавить случай": {
+    "en": "Add a case",
+    "he": "הוספת מקרה"
+  },
+  "Полезные сведения": {
+    "en": "Helpful information",
+    "he": "מידע מועיל"
+  },
+  "Отметить полезным": {
+    "en": "Mark as helpful",
+    "he": "סימון כמועיל"
+  },
+  "Снять отметку": {
+    "en": "Remove helpful mark",
+    "he": "ביטול הסימון"
+  },
+  "По 1 баллу: новый работник; полное описание с датой и текстом от 200 символов; полезный ответ, отмеченный автором розыска; урегулирование в течение 30 дней после публикации. Каждый вид вклада учитывается один раз на работника от компании. Скрытые и удалённые записи не учитываются.": {
+    "en": "1 point each: a new worker; a complete case with a date and at least 200 characters; a helpful reply marked by the request owner; settlement within 30 days of publication. Each category counts once per worker per company. Hidden and deleted records do not count.",
+    "he": "נקודה אחת לכל סוג: עובד חדש; תיאור מלא עם תאריך ולפחות 200 תווים; תשובה מועילה שסומנה בידי מפרסם הבקשה; הסדרה בתוך 30 יום מהפרסום. כל סוג תרומה נספר פעם אחת לעובד ולחברה. רשומות מוסתרות או מחוקות אינן נספרות."
   }
 }

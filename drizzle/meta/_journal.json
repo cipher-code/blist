@@ -134,6 +134,13 @@
       "when": 1796146029279,
       "tag": "0018_urgent_quota_index",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796150379283,
+      "tag": "0019_lethal_the_order",
+      "breakpoints": true
     }
   ]
 }
