@@ -62,9 +62,9 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
  const filters=['companies','entries','audit','acquaintances'].includes(tab);
  const selectableCompanies=tab==='companies'?rows.filter(row=>row.status==='active').slice(0,100):[];
  return <div className="admin-panel">
-  <nav className="admin-tabs" aria-label={t('Инструменты администратора')}>
-   {[['dashboard','Обзор'],['workers','Работники'],['companies','Компании'],['entries','Записи'],['duplicates','Возможные дубли'],['acquaintances','Подтверждения'],['audit','Журнал действий'],['settings','Настройки и объявления']].map(([key,label])=>
-    <button className={'button '+(tab===key?'dark':'')} key={key} onClick={()=>{setTab(key);setStatus('');setQuery('');setSelected(new Set());setEditor(null);setHistory(null);setError('')}}>{t(label)}</button>)}
+  <nav className="admin-tabs compact-admin-tools" aria-label={t('Инструменты администратора')}>
+   {[['dashboard','Обзор'],['workers','Работники']].map(([key,label])=><button className={'button '+(tab===key?'dark':'')} key={key} onClick={()=>{setTab(key);setStatus('');setQuery('');setSelected(new Set());setEditor(null);setHistory(null);setError('')}}>{t(label)}</button>)}
+   <select aria-label={t('Другие инструменты')} value={['dashboard','workers'].includes(tab)?'':tab} onChange={e=>{if(!e.target.value)return;setTab(e.target.value);setStatus('');setQuery('');setSelected(new Set());setEditor(null);setHistory(null);setError('')}}><option value="">{t('Другие инструменты')}</option>{[['companies','Управление компаниями'],['entries','Записи'],['duplicates','Возможные дубли'],['acquaintances','Подтверждения'],['audit','Журнал действий'],['settings','Настройки и объявления']].map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select>
   </nav>
   {tab==='workers'&&<AdminWorkers request={request} onRefresh={onRefresh}/>}
   {error&&<p className="error" role="alert">{t(error)}</p>}{message&&<p role="status">{message}</p>}

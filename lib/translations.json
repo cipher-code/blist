@@ -3154,5 +3154,173 @@
   "Выберите компанию SimBridge и нажмите «Подключить» повторно": {
     "en": "Select your SimBridge company and click Connect again",
     "he": "בחרו חברת SimBridge ולחצו שוב על חיבור"
+  },
+  "Группы SMS-проекта": {
+    "en": "SMS project groups",
+    "he": "קבוצות SMS בפרויקט"
+  },
+  "Группа получателей": {
+    "en": "Recipient group",
+    "he": "קבוצת נמענים"
+  },
+  "Импортированный список": {
+    "en": "Imported list",
+    "he": "רשימה מיובאת"
+  },
+  "Зарегистрированные · SMS подтверждён": {
+    "en": "Registered · SMS verified",
+    "he": "נרשמו · טלפון מאומת ב-SMS"
+  },
+  "Обновить группу": {
+    "en": "Refresh group",
+    "he": "עדכון קבוצה"
+  },
+  "Настройки группы": {
+    "en": "Group settings",
+    "he": "הגדרות קבוצה"
+  },
+  "Название группы": {
+    "en": "Group name",
+    "he": "שם הקבוצה"
+  },
+  "Регистрация без проверки документов": {
+    "en": "Registration without document review",
+    "he": "הרשמה ללא בדיקת מסמכים"
+  },
+  "Телефон подтверждается одноразовой SMS-ссылкой. Изменение настройки действует на ещё не использованные приглашения.": {
+    "en": "A one-time SMS link verifies the phone. Changes apply to invitations not yet used.",
+    "he": "הטלפון מאומת בקישור SMS חד-פעמי. השינוי חל על הזמנות שטרם מומשו."
+  },
+  "Сохранить настройки группы": {
+    "en": "Save group settings",
+    "he": "שמירת הגדרות קבוצה"
+  },
+  "Настройки группы сохранены": {
+    "en": "Group settings saved",
+    "he": "הגדרות הקבוצה נשמרו"
+  },
+  "Архивировать группу": {
+    "en": "Archive group",
+    "he": "העברה לארכיון"
+  },
+  "Группа перенесена в архив": {
+    "en": "Group archived",
+    "he": "הקבוצה הועברה לארכיון"
+  },
+  "Обновляется автоматически: только зарегистрированные компании с подтверждённым по SMS телефоном. Для них отправляются информационные сообщения без приглашений.": {
+    "en": "Updates automatically: registered companies with SMS-verified phones only. Send them informational messages without registration invitations.",
+    "he": "מתעדכן אוטומטית: רק חברות שנרשמו עם טלפון מאומת ב-SMS. נשלחות אליהן הודעות מידע ללא הזמנות הרשמה."
+  },
+  "Сохранить импорт в группу": {
+    "en": "Save import to a group",
+    "he": "שמירת הייבוא בקבוצה"
+  },
+  "Сохранить в": {
+    "en": "Save to",
+    "he": "שמירה אל"
+  },
+  "Новая группа": {
+    "en": "New group",
+    "he": "קבוצה חדשה"
+  },
+  "Название новой группы": {
+    "en": "New group name",
+    "he": "שם הקבוצה החדשה"
+  },
+  "Повторяющиеся телефоны в группе не добавляются. Один номер может состоять в нескольких группах.": {
+    "en": "Duplicate phones are skipped. A phone can belong to several groups.",
+    "he": "מספרים כפולים לא יתווספו. מספר יכול להשתייך למספר קבוצות."
+  },
+  "Сохранить группу": {
+    "en": "Save group",
+    "he": "שמירת קבוצה"
+  },
+  "Контакты сохранены в группе": {
+    "en": "Contacts saved to group",
+    "he": "אנשי הקשר נשמרו בקבוצה"
+  },
+  "Архив групп": {
+    "en": "Group archive",
+    "he": "ארכיון קבוצות"
+  },
+  "Телефон будет подтверждён уникальной SMS-ссылкой при регистрации.": {
+    "en": "Your personal SMS link will verify the phone upon registration.",
+    "he": "הטלפון יאומת בהרשמה באמצעות קישור SMS אישי."
+  },
+  "Телефон подтверждён по SMS": {
+    "en": "Phone verified by SMS",
+    "he": "הטלפון אומת ב-SMS"
+  },
+  "Отправить код повторно": {
+    "en": "Resend code",
+    "he": "שליחת קוד מחדש"
+  },
+  "Получить SMS-код": {
+    "en": "Get SMS code",
+    "he": "קבלת קוד SMS"
+  },
+  "SMS-код": {
+    "en": "SMS code",
+    "he": "קוד SMS"
+  },
+  "Подтвердить телефон": {
+    "en": "Verify phone",
+    "he": "אימות טלפון"
+  },
+  "Только ещё не зарегистрировавшиеся": {
+    "en": "Only companies not yet registered",
+    "he": "רק חברות שטרם נרשמו"
+  },
+  "Сохраните список в группу, затем выберите её для рассылки.": {
+    "en": "Save the list to a group, then select it for your campaign.",
+    "he": "שמרו את הרשימה בקבוצה ובחרו אותה למשלוח."
+  },
+  "Информационная рассылка без приглашений и регистрационных ссылок.": {
+    "en": "Informational messages without invitations or registration links.",
+    "he": "הודעות מידע ללא הזמנות או קישורי הרשמה."
+  },
+  "Информационное сообщение зарегистрированным компаниям": {
+    "en": "Informational message for registered companies",
+    "he": "הודעת מידע לחברות רשומות"
+  },
+  "Пропущено": {
+    "en": "Skipped",
+    "he": "דולג"
+  },
+  "Подтвердите телефон по SMS": {
+    "en": "Verify your phone by SMS",
+    "he": "אמתו את הטלפון ב-SMS"
+  },
+  "Подтвердите новый телефон по SMS": {
+    "en": "Verify your new phone by SMS",
+    "he": "אמתו את הטלפון החדש ב-SMS"
+  },
+  "Администрирование": {
+    "en": "Administration",
+    "he": "ניהול"
+  },
+  "Разделы администрирования": {
+    "en": "Administration sections",
+    "he": "חלקי הניהול"
+  },
+  "Другие инструменты": {
+    "en": "More tools",
+    "he": "כלים נוספים"
+  },
+  "Управление компаниями": {
+    "en": "Manage companies",
+    "he": "ניהול חברות"
+  },
+  "SMS и группы": {
+    "en": "SMS and groups",
+    "he": "SMS וקבוצות"
+  },
+  "Email-сводки": {
+    "en": "Email digests",
+    "he": "סיכומי אימייל"
+  },
+  "Закрыть меню": {
+    "en": "Close menu",
+    "he": "סגירת תפריט"
   }
 }

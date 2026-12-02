@@ -1,5 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync,readdirSync} from 'node:fs';
 import {simpleHandle,handleMcp,sendDailyDigest,ADMIN_EMAIL,prepareDigest,claimEmail,finishEmail,localDay,dayStart} from '../lib/blist.mjs';
+import {invitationPhone} from '../lib/sms-import.mjs';
 import {parseContactFile,importBirthday,phoneContacts} from '../lib/contact-import.mjs';
 import {hasProfanity} from '../lib/profanity.mjs';
 import {sealContactToken,syncGoogleContacts,saveGoogleContactsGrant,CONTACTS_SCOPE} from '../lib/google-contacts.mjs';
@@ -7,6 +8,47 @@ const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.te
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
 
 const smsPath='admin/simbridge';
+test('SMS groups persist normalized members, enforce membership, and activate a phone only once by short invitation',async t=>{
+ const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
+ assert.equal((await f.call(smsPath+'/groups',undefined,outsider)).status,403);
+ const groupId=crypto.randomUUID();assert.equal((await f.call(smsPath+'/groups',{id:groupId,name:'Перевозчики'},admin)).status,200);
+ assert.equal((await f.call(smsPath+'/groups',undefined,admin)).data.find(g=>g.id===groupId).skip_documents,1);
+ const items=[{phone:'0501112233',name:'One'},{phone:'+972501112233',name:'Duplicate'},{phone:'0502223344',name:'Two'}];
+ assert.equal((await f.call(smsPath+'/group/members',{id:groupId,items},admin)).status,200);
+ await f.call(smsPath+'/group/members',{id:groupId,items},admin);assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows.length,2);
+ assert.equal((await f.call(smsPath+'/campaign',smsCampaign({groupId,recipients:[{phone:'0503334455'}]}),admin)).status,400);
+ const c=await f.call(smsPath+'/campaign',smsCampaign({groupId,recipients:items.filter((_,i)=>i!==1)}),admin);assert.equal(c.status,200,JSON.stringify(c.data));await f.call(smsPath+'/send',{id:c.data.id},admin);
+ const token=sends[0].message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1],body={name:'Verified company',registration:'SMS-GROUP-123',phone:sends[0].phoneNumber,invite:token};assert.ok(sends[0].message.match(/https:\/\/\S+/)[0].length<60);
+ assert.equal((await f.call('phone/invite',{invite:token},outsider)).data.phone,body.phone);
+ assert.equal((await f.call('apply',{...body,phone:'0503334455'},outsider)).status,400);
+ assert.equal((await f.call('apply',body,outsider)).status,200);assert.ok((await f.call('session',undefined,outsider)).data.company.phone_verified);assert.equal((await f.call('session',undefined,outsider)).data.company.status,'active');
+ assert.equal((await f.call('apply',{...body,registration:'OTHER-REG'},b)).status,400);
+ const registered=(await f.call(smsPath+'/group?id=registered',undefined,admin)).data.rows;assert.equal(registered.length,1);assert.equal(registered[0].phone,body.phone);
+ const notice=await f.call(smsPath+'/campaign',smsCampaign({groupId:'registered',recipients:registered,message:'Новости BList'}),admin);assert.equal(notice.status,200);await f.call(smsPath+'/send',{id:notice.data.id},admin);assert.equal(sends.at(-1).message,'Новости BList');
+ assert.equal((await f.call(smsPath+'/campaign',smsCampaign({groupId,recipients:[{phone:body.phone}]}),admin)).status,400);
+ const unclaimed=sends[1].message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1];await f.call(smsPath+'/groups',{id:groupId,name:'Перевозчики',skipDocuments:false},admin);
+ assert.equal((await f.call('apply',{...body,phone:sends[1].phoneNumber,invite:unclaimed,registration:'SMS-GROUP-456'},b)).status,200);assert.equal((await f.call('session',undefined,b)).data.company.status,'pending');assert.ok((await f.call('session',undefined,b)).data.company.phone_verified);
+});
+test('SMS group invitations skip newly registered recipients and archived groups cannot send',async t=>{
+ const f=fixture(),sent=mockSms(t,f);await connectSms(f);const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Later'},admin);await f.call(smsPath+'/group/members',{id:groupId,items:[{phone:'0501112233'}]},admin);
+ const c=await f.call(smsPath+'/campaign',smsCampaign({groupId}),admin);assert.equal(c.status,200);
+ await f.call('apply',{name:'Joined before send',registration:'LATER-123',phone:'0501112233'},outsider);await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(sent.length,0);assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients').get().status,'skipped');
+ await f.call(smsPath+'/groups',{id:groupId,name:'Later',archived:true},admin);assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).status,404);assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).status,400);
+});
+test('SMS code verification is owner-bound, throttled, expiring and blocks duplicate company phones',async t=>{
+ const f=fixture(),sent=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);const body={name:'Code company',registration:'OTP-123456',phone:'0501112233'};
+ assert.equal((await f.call('apply',body,outsider)).status,400);assert.equal((await f.call('phone/request',{phone:body.phone},null)).status,401);
+ const r=await f.call('phone/request',{phone:body.phone},outsider);assert.equal(r.status,200,JSON.stringify(r.data));const code=sent.at(-1).message.match(/BList: (\d{6})/)[1];assert.notEqual(f.sql.prepare('SELECT hash FROM bl_phone_challenges').get().hash,code);
+ assert.equal((await f.call('phone/request',{phone:body.phone},outsider)).status,429);
+ assert.equal((await f.call('phone/verify',{phone:body.phone,id:r.data.id,code},b)).status,400);
+ assert.equal((await f.call('phone/verify',{phone:body.phone,id:r.data.id,code:code==='111111'?'222222':'111111'},outsider)).status,400);
+ assert.equal((await f.call('phone/verify',{phone:body.phone,id:r.data.id,code},outsider)).status,200);
+ assert.equal((await f.call('phone/verify',{phone:body.phone,id:r.data.id,code},outsider)).status,400);
+ assert.equal((await f.call('apply',body,outsider)).status,200);assert.ok((await f.call('session',undefined,outsider)).data.company.phone_verified);
+ assert.equal((await f.call('apply',{...body,registration:'OTP-654321'},b)).status,409);assert.equal((await f.call('phone/request',{phone:body.phone},b)).status,409);
+ const before=sent.length;assert.equal((await f.call('phone/request',{phone:'0507778899'},a,{'origin':'https://evil.test'})).status,403);assert.equal(sent.length,before);
+ const expired=await f.call('phone/request',{phone:'0507778899'},a);assert.equal(expired.status,200);const code2=sent.at(-1).message.match(/BList: (\d{6})/)[1];f.sql.prepare('UPDATE bl_phone_challenges SET expires=0 WHERE id=?').run(expired.data.id);assert.equal((await f.call('phone/verify',{phone:'0507778899',id:expired.data.id,code:code2},a)).status,400);
+});
 test('SMS corporate token discovers its authorized company and preserves workspace for every request',async t=>{
  const f=fixture();f.env.GOOGLE_CLIENT_SECRET='fixture';let multiple=false;const sent=[];
  t.mock.method(globalThis,'fetch',async(url,opts)=>{
@@ -95,7 +137,7 @@ test('SMS invitation activation requires auth, sent secret link, matching phone 
  const f=fixture(),sends=mockSms(t,f);await connectSms(f);
  await f.call(smsPath+'/settings',{skipTelegram:true},admin);
  const c=(await f.call(smsPath+'/campaign',smsCampaign(),admin)).data;await f.call(smsPath+'/send',{id:c.id},admin);
- const token=sends[0].message.match(/invite=([a-f0-9]{64})/)[1],form={name:'Invited company',registration:'INV-123456',phone:'0501112233',invite:token};
+ const token=sends[0].message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1],form={name:'Invited company',registration:'INV-123456',phone:'0501112233',invite:token};
  assert.equal((await f.call('apply',form,null)).status,401);
  assert.equal((await f.call('apply',{...form,phone:'0501112244'},outsider)).status,400);
  assert.equal((await f.call('apply',{...form,invite:'a'.repeat(64)},outsider)).status,400);
@@ -104,7 +146,7 @@ test('SMS invitation activation requires auth, sent secret link, matching phone 
  assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_company_verification').get().n,0);
  assert.equal((await f.call('apply',{...form,registration:'INV-654321'},b)).status,400);
  const pending=(await f.call(smsPath+'/campaign',smsCampaign({recipients:[{phone:'0504445566'}]}),admin)).data;
- const raw=f.sql.prepare('SELECT message FROM bl_sms_recipients WHERE campaign=?').get(pending.id).message.match(/invite=([a-f0-9]{64})/)[1];
+ const raw=f.sql.prepare('SELECT message FROM bl_sms_recipients WHERE campaign=?').get(pending.id).message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1];
  assert.equal((await f.call('apply',{...form,invite:raw,phone:'0504445566',registration:'INV-765432'},b)).status,400);
  await f.call(smsPath+'/send',{id:pending.id},admin);await f.call(smsPath+'/settings',{skipTelegram:false},admin);
  assert.equal((await f.call('apply',{...form,invite:raw,phone:'0504445566',registration:'INV-765432'},b)).status,200);
@@ -182,8 +224,8 @@ test('Google contacts sync uses encrypted per-owner grant, paginates, and preser
  await f.call('contacts/google',{action:'disconnect'});assert.equal((await f.call('contacts/google')).data.connected,false);assert.equal((await f.call('contacts')).data.length,1);
 });
 function fixture(){const sql=new DatabaseSync(':memory:');for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));const prepare=s=>{let args=[];return{bind(...a){args=a;return this},async first(){return sql.prepare(s).get(...args)||null},async all(){return {results:sql.prepare(s).all(...args)}},async run(){const r=sql.prepare(s).run(...args);return {meta:{changes:Number(r.changes)}}}}};const objects=new Map();const env={DB:{prepare,async batch(items){sql.exec('BEGIN');try{const r=[];for(const item of items)r.push(await item.run());sql.exec('COMMIT');return r}catch(e){sql.exec('ROLLBACK');throw e}}},BUCKET:{async put(k,b){objects.set(k,b)},async get(k){return objects.has(k)?{body:objects.get(k)}:null}}};
- const call=async(path,body,user=a,headers={})=>{if(body&&!(body instanceof FormData)&&!Object.hasOwn(body,'pin'))body={...body,pin:'1234'};const res=await simpleHandle(new Request('https://blist.test/api/'+path,{method:body===undefined?'GET':'POST',headers:body instanceof FormData?headers:{'content-type':'application/json',...headers},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)}),env,user);let data;try{data=await res.clone().json()}catch{data=await res.clone().text()}return {status:res.status,data,response:res}};
- const apply=async(user=a,active=true)=>{const r=await call('apply',{name:'Company '+user.id,registration:'REG-0000-'+user.id,phone:'0500001234'},user);assert.equal(r.status,200,JSON.stringify(r.data));if(active)assert.equal((await call('moderation/companies',{id:user.id,status:'active',documentChecked:true},admin)).status,200)};
+ const call=async(path,body,user=a,headers={})=>{if(env.fixtureAutoPhoneProof!==false&&['apply','company/profile'].includes(path)&&body&&user&&user.id!==admin.id){const tel=invitationPhone(body.phone)?.slice(1);if(tel)sql.prepare("INSERT INTO bl_phone_claims (phone,owner,verified,method,expires) VALUES (?,?,?,'code',?) ON CONFLICT DO NOTHING").run(tel,user.id,new Date().toISOString(),Date.now()+1800000)}if(body&&!(body instanceof FormData)&&!Object.hasOwn(body,'pin'))body={...body,pin:'1234'};const res=await simpleHandle(new Request('https://blist.test/api/'+path,{method:body===undefined?'GET':'POST',headers:body instanceof FormData?headers:{'content-type':'application/json',...headers},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)}),env,user);let data;try{data=await res.clone().json()}catch{data=await res.clone().text()}return {status:res.status,data,response:res}};
+ const apply=async(user=a,active=true)=>{const r=await call('apply',{name:'Company '+user.id,registration:'REG-0000-'+user.id,phone:user.id==='a'?'0500001234':user.id==='b'?'0500002234':'050000'+String([...user.id].reduce((n,c)=>n+c.charCodeAt(0),0)).padStart(4,'0')},user);assert.equal(r.status,200,JSON.stringify(r.data));if(active)assert.equal((await call('moderation/companies',{id:user.id,status:'active',documentChecked:true},admin)).status,200)};
  const form=()=>({name:'Тестовый Работник',birthday:'1990-03-15',phone:'+972 50 000 9991',title:'Конкретный тестовый случай',description:'Описание вымышленного случая и подтверждения сотрудничества.',eventDate:yesterday()});
  const entry=async(extra={},user=a)=>{const r=await call('entries',{...form(),...extra},user);assert.equal(r.status,200,JSON.stringify(r.data));return r.data};
  const approve=async(id)=>{if(sql.prepare('SELECT status FROM bl_entries WHERE id=?').get(id)?.status==='approved')return;const r=await call('entries/'+id+'/review',{status:'approved'},admin);assert.equal(r.status,200,JSON.stringify(r.data))};
