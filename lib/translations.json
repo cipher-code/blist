@@ -885,7 +885,7 @@
   },
   "Имя контакта": {
     "en": "Contact name",
-    "he": "שם איש קשר"
+    "he": "שם איש הקשר"
   },
   "Телефон контакта": {
     "en": "Contact phone",
@@ -3362,5 +3362,37 @@
   "Добавлено": {
     "en": "Added",
     "he": "נוספו"
+  },
+  "Импорт из Google Контактов": {
+    "en": "Import from Google Contacts",
+    "he": "ייבוא מאנשי הקשר של Google"
+  },
+  "Загрузите контакты, найдите нужных получателей и сохраните выбранных в SMS-группу. Имена можно изменить перед сохранением.": {
+    "en": "Load contacts, find recipients and save your selection to an SMS group. Names can be edited before saving.",
+    "he": "טענו אנשי קשר, מצאו נמענים ושמרו את הנבחרים בקבוצת SMS. ניתן לערוך שמות לפני השמירה."
+  },
+  "Загрузить из Google": {
+    "en": "Load from Google",
+    "he": "טעינה מ-Google"
+  },
+  "Чтение контактов без изменений в Google. Номера из существующих групп исключаются автоматически.": {
+    "en": "Read contacts without changing Google. Numbers already in groups are excluded automatically.",
+    "he": "קריאת אנשי קשר ללא שינוי ב-Google. מספרים שכבר נמצאים בקבוצות מוחרגים אוטומטית."
+  },
+  "Контакты загружены. Выберите нужные и сохраните в группу.": {
+    "en": "Contacts loaded. Select the ones you need and save them to a group.",
+    "he": "אנשי הקשר נטענו. בחרו את הרצויים ושמרו בקבוצה."
+  },
+  "В Google больше 5000 номеров. Импортируйте нужные контакты через Excel.": {
+    "en": "Google has more than 5,000 numbers. Import the contacts you need using Excel.",
+    "he": "ב-Google יש יותר מ-5,000 מספרים. ייבאו את אנשי הקשר הרצויים דרך Excel."
+  },
+  "Не удалось получить все контакты. Повторите загрузку.": {
+    "en": "Could not load all contacts. Please try again.",
+    "he": "לא ניתן לטעון את כל אנשי הקשר. נסו שוב."
+  },
+  "Загрузите предварительный список, найдите нужных людей и выберите контакты для сохранения. Имена можно изменить.": {
+    "en": "Preview your contacts, find people and select those to save. Names can be edited.",
+    "he": "טענו תצוגה מקדימה, חפשו אנשים ובחרו אנשי קשר לשמירה. ניתן לערוך שמות."
   }
 }

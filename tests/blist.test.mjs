@@ -245,6 +245,26 @@ test('support history paginates without gaps and clamps read cursors to real mes
  assert.equal((await f.call('support/send',{text:'',clientId:crypto.randomUUID()},outsider)).status,400);
  assert.equal((await f.call('support/send',{text:'x'.repeat(2001),clientId:crypto.randomUUID()},outsider)).status,400);
 });
+test('Google SMS preview is admin-only, paginated, read-only and uses the current owners grant',async t=>{
+ const f=fixture();f.env.GOOGLE_CLIENT_SECRET='fixture-secret';f.env.GOOGLE_CLIENT_ID='fixture-client';await saveGoogleContactsGrant(f.env,admin.id,'sms-contacts@example.test',{scope:CONTACTS_SCOPE,refresh_token:'sms-preview-refresh'});
+ const requested=[];t.mock.method(globalThis,'fetch',async(url,opts)=>{requested.push(String(url));if(String(url).includes('oauth2.googleapis.com')){assert.equal(new URLSearchParams(opts.body).get('refresh_token'),'sms-preview-refresh');return Response.json({access_token:'preview-access'})}const params=new URL(String(url)).searchParams;assert.equal(params.get('personFields'),'names,phoneNumbers,metadata');assert.equal(params.get('pageToken'),'page-two');assert.equal(opts.headers.authorization,'Bearer preview-access');return Response.json({connections:[{names:[{displayName:'Primary'}],phoneNumbers:[{value:'0501112233'},{canonicalForm:'+972501112233'},{value:'0502223344'},{value:'invalid'}]},{metadata:{deleted:true},phoneNumbers:[{value:'0503334455'}]}],nextPageToken:'page-three'})});
+ assert.equal((await f.call(smsPath+'/google/preview',{},a)).status,403);
+ const result=await f.call(smsPath+'/google/preview',{pageToken:'page-two'},admin);assert.equal(result.status,200,JSON.stringify(result.data));assert.deepEqual(result.data.items.map(r=>r.phone),['+972501112233','+972502223344']);assert.equal(result.data.nextPageToken,'page-three');assert.equal(requested.length,2);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_contacts').get().n,0);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_sms_group_members').get().n,0);
+ const bad=await f.call(smsPath+'/google/preview',{pageToken:'x'.repeat(4097)},admin);assert.equal(bad.status,400);assert.equal(requested.length,2);
+ await f.call('contacts/google',{action:'disconnect'},admin);assert.equal((await f.call(smsPath+'/google/preview',{},admin)).status,400);
+});
+
+test('verified companies preview only their own Google contacts and save a selected renamed contact once',async t=>{
+ const f=fixture();await f.apply();await f.apply(b);f.env.GOOGLE_CLIENT_SECRET='fixture-secret';f.env.GOOGLE_CLIENT_ID='fixture-client';await saveGoogleContactsGrant(f.env,a.id,'company-google@example.test',{scope:CONTACTS_SCOPE,refresh_token:'company-refresh'});
+ t.mock.method(globalThis,'fetch',async(url,opts)=>String(url).includes('oauth2.googleapis.com')?Response.json({access_token:'own-access'}):Response.json({connections:[{names:[{displayName:'Google One'}],phoneNumbers:[{value:'0501112233'}]},{names:[{displayName:'Not selected'}],phoneNumbers:[{value:'0502223344'}]}]}));
+ assert.equal((await f.call('contacts/google/preview',{},outsider)).status,403);assert.equal((await f.call('contacts/google/preview',{},b)).status,400);
+ const r=await f.call('contacts/google/preview',{});assert.equal(r.status,200,JSON.stringify(r.data));assert.equal(r.data.items.length,2);assert.equal((await f.call('contacts')).data.length,0);
+ const payload={source:'google',items:[{...r.data.items[0],name:'Local name'}]};assert.equal((await f.call('contacts',payload)).data.created,1);
+ assert.equal((await f.call('contacts',{source:'google',items:[{...payload.items[0],birthday:'1990-01-01'}]})).data.created,0);
+ const contacts=(await f.call('contacts')).data;assert.equal(contacts.length,1);assert.equal(contacts[0].name,'Local name');assert.equal(contacts[0].source,'google');assert.equal((await f.call('contacts',undefined,b)).data.length,0);assert.equal((await f.call('registry?q=Local')).data.total,0);
+});
+
 test('Google contacts sync uses encrypted per-owner grant, paginates, and preserves local edits',async t=>{
  const f=fixture();await f.apply();await f.apply(b);f.env.GOOGLE_CLIENT_ID='fixture-client';f.env.GOOGLE_CLIENT_SECRET='fixture-secret';
  await saveGoogleContactsGrant(f.env,a.id,'contacts@example.test',{scope:CONTACTS_SCOPE,refresh_token:'private-refresh-token'});
