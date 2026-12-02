@@ -1,3 +1,4 @@
+import {supportAnswer,supportArticles} from '../lib/support-knowledge.mjs';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync,readdirSync} from 'node:fs';
 import {simpleHandle,handleMcp,sendDailyDigest,ADMIN_EMAIL,prepareDigest,claimEmail,finishEmail,localDay,dayStart} from '../lib/blist.mjs';
 import {invitationPhone} from '../lib/sms-import.mjs';
@@ -827,6 +828,23 @@ test('notifications contain daily case details and distinguish related company a
  f.sql.prepare('UPDATE bl_entries SET approved=?').run(yesterday()+'T12:00:00Z');await prepareDigest(f.env);
  const daily=(await f.call('notifications')).data.find(n=>n.kind==='daily');assert.equal(daily.records.length,3);assert.equal(daily.records[0].name,'Тестовый Работник');
  f.sql.prepare('UPDATE bl_workers SET deleted=1 WHERE id=?').run(e.workerId);assert.equal((await f.call('notifications')).data.find(n=>n.kind==='daily').records.length,0);
+});
+
+test('knowledge assistant answers natural questions and troubleshooting in all languages, preserves private context and operator handoff',async()=>{
+ for(const [locale,question,match] of [['ru','Не могу импортировать Google контакты',/выбранные/],['en','Google contacts import is not working',/Only selected/],['he','ייבוא אנשי קשר של Google לא עובד',/נשמרים רק/]])assert.match(supportAnswer(question,locale),match);
+ assert.match(supportAnswer('Телеграм показывает что компания не прошла проверку','ru'),/привязку/);
+ assert.match(supportAnswer('Как добавить сотрудника','ru'),/дату рождения/);
+ assert.match(supportAnswer('Фото не загружается','ru'),/200 КБ/);
+ assert.equal(supportAnswer('Хочу оператора, Google не работает','ru'),null);
+ assert.ok(supportArticles('he').some(a=>a.id==='settlement'));
+ const f=fixture(),ask=async(text,who=a)=>f.call('support/send',{text,locale:'ru',clientId:crypto.randomUUID()},who);
+ await ask('Как импортировать Google контакты');let chat=(await f.call('support/thread')).data;assert.equal(chat.thread.mode,'bot');assert.match(chat.messages.at(-1).text,/выбранные/);assert.equal((await f.call('support/state',undefined,admin)).data.attention,0);
+ await ask('А где это?');chat=(await f.call('support/thread')).data;assert.match(chat.messages.at(-1).text,/Мои контакты/);
+ await ask('А где это?',b);assert.equal((await f.call('support/thread',undefined,b)).data.thread.mode,'operator');
+ const id=chat.thread.id;await f.call('support/handoff',{clientId:crypto.randomUUID()});assert.equal((await f.call('support/thread')).data.thread.mode,'operator');
+ assert.equal((await f.call('support/bot',{threadId:id},b)).status,404);assert.equal((await f.call('support/bot',{},admin)).status,403);
+ await f.call('support/bot',{});await ask('Как урегулировать ситуацию');assert.equal((await f.call('support/thread')).data.thread.mode,'bot');assert.match((await f.call('support/thread')).data.messages.at(-1).text,/без модерации/);
+ await f.call('support/handoff',{clientId:crypto.randomUUID()});await f.call('support/status',{threadId:id,status:'resolved'},admin);await ask('Фото не загружается');chat=(await f.call('support/thread')).data;assert.equal(chat.thread.mode,'bot');assert.match(chat.messages.at(-1).text,/200 КБ/);
 });
 
 test('support answers selected topics in three languages and hands off once to an operator',async()=>{
