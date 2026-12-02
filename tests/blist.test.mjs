@@ -79,6 +79,19 @@ test('browser service language is saved per account, SMS and daily digests follo
  assert.equal((await f.call('apply',{name:'Browser company',registration:'BROWSER-REG',phone:'0581234567',lang:'he'},{id:'browser',email:'browser@example.test'})).status,200);assert.equal(f.sql.prepare('SELECT value FROM bl_settings WHERE key=?').get('service-language:browser').value,'he');
 });
 
+test('SMS group lifecycle supports empty groups, rename, preserved settings, archive and restoration',async()=>{
+ const f=fixture(),id=crypto.randomUUID();assert.equal((await f.call(smsPath+'/groups',{id,name:'Empty',skipDocuments:false},admin)).status,200);
+ assert.equal((await f.call(smsPath+'/group?id='+id,undefined,admin)).data.rows.length,0);
+ await f.call(smsPath+'/groups',{id,name:'Renamed'},admin);let group=(await f.call(smsPath+'/groups',undefined,admin)).data.find(g=>g.id===id);assert.equal(group.name,'Renamed');assert.equal(group.skip_documents,0);
+ await f.call(smsPath+'/group/members',{id,items:[{name:'Example',phone:'0531234567'}]},admin);await f.call(smsPath+'/groups',{id,name:'Renamed',archived:true},admin);
+ assert.equal((await f.call(smsPath+'/groups?archived=1',undefined,admin)).data.find(g=>g.id===id).total,1);assert.equal((await f.call(smsPath+'/group?id='+id,undefined,admin)).status,404);
+ await f.call(smsPath+'/groups',{id,name:'Restored',archived:false},admin);group=(await f.call(smsPath+'/groups',undefined,admin)).data.find(g=>g.id===id);assert.equal(group.skip_documents,0);assert.equal(group.total,1);
+});
+test('administrator reset clears only current daily SMS counters and is audited',async()=>{
+ const f=fixture(),day=localDay(),utc=String(Math.floor(Date.now()/86400000));for(const id of ['phone-code:a:'+day,'sms-phone:hash:'+utc,'search-day:a:'+day,'email-daily:a:'+day,'phone-verify:a:'+day,'phone-code:a:2000-01-01','sms-ip:hash:123'])f.sql.prepare('INSERT INTO bl_limits(id,count) VALUES (?,5)').run(id);
+ assert.equal((await f.call('admin/sms-limits/reset',{},a)).status,403);const r=await f.call('admin/sms-limits/reset',{},admin);assert.equal(r.data.reset,2);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_limits').get().n,5);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='sms_daily_limits_reset'").get().n,1);
+});
+
 test('SMS groups persist normalized members, enforce membership, and activate a phone only once by short invitation',async t=>{
  const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
  assert.equal((await f.call(smsPath+'/groups',undefined,outsider)).status,403);

@@ -3438,5 +3438,785 @@
   "Только израильский мобильный номер (+972). Например: 0531234567.": {
     "en": "Israeli mobile numbers only (+972). Example: 0531234567.",
     "he": "מספר נייד ישראלי בלבד (+972). לדוגמה: 0531234567."
+  },
+  "Достигнут дневной лимит запросов": {
+    "en": "The daily request limit has been reached",
+    "he": "הגעתם למכסת הבקשות היומית"
+  },
+  "Достигнут дневной лимит. Попробуйте завтра": {
+    "en": "The daily limit has been reached. Try again tomorrow",
+    "he": "המכסה היומית נוצלה. נסו שוב מחר"
+  },
+  "Код мобильного номера": {
+    "en": "Mobile prefix",
+    "he": "קידומת הנייד"
+  },
+  "Номер телефона без кода": {
+    "en": "Phone number without prefix",
+    "he": "מספר הטלפון ללא קידומת"
+  },
+  "Выберите код и введите 7 цифр номера.": {
+    "en": "Choose a prefix and enter the 7-digit phone number.",
+    "he": "בחרו קידומת והזינו את 7 ספרות המספר."
+  },
+  "Введите 7 цифр номера без кода": {
+    "en": "Enter the 7-digit number without the prefix",
+    "he": "הזינו 7 ספרות ללא קידומת"
+  },
+  "Без проверки документов": {
+    "en": "No document verification",
+    "he": "ללא בדיקת מסמכים"
+  },
+  "Управление группами": {
+    "en": "Manage groups",
+    "he": "ניהול קבוצות"
+  },
+  "Выберите группу получателей": {
+    "en": "Choose a recipient group",
+    "he": "בחרו קבוצת נמענים"
+  },
+  "Выберите группу": {
+    "en": "Choose a group",
+    "he": "בחרו קבוצה"
+  },
+  "Создать группу": {
+    "en": "Create group",
+    "he": "יצירת קבוצה"
+  },
+  "Группа создана": {
+    "en": "Group created",
+    "he": "הקבוצה נוצרה"
+  },
+  "Переименовать группу": {
+    "en": "Rename group",
+    "he": "שינוי שם הקבוצה"
+  },
+  "Добавить контакт в группу": {
+    "en": "Add contact to group",
+    "he": "הוספת איש קשר לקבוצה"
+  },
+  "Сохранить в группу": {
+    "en": "Save to group",
+    "he": "שמירה בקבוצה"
+  },
+  "Сохранить выбранные контакты в группу": {
+    "en": "Save selected contacts to a group",
+    "he": "שמירת אנשי הקשר שנבחרו בקבוצה"
+  },
+  "Рассылка по группе": {
+    "en": "Send to a group",
+    "he": "משלוח לקבוצה"
+  },
+  "Архив пуст": {
+    "en": "The archive is empty",
+    "he": "הארכיון ריק"
+  },
+  "Восстановить": {
+    "en": "Restore",
+    "he": "שחזור"
+  },
+  "Состав выбранной группы показан ниже: найдите контакты и отметьте нужные для рассылки или удаления из группы.": {
+    "en": "The selected group's contacts appear below. Search and select contacts to send to or remove from the group.",
+    "he": "אנשי הקשר בקבוצה מוצגים למטה. חפשו ובחרו נמענים למשלוח או להסרה מהקבוצה."
+  },
+  "Телефон подтверждается персональной SMS-ссылкой. Настройка сохраняется для выбранной группы.": {
+    "en": "The phone is verified by a personal SMS link. This setting is saved for the selected group.",
+    "he": "הטלפון מאומת בקישור SMS אישי. ההגדרה נשמרת לקבוצה שנבחרה."
+  },
+  "Сбросить суточные лимиты SMS": {
+    "en": "Reset daily SMS limits",
+    "he": "איפוס מכסות SMS יומיות"
+  },
+  "Суточные лимиты SMS сброшены": {
+    "en": "Daily SMS limits reset",
+    "he": "מכסות ה-SMS היומיות אופסו"
+  },
+  "Google не выдал доступ к контактам": {
+    "en": "Google did not grant contact access",
+    "he": "Google לא העניקה גישה לאנשי הקשר"
+  },
+  "Telegram не вернул имя бота": {
+    "en": "Telegram did not return the bot username",
+    "he": "טלגרם לא החזירה את שם הבוט"
+  },
+  "Telegram отклонил запрос ": {
+    "en": "Telegram rejected the request ",
+    "he": "טלגרם דחתה את הבקשה "
+  },
+  "База данных ещё подключается": {
+    "en": "The database is still connecting",
+    "he": "החיבור למסד הנתונים עדיין מתבצע"
+  },
+  "База недоступна": {
+    "en": "Database unavailable",
+    "he": "מסד הנתונים אינו זמין"
+  },
+  "В группе допускается не более 5000 контактов": {
+    "en": "A group can contain up to 5,000 contacts",
+    "he": "קבוצה יכולה להכיל עד 5,000 אנשי קשר"
+  },
+  "В CSV есть незакрытые кавычки": {
+    "en": "The CSV contains an unclosed quote",
+    "he": "בקובץ CSV יש מירכאות שלא נסגרו"
+  },
+  "В файле более 5000 строк. Разделите его на несколько файлов.": {
+    "en": "The file contains over 5,000 rows. Split it into smaller files.",
+    "he": "הקובץ מכיל מעל 5,000 שורות. פצלו אותו לקבצים קטנים יותר."
+  },
+  "Введите шестизначный SMS-код": {
+    "en": "Enter the 6-digit SMS code",
+    "he": "הזינו את קוד ה-SMS בן 6 הספרות"
+  },
+  "Восстановите исходное подключение SimBridge": {
+    "en": "Restore the original SimBridge connection",
+    "he": "שחזרו את החיבור המקורי ל-SimBridge"
+  },
+  "Все выбранные компании уже зарегистрировались": {
+    "en": "All selected companies have already registered",
+    "he": "כל החברות שנבחרו כבר נרשמו"
+  },
+  "Вы уже являетесь администратором": {
+    "en": "You are already an administrator",
+    "he": "כבר יש לכם הרשאת מנהל"
+  },
+  "Выберите доступный телефон": {
+    "en": "Choose an available phone",
+    "he": "בחרו טלפון זמין"
+  },
+  "Выберите разные доступные устройства": {
+    "en": "Choose different available devices",
+    "he": "בחרו מכשירים זמינים שונים"
+  },
+  "Выберите одно фото": {
+    "en": "Select one photo",
+    "he": "בחרו תמונה אחת"
+  },
+  "Выберите от 1 до 100 работников": {
+    "en": "Select 1 to 100 workers",
+    "he": "בחרו בין עובד אחד ל-100 עובדים"
+  },
+  "Выберите от 1 до 200 контактов за один импорт": {
+    "en": "Select 1 to 200 contacts per import",
+    "he": "בחרו 1 עד 200 אנשי קשר בכל ייבוא"
+  },
+  "Выберите от 1 до 500 контактов": {
+    "en": "Select 1 to 500 contacts",
+    "he": "בחרו 1 עד 500 אנשי קשר"
+  },
+  "Выберите от 1 до 500 получателей": {
+    "en": "Select 1 to 500 recipients",
+    "he": "בחרו 1 עד 500 נמענים"
+  },
+  "Группа архивирована": {
+    "en": "The group is archived",
+    "he": "הקבוצה בארכיון"
+  },
+  "Группа не найдена": {
+    "en": "Group not found",
+    "he": "הקבוצה לא נמצאה"
+  },
+  "Данные должны соответствовать выбранной карточке. Для исправления обратитесь к администратору": {
+    "en": "The details must match the selected profile. Contact the administrator for corrections",
+    "he": "הפרטים חייבים להתאים לכרטיס שנבחר. לתיקון פנו למנהל"
+  },
+  "Действие доступно администратору": {
+    "en": "This action is available to administrators",
+    "he": "פעולה זו זמינה למנהל"
+  },
+  "Действие доступно компании": {
+    "en": "This action is available to companies",
+    "he": "פעולה זו זמינה לחברה"
+  },
+  "Добавьте бота в закрытый канал как администратора с правом публикации": {
+    "en": "Add the bot to the private channel as an administrator with permission to post",
+    "he": "הוסיפו את הבוט כמנהל בערוץ הפרטי עם הרשאת פרסום"
+  },
+  "Доставка не подтверждена": {
+    "en": "Delivery has not been confirmed",
+    "he": "המסירה לא אושרה"
+  },
+  "Доступно только администратору": {
+    "en": "Available to administrators only",
+    "he": "זמין למנהל בלבד"
+  },
+  "Есть карточка с таким именем и датой рождения. Найдите её в общей базе и сверьте телефон.": {
+    "en": "A profile with this name and birth date exists. Find it in the shared database and check the phone number.",
+    "he": "קיים כרטיס עם שם ותאריך לידה אלה. מצאו אותו במאגר ובדקו את הטלפון."
+  },
+  "Задайте токен бота, ID закрытого канала и секрет вебхука в настройках хостинга.": {
+    "en": "Set the bot token, private channel ID and webhook secret in hosting settings.",
+    "he": "הגדירו בהגדרות האחסון אסימון בוט, מזהה ערוץ פרטי וסוד webhook."
+  },
+  "Заявка с таким аккаунтом или номером компании уже существует": {
+    "en": "An application with this account or company number already exists",
+    "he": "כבר קיימת בקשה עם החשבון או מספר החברה האלה"
+  },
+  "Заявка уже существует": {
+    "en": "An application already exists",
+    "he": "כבר קיימת בקשה"
+  },
+  "Идентификатор группы уже использован": {
+    "en": "The group ID has already been used",
+    "he": "מזהה הקבוצה כבר בשימוש"
+  },
+  "Идентификатор сообщения уже использован": {
+    "en": "The message ID has already been used",
+    "he": "מזהה ההודעה כבר בשימוש"
+  },
+  "Идентификатор уже использован": {
+    "en": "This ID has already been used",
+    "he": "המזהה כבר בשימוש"
+  },
+  "Исправьте неверные или повторяющиеся телефоны": {
+    "en": "Correct invalid or duplicate phone numbers",
+    "he": "תקנו מספרי טלפון שגויים או כפולים"
+  },
+  "Карточка только что создана. Повторите поиск и добавьте дополнение.": {
+    "en": "The profile was just created. Search again and add your update.",
+    "he": "הכרטיס נוצר כעת. חפשו שוב והוסיפו עדכון."
+  },
+  "Карточка удалена администратором": {
+    "en": "The administrator removed this profile",
+    "he": "המנהל הסיר את הכרטיס"
+  },
+  "Код истёк или превышено число попыток. Запросите новый.": {
+    "en": "The code expired or the attempt limit was reached. Request a new code.",
+    "he": "הקוד פג או שמכסת הניסיונות נוצלה. בקשו קוד חדש."
+  },
+  "Код неверен или уже использован": {
+    "en": "The code is invalid or has already been used",
+    "he": "הקוד שגוי או שכבר נעשה בו שימוש"
+  },
+  "Код уже использован": {
+    "en": "This code has already been used",
+    "he": "כבר נעשה שימוש בקוד"
+  },
+  "Компания с таким номером уже подала заявку": {
+    "en": "A company with this number has already applied",
+    "he": "חברה עם מספר זה כבר הגישה בקשה"
+  },
+  "Метод не поддерживается": {
+    "en": "Method not supported",
+    "he": "הפעולה אינה נתמכת"
+  },
+  "Не найдена колонка телефона. Используйте Google CSV или колонки Name, Phone, Birthday.": {
+    "en": "No phone column found. Use Google CSV or Name, Phone and Birthday columns.",
+    "he": "לא נמצאה עמודת טלפון. השתמשו ב-Google CSV או בעמודות Name, Phone, Birthday."
+  },
+  "Не найдено контактов vCard": {
+    "en": "No vCard contacts found",
+    "he": "לא נמצאו אנשי קשר ב-vCard"
+  },
+  "Не удалось отправить SMS-код": {
+    "en": "Could not send the SMS code",
+    "he": "לא ניתן לשלוח את קוד ה-SMS"
+  },
+  "Не удалось получить компании SimBridge": {
+    "en": "Could not load SimBridge companies",
+    "he": "לא ניתן לטעון חברות מ-SimBridge"
+  },
+  "Неверный SMS-код": {
+    "en": "Incorrect SMS code",
+    "he": "קוד SMS שגוי"
+  },
+  "Неверный идентификатор запроса": {
+    "en": "Invalid request ID",
+    "he": "מזהה בקשה לא תקין"
+  },
+  "Неверный идентификатор сообщения": {
+    "en": "Invalid message ID",
+    "he": "מזהה הודעה לא תקין"
+  },
+  "Неверный статус доставки": {
+    "en": "Invalid delivery status",
+    "he": "מצב מסירה לא תקין"
+  },
+  "Неверный указатель сообщений": {
+    "en": "Invalid message cursor",
+    "he": "מיקום הודעות לא תקין"
+  },
+  "Неверный фильтр": {
+    "en": "Invalid filter",
+    "he": "מסנן לא תקין"
+  },
+  "Неверный формат запроса": {
+    "en": "Invalid request format",
+    "he": "מבנה בקשה לא תקין"
+  },
+  "Неверный формат настройки": {
+    "en": "Invalid setting format",
+    "he": "מבנה הגדרה לא תקין"
+  },
+  "Недопустимый источник запроса": {
+    "en": "Invalid request origin",
+    "he": "מקור בקשה לא מורשה"
+  },
+  "Некорректный ответ SimBridge": {
+    "en": "Invalid SimBridge response",
+    "he": "תשובה לא תקינה מ-SimBridge"
+  },
+  "Некорректный список устройств": {
+    "en": "Invalid device list",
+    "he": "רשימת מכשירים לא תקינה"
+  },
+  "Нужен закрытый канал без публичного имени и привязанной группы": {
+    "en": "Use a private channel with no public username or linked group",
+    "he": "נדרש ערוץ פרטי ללא שם ציבורי או קבוצה מקושרת"
+  },
+  "Нужен идентификатор подтверждённой отправки": {
+    "en": "A confirmed submission ID is required",
+    "he": "נדרש מזהה שליחה מאושרת"
+  },
+  "Нужна активная компания": {
+    "en": "An active company is required",
+    "he": "נדרשת חברה פעילה"
+  },
+  "Основное и резервное устройства должны отличаться": {
+    "en": "Primary and backup devices must be different",
+    "he": "המכשיר הראשי ומכשיר הגיבוי חייבים להיות שונים"
+  },
+  "Открыть кабинет": {
+    "en": "Open account",
+    "he": "פתיחת החשבון"
+  },
+  "Перед активацией подтвердите, что номер компании совпадает с номером на документе": {
+    "en": "Before activation, confirm that the company number matches the document",
+    "he": "לפני ההפעלה אשרו שמספר החברה תואם למסמך"
+  },
+  "По этому ключу нет доступных компаний": {
+    "en": "No companies are available for this key",
+    "he": "אין חברות זמינות למפתח זה"
+  },
+  "Повторный код можно запросить через минуту": {
+    "en": "You can request another code in one minute",
+    "he": "ניתן לבקש קוד נוסף בעוד דקה"
+  },
+  "Подключение Google недоступно": {
+    "en": "Google connection is unavailable",
+    "he": "החיבור ל-Google אינו זמין"
+  },
+  "Подключите SimBridge повторно": {
+    "en": "Reconnect SimBridge",
+    "he": "חברו מחדש את SimBridge"
+  },
+  "Подтвердить знакомство может проверенная компания": {
+    "en": "Only a verified company can confirm familiarity",
+    "he": "רק חברה מאומתת יכולה לאשר היכרות"
+  },
+  "Подтверждение по SMS временно недоступно": {
+    "en": "SMS verification is temporarily unavailable",
+    "he": "אימות ב-SMS אינו זמין זמנית"
+  },
+  "Подтверждение по SMS временно недоступно: телефон отправителя не в сети": {
+    "en": "SMS verification is unavailable: the sending phone is offline",
+    "he": "אימות ב-SMS אינו זמין: הטלפון השולח אינו מחובר"
+  },
+  "Получатель не входит в выбранную группу": {
+    "en": "The recipient is not in the selected group",
+    "he": "הנמען אינו בקבוצה שנבחרה"
+  },
+  "Превышен лимит SMS для этого телефона": {
+    "en": "The SMS limit for this phone has been reached",
+    "he": "מכסת ה-SMS לטלפון זה נוצלה"
+  },
+  "Приглашение недействительно или предназначено другому аккаунту": {
+    "en": "The invitation is invalid or belongs to another account",
+    "he": "ההזמנה אינה תקפה או מיועדת לחשבון אחר"
+  },
+  "Приглашение недействительно или телефон не совпадает. Проверьте номер из SMS либо подайте обычную заявку.": {
+    "en": "The invitation is invalid or the phone does not match. Check the number from the SMS or apply normally.",
+    "he": "ההזמנה אינה תקפה או שהטלפון אינו תואם. בדקו את המספר מה-SMS או הגישו בקשה רגילה."
+  },
+  "Приглашение недействительно или уже использовано": {
+    "en": "The invitation is invalid or has already been used",
+    "he": "ההזמנה אינה תקפה או שכבר נעשה בה שימוש"
+  },
+  "Приглашение уже принято": {
+    "en": "The invitation has already been accepted",
+    "he": "ההזמנה כבר התקבלה"
+  },
+  "Проверьте email": {
+    "en": "Check the email address",
+    "he": "בדקו את כתובת הדוא״ל"
+  },
+  "Проверьте дату": {
+    "en": "Check the date",
+    "he": "בדקו את התאריך"
+  },
+  "Проверьте категорию и дату": {
+    "en": "Check the category and date",
+    "he": "בדקו את הקטגוריה והתאריך"
+  },
+  "Проверьте обязательные поля и длину текста": {
+    "en": "Check required fields and text length",
+    "he": "בדקו שדות חובה ואורך טקסט"
+  },
+  "Проверьте период": {
+    "en": "Check the period",
+    "he": "בדקו את התקופה"
+  },
+  "Проверьте телефон": {
+    "en": "Check the phone number",
+    "he": "בדקו את מספר הטלפון"
+  },
+  "Проверьте телефон контакта": {
+    "en": "Check the contact phone number",
+    "he": "בדקו את מספר הטלפון של איש הקשר"
+  },
+  "Разрешите чтение Google Контактов": {
+    "en": "Allow read-only Google Contacts access",
+    "he": "אפשרו קריאה של אנשי הקשר ב-Google"
+  },
+  "Сводку можно подготовить за последние 31 день": {
+    "en": "A summary can be prepared for the last 31 days",
+    "he": "ניתן להכין סיכום עבור 31 הימים האחרונים"
+  },
+  "Системная группа обновляется автоматически": {
+    "en": "The system group updates automatically",
+    "he": "קבוצת המערכת מתעדכנת אוטומטית"
+  },
+  "Слишком длинный запрос": {
+    "en": "The request is too long",
+    "he": "הבקשה ארוכה מדי"
+  },
+  "Слишком много запросов SMS": {
+    "en": "Too many SMS requests",
+    "he": "יותר מדי בקשות SMS"
+  },
+  "Сначала зарегистрируйте компанию": {
+    "en": "Register a company first",
+    "he": "רשמו חברה תחילה"
+  },
+  "Сначала подключите SimBridge": {
+    "en": "Connect SimBridge first",
+    "he": "חברו תחילה את SimBridge"
+  },
+  "Собственные ответы не учитываются": {
+    "en": "Your own replies do not count",
+    "he": "תשובות שלכם אינן נספרות"
+  },
+  "Сократите текст сообщения": {
+    "en": "Shorten the message",
+    "he": "קצרו את ההודעה"
+  },
+  "Сообщение с этим идентификатором уже отправлено": {
+    "en": "A message with this ID has already been sent",
+    "he": "הודעה עם מזהה זה כבר נשלחה"
+  },
+  "Ссылка уже использована": {
+    "en": "This link has already been used",
+    "he": "כבר נעשה שימוש בקישור"
+  },
+  "Такая карточка уже существует. Найдите её по точному телефону": {
+    "en": "This profile already exists. Search by the exact phone number",
+    "he": "הכרטיס כבר קיים. חפשו לפי מספר הטלפון המדויק"
+  },
+  "Телефон уже привязан к другому кабинету": {
+    "en": "The phone is already linked to another account",
+    "he": "הטלפון כבר מקושר לחשבון אחר"
+  },
+  "Только автор розыска может отметить полезный ответ": {
+    "en": "Only the request author can mark a reply as helpful",
+    "he": "רק מפרסם הבקשה יכול לסמן תשובה כמועילה"
+  },
+  "Укажите API-ключ компании SimBridge": {
+    "en": "Enter the SimBridge company API key",
+    "he": "הזינו את מפתח ה-API של החברה ב-SimBridge"
+  },
+  "Укажите название группы": {
+    "en": "Enter a group name",
+    "he": "הזינו שם קבוצה"
+  },
+  "Укажите подтверждение знакомства": {
+    "en": "Specify whether you know this person",
+    "he": "ציינו אם אתם מכירים את האדם"
+  },
+  "Файл Excel повреждён или превышает допустимый размер": {
+    "en": "The Excel file is damaged or exceeds the size limit",
+    "he": "קובץ ה-Excel פגום או חורג ממגבלת הגודל"
+  },
+  "Хранилище ещё не подключено": {
+    "en": "Storage is not connected yet",
+    "he": "האחסון עדיין אינו מחובר"
+  },
+  "Хранилище ключа отправки ещё не настроено": {
+    "en": "Sending key storage is not configured yet",
+    "he": "אחסון מפתח השליחה עדיין לא הוגדר"
+  },
+  "Хранилище файлов недоступно": {
+    "en": "File storage is unavailable",
+    "he": "אחסון הקבצים אינו זמין"
+  },
+  "Эта запись принадлежит другой компании": {
+    "en": "This record belongs to another company",
+    "he": "הרשומה שייכת לחברה אחרת"
+  },
+  "Эта компания недоступна для данного ключа": {
+    "en": "This company is not available for this key",
+    "he": "החברה אינה זמינה למפתח זה"
+  },
+  "API-ключ предназначен только для чтения": {
+    "en": "This API key is read-only",
+    "he": "מפתח ה-API מיועד לקריאה בלבד"
+  },
+  "API-ключ разрешает только поиск работников": {
+    "en": "This API key only permits worker searches",
+    "he": "מפתח ה-API מאפשר חיפוש עובדים בלבד"
+  },
+  "Апелляцию должен рассмотреть другой модератор": {
+    "en": "Another moderator must review the appeal",
+    "he": "מנהל אחר חייב לבדוק את הערעור"
+  },
+  "Войдите в аккаунт": {
+    "en": "Sign in to your account",
+    "he": "היכנסו לחשבון"
+  },
+  "Вы уже состоите в компании": {
+    "en": "You already belong to a company",
+    "he": "אתם כבר משויכים לחברה"
+  },
+  "У вас уже есть компания": {
+    "en": "You already have a company",
+    "he": "כבר יש לכם חברה"
+  },
+  "Выберите действие": {
+    "en": "Choose an action",
+    "he": "בחרו פעולה"
+  },
+  "Выберите настройку": {
+    "en": "Choose a setting",
+    "he": "בחרו הגדרה"
+  },
+  "Выберите обращение": {
+    "en": "Choose a support request",
+    "he": "בחרו פנייה"
+  },
+  "Выберите решение": {
+    "en": "Choose a decision",
+    "he": "בחרו החלטה"
+  },
+  "Выберите роль сотрудника": {
+    "en": "Choose the employee role",
+    "he": "בחרו תפקיד עובד"
+  },
+  "Выберите специализацию": {
+    "en": "Choose a specialization",
+    "he": "בחרו התמחות"
+  },
+  "Выберите статус": {
+    "en": "Choose a status",
+    "he": "בחרו מצב"
+  },
+  "Двухфакторный вход уже подключён": {
+    "en": "Two-factor authentication is already enabled",
+    "he": "אימות דו־שלבי כבר מופעל"
+  },
+  "Для опубликованной записи используйте запрос на снятие": {
+    "en": "Request removal for a published record",
+    "he": "לרשומה שפורסמה הגישו בקשת הסרה"
+  },
+  "Для опубликованной записи подайте запрос на исправление": {
+    "en": "Request a correction for a published record",
+    "he": "לרשומה שפורסמה הגישו בקשת תיקון"
+  },
+  "Для этого действия нужны права кадровика": {
+    "en": "HR permissions are required for this action",
+    "he": "לפעולה זו נדרשות הרשאות משאבי אנוש"
+  },
+  "Запись не находится на рассмотрении": {
+    "en": "The record is not under review",
+    "he": "הרשומה אינה בבדיקה"
+  },
+  "Запись уже отправлена": {
+    "en": "The record has already been sent",
+    "he": "הרשומה כבר נשלחה"
+  },
+  "Запись уже рассмотрена": {
+    "en": "The record has already been reviewed",
+    "he": "הרשומה כבר נבדקה"
+  },
+  "Запрос можно подать по опубликованной записи": {
+    "en": "Requests can only be made for published records",
+    "he": "ניתן להגיש בקשה רק לרשומה שפורסמה"
+  },
+  "Запрос на урегулирование не найден": {
+    "en": "Settlement request not found",
+    "he": "בקשת ההסדרה לא נמצאה"
+  },
+  "Запрос слишком большой": {
+    "en": "The request is too large",
+    "he": "הבקשה גדולה מדי"
+  },
+  "Запрос уже рассмотрен": {
+    "en": "The request has already been reviewed",
+    "he": "הבקשה כבר נבדקה"
+  },
+  "Защита двухфакторного входа ещё не настроена": {
+    "en": "Two-factor protection is not configured yet",
+    "he": "הגנת אימות דו־שלבי טרם הוגדרה"
+  },
+  "Материалы добавляются к опубликованным записям": {
+    "en": "Materials can be added to published records",
+    "he": "ניתן להוסיף חומרים לרשומות שפורסמו"
+  },
+  "Материалы доступны только автору и модератору": {
+    "en": "Materials are available only to the author and moderator",
+    "he": "החומרים זמינים רק למחבר ולמנהל"
+  },
+  "Материалы можно добавить в черновик или по запросу модератора": {
+    "en": "Materials can be added to a draft or at a moderator's request",
+    "he": "ניתן להוסיף חומרים לטיוטה או לבקשת מנהל"
+  },
+  "Не более 10 файлов": {
+    "en": "Up to 10 files",
+    "he": "עד 10 קבצים"
+  },
+  "Не более 10 файлов на обращение": {
+    "en": "Up to 10 files per request",
+    "he": "עד 10 קבצים לפנייה"
+  },
+  "Нельзя изменить руководителя": {
+    "en": "The company owner cannot be changed",
+    "he": "לא ניתן לשנות את מנהל החברה"
+  },
+  "Нельзя рассматривать обращение своей компании": {
+    "en": "You cannot review your own company's request",
+    "he": "לא ניתן לבדוק פנייה של החברה שלכם"
+  },
+  "Нужны подтверждающие материалы": {
+    "en": "Supporting evidence is required",
+    "he": "נדרשים חומרים תומכים"
+  },
+  "Нужны права модератора": {
+    "en": "Moderator permissions are required",
+    "he": "נדרשות הרשאות מנהל"
+  },
+  "Нужны права руководителя": {
+    "en": "Company owner permissions are required",
+    "he": "נדרשות הרשאות מנהל חברה"
+  },
+  "Обращение по этому заказу и дате уже существует": {
+    "en": "A request for this order and date already exists",
+    "he": "כבר קיימת פנייה להזמנה ולתאריך אלה"
+  },
+  "Подключите и подтвердите двухфакторный вход перед созданием API-ключа": {
+    "en": "Enable and verify two-factor authentication before creating an API key",
+    "he": "הפעילו ואמתו כניסה דו־שלבית לפני יצירת מפתח API"
+  },
+  "Подтвердите код двухфакторного входа": {
+    "en": "Confirm the two-factor authentication code",
+    "he": "אשרו את קוד האימות הדו־שלבי"
+  },
+  "Прикрепите хотя бы один подтверждающий материал": {
+    "en": "Attach at least one supporting item",
+    "he": "צרפו לפחות חומר תומך אחד"
+  },
+  "Разрешены PDF, PNG, JPG и TXT": {
+    "en": "PDF, PNG, JPG and TXT are allowed",
+    "he": "ניתן לצרף PDF, PNG, JPG ו-TXT"
+  },
+  "Сначала подключите приложение-аутентификатор": {
+    "en": "Connect an authenticator app first",
+    "he": "חברו תחילה יישומון אימות"
+  },
+  "Файл слишком большой": {
+    "en": "The file is too large",
+    "he": "הקובץ גדול מדי"
+  },
+  "Запись не найдена": {
+    "en": "Record not found",
+    "he": "הרשומה לא נמצאה"
+  },
+  "Запрос не найден": {
+    "en": "Request not found",
+    "he": "הבקשה לא נמצאה"
+  },
+  "Инструмент не найден": {
+    "en": "Tool not found",
+    "he": "הכלי לא נמצא"
+  },
+  "Карточка не найдена": {
+    "en": "Profile not found",
+    "he": "הכרטיס לא נמצא"
+  },
+  "Комментарий не найден": {
+    "en": "Comment not found",
+    "he": "התגובה לא נמצאה"
+  },
+  "Компания не найдена": {
+    "en": "Company not found",
+    "he": "החברה לא נמצאה"
+  },
+  "Контакт не найден": {
+    "en": "Contact not found",
+    "he": "איש הקשר לא נמצא"
+  },
+  "Маршрут не найден": {
+    "en": "Route not found",
+    "he": "המסלול לא נמצא"
+  },
+  "Раздел не найден": {
+    "en": "Section not found",
+    "he": "המדור לא נמצא"
+  },
+  "Рассылка не найдена": {
+    "en": "Campaign not found",
+    "he": "המשלוח לא נמצאה"
+  },
+  "Файл не найден": {
+    "en": "File not found",
+    "he": "הקובץ לא נמצא"
+  },
+  "Действие не найдено": {
+    "en": "Action not found",
+    "he": "הפעולה לא נמצאה"
+  },
+  "Обращение не найдено": {
+    "en": "Support request not found",
+    "he": "הפנייה לא נמצאה"
+  },
+  "Неверная группа": {
+    "en": "Invalid group",
+    "he": "קבוצה לא תקינה"
+  },
+  "Неверная роль": {
+    "en": "Invalid role",
+    "he": "תפקיד לא תקין"
+  },
+  "Неверный статус": {
+    "en": "Invalid status",
+    "he": "מצב לא תקין"
+  },
+  "Некорректный статус": {
+    "en": "Invalid status",
+    "he": "מצב לא תקין"
+  },
+  "Некорректное решение": {
+    "en": "Invalid decision",
+    "he": "החלטה לא תקינה"
+  },
+  "Не найдено": {
+    "en": "Not found",
+    "he": "לא נמצא"
+  },
+  "Недоступно": {
+    "en": "Unavailable",
+    "he": "לא זמין"
+  },
+  "Карточка недоступна": {
+    "en": "Profile unavailable",
+    "he": "הכרטיס אינו זמין"
+  },
+  "Запись недоступна": {
+    "en": "Record unavailable",
+    "he": "הרשומה אינה זמינה"
+  },
+  "Файл недоступен": {
+    "en": "File unavailable",
+    "he": "הקובץ אינו זמין"
+  },
+  "Запись принадлежит другой компании": {
+    "en": "The record belongs to another company",
+    "he": "הרשומה שייכת לחברה אחרת"
   }
 }
