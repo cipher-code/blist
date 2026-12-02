@@ -1,4 +1,7 @@
 'use client';
+import {AdminPinSettings,CompanyDeletion} from './admin-security';
+import {VerifiedPhone} from './verified-phone';
+import {CompanyMerits} from './company-merits';
 import {ParticipantBadge} from './participant-badge';
 import {AdminWorkers} from './admin-workers';
 
@@ -72,7 +75,7 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
    <label className="search-box"><input type="search" aria-label={t('Поиск в админке')} placeholder={t('Поиск в админке')} value={query} onChange={e=>setQuery(e.target.value)}/></label>
    {['companies','entries'].includes(tab)&&<select aria-label={t('Статус')} value={status} onChange={e=>setStatus(e.target.value)}>
     <option value="">{t('Все статусы')}</option>
-    {(tab==='companies'?[['active','Проверена'],['pending','На проверке'],['suspended','Доступ приостановлен'],['rejected','Отклонено']]:[['approved','Опубликовано'],['hidden','Скрыто'],['pending','На проверке'],['rejected','Отклонено']]).map(([key,label])=><option value={key} key={key}>{t(label)}</option>)}
+    {(tab==='companies'?[['active','Проверена'],['pending','На проверке'],['suspended','Доступ приостановлен'],['rejected','Отклонено'],['deleted','Корзина компаний']]:[['approved','Опубликовано'],['hidden','Скрыто'],['pending','На проверке'],['rejected','Отклонено']]).map(([key,label])=><option value={key} key={key}>{t(label)}</option>)}
    </select>}
    {tab==='audit'&&<><label>{t('С даты')}<input aria-label={t('С даты')} type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>{t('По дату')}<input aria-label={t('По дату')} type="date" value={to} onChange={e=>setTo(e.target.value)}/></label></>}
    {['audit','companies'].includes(tab)&&button('Экспорт CSV',()=>exportCsv('blist-'+tab+'.csv',rows.map(row=>tab==='companies'?{name:row.name,registration:row.registration,email:row.email,phone:row.phone,status:row.status,entries:row.entries}:row)))}
@@ -86,16 +89,16 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
    <div className="simple-list">{overview.recent?.map((row:Row)=><div className="list-row" key={row.day}><time dir="ltr">{row.day}</time><strong>{row.total}</strong></div>)}</div>
   </>}
   {tab==='companies'&&<><div className="verification-step"><label className="checkbox-line"><input type="checkbox" disabled={busy||loading||!selectableCompanies.length} checked={!!selectableCompanies.length&&selectableCompanies.every(row=>selected.has(row.id))} onChange={e=>{setSelected(e.target.checked?new Set(selectableCompanies.map(row=>row.id)):new Set());setEditor(null)}}/>{t('Выбрать найденные проверенные компании (до 100)')}</label><p>{t('Выбрано:')} {selected.size}</p><p className="form-note">{t('Блокируются только проверенные компании. Восстановить доступ можно отдельно в карточке компании.')}</p><button type="button" className="button dark" disabled={busy||loading||!selected.size} onClick={()=>setEditor({type:'company-block',companies:rows.filter(row=>selected.has(row.id)).map(row=>({id:row.id,name:row.name,registration:row.registration}))})}>{t('Заблокировать выбранные компании')}</button></div><div className="simple-list">{rows.map(row=><article className="admin-item" key={row.id}>
-   <label className="checkbox-line"><input type="checkbox" aria-label={t('Выбрать компанию')+' '+row.name} checked={selected.has(row.id)} disabled={busy||loading||row.status!=='active'||(!selected.has(row.id)&&selected.size>=100)} onChange={e=>{setSelected(current=>{const next=new Set(current);e.target.checked?next.add(row.id):next.delete(row.id);return next});setEditor(null)}}/><strong>{row.name}</strong>{!!row.participant&&<ParticipantBadge tier={row.tier}/>}</label><p>{row.registration} · <bdi>{row.email}</bdi> · <bdi>+{row.phone}</bdi></p><p>{t('Записей')} {row.entries} · {t('Лимит публикаций в день')} {row.entry_limit}</p>
-   <p>{t(row.status==='suspended'?'Доступ заблокирован':row.status==='active'?'Доступ открыт':'На проверке')}</p>
-   <div className="admin-actions">
+   <label className="checkbox-line"><input type="checkbox" aria-label={t('Выбрать компанию')+' '+row.name} checked={selected.has(row.id)} disabled={busy||loading||row.status!=='active'||(!selected.has(row.id)&&selected.size>=100)} onChange={e=>{setSelected(current=>{const next=new Set(current);e.target.checked?next.add(row.id):next.delete(row.id);return next});setEditor(null)}}/><strong>{row.name}</strong>{!!row.participant&&<ParticipantBadge tier={row.tier}/>}</label><p>{row.registration} · <bdi>{row.email}</bdi> · <VerifiedPhone phone={row.phone} verified={row.phone_verified}/></p><CompanyMerits company={row}/><p>{t('Записей')} {row.entries} · {t('Лимит публикаций в день')} {row.entry_limit}</p>
+   <p>{t(row.deleted_at?'Компания удалена':row.status==='suspended'?'Доступ заблокирован':row.status==='active'?'Доступ открыт':'На проверке')}</p>
+   <div className="admin-actions">{!row.deleted_at&&<>
     {['active','suspended'].includes(row.status)&&button(row.status==='active'?'Заблокировать доступ':'Восстановить доступ',()=>{if(window.confirm(t(row.status==='active'?'Заблокировать доступ компании?':'Восстановить доступ компании?')+' '+row.name))act(()=>request('moderation/companies',{id:row.id,status:row.status==='active'?'suspended':'active',documentChecked:true}))})}
     {button('Сбросить PIN',()=>{if(window.confirm(t('Сбросить PIN компании? Потребуется задать новый PIN.')+' '+row.name))act(()=>request('admin/company-pin-reset',{id:row.id}))})}
 
     {button('Реквизиты',()=>setEditor({...row,type:'details'}))}{button('Внутренняя заметка',()=>setEditor({...row,type:'note'}))}{button('Лимит публикаций',()=>setEditor({...row,type:'quota'}))}
     {button('История компании',()=>act(async()=>setHistory(await request('admin/company?id='+encodeURIComponent(row.id)))))}
     {row.status==='pending'&&button('Новая ссылка проверки',()=>setEditor({...row,type:'verification'}))}
-   </div>
+   </>}{button(row.deleted_at?'Восстановить компанию':'Удалить компанию',()=>setEditor({...row,type:'company-delete'}))}</div>
   </article>)}</div></>}
   {tab==='entries'&&<>
    <div className="toolbar">{button('Закрыть выбранные срочные запросы',()=>setEditor({type:'bulk-urgent'}))}<span>{t('Выбрано:')} {selected.size}</span></div>
@@ -117,7 +120,7 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
   {history&&<section className="verification-step"><h2>{history.company.name}</h2><h3>{t('История компании')}</h3>{history.activity.map((row:Row,index:number)=><p key={index}><bdi>{row.created}</bdi> · {row.action}</p>)}<h3>{t('Записи')}</h3>{history.entries.map((row:Row)=><p key={row.id}>{row.title} · {row.status}</p>)}{button('Закрыть',()=>setHistory(null))}</section>}
   {editor&&<section id="admin-editor" className="verification-step admin-editor" aria-label={t('Редактирование')}>
    <h2>{editor.name||editor.title||editor.worker_name||t('Действие администратора')}</h2>
-   {editor.type==='company-block'?<form onSubmit={e=>submit(e,async data=>{await request('admin/companies/block',{ids:editor.companies.map((row:Row)=>row.id),reason:data.reason});setSelected(new Set());setEditor(null)})}><h3>{t('Заблокировать выбранные компании')} · {editor.companies.length}</h3><p>{t('Выбранные компании потеряют доступ к базе и публикации записей. История сохранится.')}</p><ul>{editor.companies.map((row:Row)=><li key={row.id}>{row.name} · {row.registration}</li>)}</ul><label className="field">{t('Причина блокировки — необязательно')}<textarea name="reason" rows={3} maxLength={2000}/></label><button className="button dark" disabled={busy||loading}>{t('Подтвердить блокировку')}</button></form>:['details','note','quota','entry-edit'].includes(editor.type)?<form key={editor.id+editor.type} onSubmit={e=>submit(e,async data=>{
+   {editor.type==='company-delete'?<CompanyDeletion key={editor.id} request={request} company={editor} restore={!!editor.deleted_at} onDone={async()=>{setEditor(null);await load();await onRefresh();setMessage(t('Сохранено'))}}/>:editor.type==='company-block'?<form onSubmit={e=>submit(e,async data=>{await request('admin/companies/block',{ids:editor.companies.map((row:Row)=>row.id),reason:data.reason});setSelected(new Set());setEditor(null)})}><h3>{t('Заблокировать выбранные компании')} · {editor.companies.length}</h3><p>{t('Выбранные компании потеряют доступ к базе и публикации записей. История сохранится.')}</p><ul>{editor.companies.map((row:Row)=><li key={row.id}>{row.name} · {row.registration}</li>)}</ul><label className="field">{t('Причина блокировки — необязательно')}<textarea name="reason" rows={3} maxLength={2000}/></label><button className="button dark" disabled={busy||loading}>{t('Подтвердить блокировку')}</button></form>:['details','note','quota','entry-edit'].includes(editor.type)?<form key={editor.id+editor.type} onSubmit={e=>submit(e,async data=>{
     await request(editor.type==='entry-edit'?'admin/entry':'admin/company',{...data,id:editor.id,action:editor.type==='entry-edit'?'edit':editor.type});
     setEditor(null);
    })}>
@@ -138,7 +141,7 @@ export function AdminPanel({request,onRefresh}:{request:(path:string,body?:any)=
    </>}
    {button('Отмена',()=>setEditor(null))}
   </section>}
-  {tab==='settings'&&<div className="admin-overview">
+  {tab==='settings'&&<div className="admin-overview"><AdminPinSettings request={request}/>
    <section className="verification-step"><h2>{t('Баннер сервиса')}</h2>
     <form key={settings.public_banner||'empty'} onSubmit={e=>submit(e,async data=>request('admin/settings',{key:'public_banner',value:data.banner}))}>
      <label className="field">{t('Текст баннера')}<textarea name="banner" defaultValue={settings.public_banner||''} maxLength={500} rows={3}/></label>

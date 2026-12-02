@@ -4330,5 +4330,113 @@
   "Текст SMS не должен превышать 1400 символов": {
     "en": "SMS text must not exceed 1,400 characters",
     "he": "תוכן ה-SMS לא יכול לעלות על 1,400 תווים"
+  },
+  "Фото или скриншот (необязательно)": {
+    "en": "Photo or screenshot (optional)",
+    "he": "תמונה או צילום מסך (לא חובה)"
+  },
+  "Вставить скриншот": {
+    "en": "Paste screenshot",
+    "he": "הדבקת צילום מסך"
+  },
+  "Читаем изображение…": {
+    "en": "Reading image…",
+    "he": "קוראים את התמונה…"
+  },
+  "Область вставки скриншота": {
+    "en": "Screenshot paste area",
+    "he": "אזור הדבקת צילום מסך"
+  },
+  "Скопируйте скриншот и нажмите Ctrl+V здесь. Одно изображение на работника.": {
+    "en": "Copy a screenshot and press Ctrl+V here. One image per worker.",
+    "he": "העתיקו צילום מסך ולחצו כאן Ctrl+V. תמונה אחת לעובד."
+  },
+  "Нажмите Ctrl+V в области вставки скриншота.": {
+    "en": "Press Ctrl+V in the screenshot paste area.",
+    "he": "לחצו Ctrl+V באזור הדבקת צילום המסך."
+  },
+  "В буфере нет изображения. Скопируйте скриншот и нажмите Ctrl+V.": {
+    "en": "There is no image in the clipboard. Copy a screenshot and press Ctrl+V.",
+    "he": "אין תמונה בלוח. העתיקו צילום מסך ולחצו Ctrl+V."
+  },
+  "Телефон подтверждён": {
+    "en": "Phone verified",
+    "he": "הטלפון אומת"
+  },
+  "Перетащите сюда фото или скриншот, либо нажмите Ctrl+V. Одно изображение на работника.": {
+    "en": "Drop a photo or screenshot here, or press Ctrl+V. One image per worker.",
+    "he": "גררו לכאן תמונה או צילום מסך, או לחצו Ctrl+V. תמונה אחת לעובד."
+  },
+  "Перетащите одно изображение JPG, PNG или WebP.": {
+    "en": "Drop one JPG, PNG or WebP image.",
+    "he": "גררו תמונה אחת בפורמט JPG, PNG או WebP."
+  },
+  "PIN администратора": {
+    "en": "Administrator PIN",
+    "he": "קוד PIN למנהל"
+  },
+  "4 цифры для удаления и восстановления компаний. PIN компании здесь не подходит.": {
+    "en": "4 digits to delete and restore companies. A company PIN cannot be used here.",
+    "he": "4 ספרות למחיקה ושחזור חברות. קוד החברה אינו מתאים כאן."
+  },
+  "Сначала задайте PIN администратора": {
+    "en": "Set an administrator PIN first",
+    "he": "תחילה הגדירו קוד PIN למנהל"
+  },
+  "Неверный PIN администратора": {
+    "en": "Incorrect administrator PIN",
+    "he": "קוד PIN למנהל שגוי"
+  },
+  "Создайте PIN из 4 цифр для следующих действий": {
+    "en": "Create a 4-digit PIN for further actions",
+    "he": "הגדירו קוד בן 4 ספרות לפעולות הבאות"
+  },
+  "Создайте PIN из 4 цифр": {
+    "en": "Create a 4-digit PIN",
+    "he": "הגדירו קוד PIN בן 4 ספרות"
+  },
+  "Первая запись доступна без PIN. Для следующих добавлений и урегулирования нужен ваш PIN.": {
+    "en": "Your first report can be published without a PIN. Further additions and resolutions require your PIN.",
+    "he": "אפשר לפרסם דיווח ראשון ללא PIN. להוספות ולהסדרת מקרים בהמשך נדרש הקוד שלכם."
+  },
+  "Введите точное название компании": {
+    "en": "Enter the exact company name",
+    "he": "הזינו את שם החברה המדויק"
+  },
+  "Нельзя удалить учётную запись администратора": {
+    "en": "The administrator account cannot be deleted",
+    "he": "לא ניתן למחוק את חשבון המנהל"
+  },
+  "PIN уже задан. Обновите страницу и используйте текущий PIN.": {
+    "en": "A PIN has already been set. Refresh the page and use the current PIN.",
+    "he": "כבר הוגדר קוד PIN. רעננו את הדף והשתמשו בקוד הקיים."
+  },
+  "Компания будет восстановлена из корзины с прежним статусом доступа.": {
+    "en": "The company will be restored from trash with its previous access status.",
+    "he": "החברה תשוחזר מהסל עם מצב הגישה הקודם שלה."
+  },
+  "Компания будет перемещена в корзину и потеряет доступ. Записи работников и история сохранятся; компанию можно восстановить с PIN.": {
+    "en": "The company will move to trash and lose access. Worker reports and history are retained; the company can be restored with a PIN.",
+    "he": "החברה תועבר לסל ותאבד גישה. דיווחי העובדים וההיסטוריה יישמרו; ניתן לשחזר את החברה באמצעות PIN."
+  },
+  "Восстановить компанию": {
+    "en": "Restore company",
+    "he": "שחזור חברה"
+  },
+  "Удалить компанию": {
+    "en": "Delete company",
+    "he": "מחיקת חברה"
+  },
+  "Корзина компаний": {
+    "en": "Company trash",
+    "he": "סל חברות"
+  },
+  "Компания удалена": {
+    "en": "Company deleted",
+    "he": "החברה נמחקה"
+  },
+  "Позже": {
+    "en": "Later",
+    "he": "מאוחר יותר"
   }
 }

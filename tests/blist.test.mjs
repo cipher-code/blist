@@ -1087,3 +1087,40 @@ test('custom information SMS uses the current company profile name instead of im
  const row=f.sql.prepare('SELECT name,message FROM bl_sms_recipients WHERE campaign=?').get(c.data.id);assert.equal(row.name,'LikeMoving');assert.equal(row.message,'Здравствуйте, LikeMoving! Ваше сообщение для LikeMoving.');await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(sent.at(-1).message,row.message);
  const plain=await f.call(smsPath+'/campaign',smsCampaign({kind:'notice',message:'Любой собственный текст без обращения',recipients:[{phone:'0500001234',name:'Not the profile name'}]}),admin);assert.equal(plain.status,200);assert.equal(f.sql.prepare('SELECT message FROM bl_sms_recipients WHERE campaign=?').get(plain.data.id).message,'Любой собственный текст без обращения');
 });
+
+test('admin company recognition reflects published contributions and phone proof follows the actual number',async()=>{
+ const f=fixture();await f.apply();const e=await f.entry();let row=(await f.call('admin/companies',undefined,admin)).data.find(c=>c.id===a.id);assert.ok(row.phone_verified);assert.equal(row.first_publication,1);assert.ok(row.contributions>=1);
+ const moderation=(await f.call('moderation/companies',undefined,admin)).data.find(c=>c.id===a.id);assert.equal(moderation.first_publication,1);assert.equal(moderation.contribution_count,row.contributions);
+ await f.call('admin/company',{id:a.id,action:'details',name:'Renamed company',registration:'REG-0000-a',phone:'0500001234'},admin);assert.ok(f.sql.prepare('SELECT phone_verified FROM bl_companies WHERE id=?').get(a.id).phone_verified);
+ assert.equal((await f.call('admin/company',{id:a.id,action:'details',name:'Renamed company',registration:'REG-0000-a',phone:'0505556677'},admin)).status,200);row=(await f.call('admin/companies',undefined,admin)).data.find(c=>c.id===a.id);assert.equal(row.phone_verified,null);assert.equal(row.phone,'972505556677');
+ await f.call('admin/entry',{id:e.id,action:'hide'},admin);row=(await f.call('admin/companies',undefined,admin)).data.find(c=>c.id===a.id);assert.equal(row.first_publication,0);assert.equal(row.contributions,0);
+});
+
+test('companies get one first publication before PIN setup and all further writes require a four-digit PIN',async()=>{
+ const f=fixture();await f.apply();f.sql.prepare('DELETE FROM bl_company_pins WHERE company=?').run(a.id);
+ const body={...f.form(),requestId:crypto.randomUUID(),pin:''},first=await f.call('entries',body);assert.equal(first.status,200,JSON.stringify(first.data));assert.equal((await f.call('entries',body)).data.id,first.data.id);
+ const next=await f.call('entries',{...f.form(),name:'Второй Работник',phone:'0501122334',pin:''});assert.equal(next.status,403);assert.equal(next.data.pinSetupRequired,true);assert.equal((await f.call('entries/'+first.data.id+'/settlement',{pin:''})).data.pinSetupRequired,true);
+ assert.equal((await f.call('company/pin',{pin:'123456',confirmPin:'123456'})).status,400);assert.equal((await f.call('company/pin',{pin:'2468',confirmPin:'2468'})).status,200);
+ assert.equal((await f.call('entries',{...f.form(),name:'Второй Работник',phone:'0501122334',pin:''})).data.actionPinRequired,true);assert.equal((await f.call('entries',{...f.form(),name:'Второй Работник',phone:'0501122334',pin:'0000'})).status,403);
+ assert.equal((await f.call('entries',{...f.form(),name:'Второй Работник',phone:'0501122334',pin:'2468'})).status,200);assert.equal((await f.call('entries/'+first.data.id+'/settlement',{pin:'2468'})).status,200);
+});
+test('concurrent first publications without a PIN cannot create more than one worker or case',async()=>{
+ const f=fixture();await f.apply();f.sql.prepare('DELETE FROM bl_company_pins WHERE company=?').run(a.id);
+ const atomicBatch=f.env.DB.batch;let queue=Promise.resolve();f.env.DB.batch=items=>{const result=queue.then(()=>atomicBatch(items));queue=result.catch(()=>{});return result};
+ const results=await Promise.all([0,1].map(i=>f.call('entries',{...f.form(),name:'Первый Работник '+i,phone:'050777000'+i,pin:''})));assert.equal(results.filter(r=>r.status===200).length,1);assert.equal(results.find(r=>r.status!==200).status,403);assert.equal(results.find(r=>r.status!==200).data.pinSetupRequired,true);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_entries').get().n,1);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_workers').get().n,1);
+});
+test('company deletion and restoration require the administrator PIN, preserve history and revoke access',async()=>{
+ const f=fixture();await f.apply();const e=await f.entry(),body={id:a.id,action:'delete',confirmName:'Company a'};
+ assert.equal((await f.call('admin/company-trash',body,a)).status,403);assert.equal((await f.call('admin/company-trash',body,admin)).data.adminPinSetupRequired,true);
+ assert.equal((await f.call('admin/pin',{pin:'1357',confirmPin:'1357'},a)).status,403);assert.equal((await f.call('admin/pin',{pin:'1357',confirmPin:'1357'},admin)).status,200);
+ const stored=f.sql.prepare('SELECT * FROM bl_admin_pins').get();assert.notEqual(stored.hash,'1357');assert.equal(stored.digits,4);
+ assert.equal((await f.call('admin/company-trash',{...body,pin:''},admin)).data.actionPinRequired,true);assert.equal((await f.call('admin/company-trash',{...body,pin:'1234'},admin)).status,403);assert.equal((await f.call('admin/company-trash',{...body,pin:'1357',confirmName:'wrong'},admin)).status,400);
+ assert.equal((await f.call('admin/company-trash',{...body,pin:'1357'},admin)).status,200);assert.equal((await f.call('admin/company-trash',{...body,pin:'1357'},admin)).data.changed,0);
+ assert.equal((await f.call('admin/companies',undefined,admin)).data.length,0);assert.equal((await f.call('admin/companies?status=deleted',undefined,admin)).data.length,1);assert.equal((await f.call('registry?q=Работник')).status,403);
+ assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true},admin)).status,404);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_entries WHERE id=?').get(e.id).n,1);
+ assert.equal((await f.call('admin/company-trash',{...body,action:'restore',pin:'1357'},admin)).status,200);assert.equal((await f.call('registry?q=Работник')).status,200);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='company_deleted'").get().n,1);
+});
+test('administrator PIN lockout applies to deletion attempts and cannot be bypassed with the company PIN',async()=>{
+ const f=fixture();await f.apply();await f.call('admin/pin',{pin:'1357',confirmPin:'1357'},admin);const body={id:a.id,action:'delete',confirmName:'Company a',pin:'1234'};
+ for(let i=0;i<5;i++)assert.equal((await f.call('admin/company-trash',body,admin)).status,403);assert.equal((await f.call('admin/company-trash',body,admin)).status,429);assert.equal((await f.call('admin/company-trash',{...body,pin:'1357'},admin)).status,429);assert.equal(f.sql.prepare('SELECT deleted_at FROM bl_companies WHERE id=?').get(a.id).deleted_at,null);
+});

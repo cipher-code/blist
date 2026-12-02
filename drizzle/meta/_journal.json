@@ -176,6 +176,13 @@
       "when": 1796169084309,
       "tag": "0024_large_kid_colt",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796251682177,
+      "tag": "0025_nostalgic_screwball",
+      "breakpoints": true
     }
   ]
 }
