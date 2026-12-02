@@ -93,7 +93,7 @@ test('administrator reset clears only current daily SMS counters and is audited'
  assert.equal((await f.call('admin/sms-limits/reset',{},a)).status,403);const r=await f.call('admin/sms-limits/reset',{},admin);assert.equal(r.data.reset,2);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_limits').get().n,5);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='sms_daily_limits_reset'").get().n,1);
 });
 
-test('SMS groups persist normalized members, enforce membership, and activate a phone only once by short invitation',async t=>{
+test('SMS groups persist normalized members, enforce membership, and activate a phone only after OTP and a trusted campaign',async t=>{
  const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
  assert.equal((await f.call(smsPath+'/groups',undefined,outsider)).status,403);
  const groupId=crypto.randomUUID();assert.equal((await f.call(smsPath+'/groups',{id:groupId,name:'Перевозчики'},admin)).status,200);
@@ -103,16 +103,18 @@ test('SMS groups persist normalized members, enforce membership, and activate a 
  await f.call(smsPath+'/group/members',{id:groupId,items},admin);assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows.length,2);
  assert.equal((await f.call(smsPath+'/campaign',smsCampaign({groupId,recipients:[{phone:'0503334455'}]}),admin)).status,400);
  const c=await f.call(smsPath+'/campaign',smsCampaign({groupId,recipients:items.filter((_,i)=>i!==1)}),admin);assert.equal(c.status,200,JSON.stringify(c.data));await f.call(smsPath+'/send',{id:c.data.id},admin);
- const token=sends[0].message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1],body={name:'Verified company',registration:'SMS-GROUP-123',phone:sends[0].phoneNumber,invite:token};assert.ok(sends[0].message.match(/https:\/\/\S+/)[0].length<60);
- const preview=await f.call('phone/invite',{invite:token},outsider);assert.equal(preview.data.phone,body.phone);assert.equal(preview.data.skipDocuments,true);
- assert.equal((await f.call('apply',{...body,phone:'0503334455'},outsider)).status,400);
- assert.equal((await f.call('apply',body,outsider)).status,200);assert.ok((await f.call('session',undefined,outsider)).data.company.phone_verified);assert.equal((await f.call('session',undefined,outsider)).data.company.status,'active');
- assert.equal((await f.call('apply',{...body,registration:'OTHER-REG'},b)).status,400);
+ const body={name:'Verified company',registration:'SMS-GROUP-123',phone:sends[0].phoneNumber};assert.ok(sends[0].message.includes('https://blist.moventis.co.il/'));assert.ok(!sends[0].message.includes('/i/'));
+ assert.equal((await f.call('apply',body,outsider)).status,400);
+ const otp=await f.call('phone/request',{phone:body.phone},outsider);assert.equal(otp.status,200);const code=sends.at(-1).message.match(/BList: (\d{6})/)[1];const proof=await f.call('phone/verify',{id:otp.data.id,phone:body.phone,code},outsider);assert.equal(proof.data.skipDocuments,true);
+ assert.equal((await f.call('apply',body,outsider)).status,200);assert.equal((await f.call('session',undefined,outsider)).data.company.status,'active');
+ assert.equal((await f.call('apply',{...body,registration:'OTHER-REG'},b)).status,409);
  const registered=(await f.call(smsPath+'/group?id=registered',undefined,admin)).data.rows;assert.equal(registered.length,1);assert.equal(registered[0].phone,body.phone);
  const notice=await f.call(smsPath+'/campaign',smsCampaign({groupId:'registered',recipients:registered,message:'Новости BList'}),admin);assert.equal(notice.status,200);await f.call(smsPath+'/send',{id:notice.data.id},admin);assert.equal(sends.at(-1).message,'Новости BList');
  assert.equal((await f.call(smsPath+'/campaign',smsCampaign({groupId,recipients:[{phone:body.phone}]}),admin)).status,400);
- const unclaimed=sends[1].message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1];await f.call(smsPath+'/groups',{id:groupId,name:'Перевозчики',skipDocuments:false},admin);
- assert.equal((await f.call('apply',{...body,phone:sends[1].phoneNumber,invite:unclaimed,registration:'SMS-GROUP-456'},b)).status,200);assert.equal((await f.call('session',undefined,b)).data.company.status,'pending');assert.ok((await f.call('session',undefined,b)).data.company.phone_verified);
+ await f.call(smsPath+'/groups',{id:groupId,name:'Перевозчики',skipDocuments:false},admin);
+ const second=sends.slice(0,2).find(r=>r.phoneNumber!==body.phone).phoneNumber,otp2=await f.call('phone/request',{phone:second},b),code2=sends.at(-1).message.match(/BList: (\d{6})/)[1];await f.call('phone/verify',{id:otp2.data.id,phone:second,code:code2},b);
+ assert.equal((await f.call('apply',{...body,phone:second,registration:'SMS-GROUP-456'},b)).status,200);assert.equal((await f.call('session',undefined,b)).data.company.status,'pending');
+
 });
 test('SMS group invitations skip newly registered recipients and archived groups cannot send',async t=>{
  const f=fixture(),sent=mockSms(t,f);await connectSms(f);const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Later'},admin);await f.call(smsPath+'/group/members',{id:groupId,items:[{phone:'0501112233'}]},admin);
@@ -218,24 +220,24 @@ test('SMS uncertain response is never automatically resent and cancellation affe
  await f.call(smsPath+'/cancel',{id:second.id},admin);await f.call(smsPath+'/send',{id:second.id},admin);assert.equal(sends.length,1);
  assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients WHERE campaign=?').get(second.id).status,'cancelled');
 });
-test('SMS invitation activation requires auth, sent secret link, matching phone and explicit admin setting',async t=>{
- const f=fixture(),sends=mockSms(t,f);await connectSms(f);
- await f.call(smsPath+'/settings',{skipTelegram:true},admin);
- const c=(await f.call(smsPath+'/campaign',smsCampaign(),admin)).data;await f.call(smsPath+'/send',{id:c.id},admin);
- const token=sends[0].message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1],form={name:'Invited company',registration:'INV-123456',phone:'0501112233',invite:token};
- assert.equal((await f.call('apply',form,null)).status,401);
- assert.equal((await f.call('apply',{...form,phone:'0501112244'},outsider)).status,400);
- assert.equal((await f.call('apply',{...form,invite:'a'.repeat(64)},outsider)).status,400);
- assert.equal((await f.call('apply',form,outsider)).status,200);
- assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(outsider.id).status,'active');
+test('trusted phone activation requires an SMS code, sent campaign and a current admin exemption',async t=>{
+ const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);await f.call(smsPath+'/settings',{skipTelegram:true},admin);
+ const c=(await f.call(smsPath+'/campaign',smsCampaign(),admin)).data;const form={name:'Invited company',registration:'INV-123456',phone:'0501112233'};
+ assert.equal((await f.call('apply',form,null)).status,401);assert.equal((await f.call('apply',form,outsider)).status,400);
+ await f.call(smsPath+'/send',{id:c.id},admin);assert.equal((await f.call('phone/status',{phone:form.phone},outsider)).data.skipDocuments,false);
+ const otp=await f.call('phone/request',{phone:form.phone},outsider),code=sends.at(-1).message.match(/BList: (\d{6})/)[1];assert.equal((await f.call('phone/verify',{id:otp.data.id,phone:form.phone,code},outsider)).data.skipDocuments,true);
+ assert.equal((await f.call('apply',form,outsider)).status,200);assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(outsider.id).status,'active');assert.equal(f.sql.prepare('SELECT method FROM bl_phone_claims WHERE owner=?').get(outsider.id).method,'code');
  assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_company_verification').get().n,0);
- assert.equal((await f.call('apply',{...form,registration:'INV-654321'},b)).status,400);
- const pending=(await f.call(smsPath+'/campaign',smsCampaign({recipients:[{phone:'0504445566'}]}),admin)).data;
- const raw=f.sql.prepare('SELECT message FROM bl_sms_recipients WHERE campaign=?').get(pending.id).message.match(/\/i\/([A-Za-z0-9_-]{22})/)[1];
- assert.equal((await f.call('apply',{...form,invite:raw,phone:'0504445566',registration:'INV-765432'},b)).status,400);
+ const phone='0504445566',pending=(await f.call(smsPath+'/campaign',smsCampaign({recipients:[{phone}]}),admin)).data;
+ const otp2=await f.call('phone/request',{phone},b),code2=sends.at(-1).message.match(/BList: (\d{6})/)[1];assert.equal((await f.call('phone/verify',{id:otp2.data.id,phone,code:code2},b)).data.skipDocuments,false);
  await f.call(smsPath+'/send',{id:pending.id},admin);await f.call(smsPath+'/settings',{skipTelegram:false},admin);
- assert.equal((await f.call('apply',{...form,invite:raw,phone:'0504445566',registration:'INV-765432'},b)).status,200);
- assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(b.id).status,'pending');
+ assert.equal((await f.call('apply',{...form,phone,registration:'INV-765432'},b)).status,200);assert.equal(f.sql.prepare('SELECT status FROM bl_companies WHERE id=?').get(b.id).status,'pending');
+});
+test('old personalized links cannot substitute for an SMS code',async t=>{
+ const f=fixture(),sent=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);await f.call(smsPath+'/settings',{skipTelegram:true},admin);const c=(await f.call(smsPath+'/campaign',smsCampaign(),admin)).data;await f.call(smsPath+'/send',{id:c.id},admin);
+ const token='a'.repeat(64),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(x=>x.toString(16).padStart(2,'0')).join('');f.sql.prepare('UPDATE bl_sms_recipients SET invite_hash=? WHERE campaign=?').run(hash,c.id);
+ assert.equal((await f.call('phone/invite',{invite:token},outsider)).data.phone,'+972501112233');const body={name:'Legacy link',registration:'LEGACY-LINK',phone:'0501112233',invite:token};assert.equal((await f.call('apply',body,outsider)).status,400);
+ f.sql.prepare("INSERT INTO bl_phone_claims(phone,owner,verified,method,expires) VALUES(?,?,?,'link',0)").run('972501112233',outsider.id,new Date().toISOString());assert.equal((await f.call('apply',body,outsider)).status,400);assert.equal((await f.call('phone/status',{phone:body.phone},outsider)).data.verified,false);
 });
 test('SMS cannot use an offline device or save a rejected API key',async t=>{
  const f=fixture();mockSms(t,f,{offline:true});await connectSms(f);assert.equal((await f.call(smsPath+'/campaign',smsCampaign(),admin)).status,400);
@@ -1123,4 +1125,33 @@ test('company deletion and restoration require the administrator PIN, preserve h
 test('administrator PIN lockout applies to deletion attempts and cannot be bypassed with the company PIN',async()=>{
  const f=fixture();await f.apply();await f.call('admin/pin',{pin:'1357',confirmPin:'1357'},admin);const body={id:a.id,action:'delete',confirmName:'Company a',pin:'1234'};
  for(let i=0;i<5;i++)assert.equal((await f.call('admin/company-trash',body,admin)).status,403);assert.equal((await f.call('admin/company-trash',body,admin)).status,429);assert.equal((await f.call('admin/company-trash',{...body,pin:'1357'},admin)).status,429);assert.equal(f.sql.prepare('SELECT deleted_at FROM bl_companies WHERE id=?').get(a.id).deleted_at,null);
+});
+
+test('trusted exemptions are unavailable for archived groups, expired invitations and informational campaigns',async t=>{
+ for(const mode of ['archived','expired','notice']){const f=fixture();mockSms(t,f);await connectSms(f);const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Trusted'},admin);await f.call(smsPath+'/group/members',{id:groupId,items:[{phone:'0501112233'}]},admin);const c=(await f.call(smsPath+'/campaign',smsCampaign({groupId}),admin)).data;await f.call(smsPath+'/send',{id:c.id},admin);
+ if(mode==='archived')await f.call(smsPath+'/groups',{id:groupId,name:'Trusted',archived:true},admin);if(mode==='expired')f.sql.prepare('UPDATE bl_sms_recipients SET invite_expires=?').run('2000-01-01T00:00:00Z');if(mode==='notice')f.sql.prepare("UPDATE bl_sms_campaigns SET kind='notice'").run();
+ assert.equal((await f.call('apply',{name:'Ordinary company',registration:'ORDINARY-'+mode,phone:'0501112233'},outsider)).status,200);assert.equal((await f.call('session',undefined,outsider)).data.company.status,'pending');}
+});
+
+
+test('reimported spreadsheet phone variants stay unique and preserve the first contact name',async()=>{
+ const f=fixture(),id=crypto.randomUUID();await f.call(smsPath+'/groups',{id,name:'Excel'},admin);
+ const items=[{phone:'0531234567',name:'First'},{phone:'+972 53-123-4567',name:'Second'},{phone:'00972531234567',name:'Third'},{phone:531234567,name:'Fourth'},{phone:'0541234567',name:'Another'}];
+ const first=await f.call(smsPath+'/group/members',{id,items},admin);assert.equal(first.status,200,JSON.stringify(first.data));assert.equal(first.data.added,2);assert.equal(first.data.excluded,3);
+ const again=await f.call(smsPath+'/group/members',{id,items},admin);assert.equal(again.data.added,0);assert.equal(again.data.excluded,5);
+ const rows=(await f.call(smsPath+'/group?id='+id,undefined,admin)).data.rows;assert.equal(rows.length,2);assert.equal(rows.find(r=>r.phone==='+972531234567').name,'First');
+ assert.equal((await f.call(smsPath+'/group/members',{id,items:[{phone:'+12025550123'}]},admin)).status,400);
+});
+
+test('all contacts deduplicate registered group members and contact edits stay inside the address book',async()=>{
+ const f=fixture(),id=crypto.randomUUID();await f.call(smsPath+'/groups',{id,name:'Contacts'},admin);
+ await f.call(smsPath+'/group/members',{id,items:[{phone:'0500001234',name:'Imported'},{phone:'0531234567',name:'Other'}]},admin);await f.apply();
+ const all=await f.call(smsPath+'/group?id=all',undefined,admin);assert.equal(all.status,200,JSON.stringify(all.data));assert.equal(all.data.rows.length,2);assert.equal(all.data.rows.filter(r=>r.phone==='+972500001234').length,1);
+ const groups=(await f.call(smsPath+'/groups',undefined,admin)).data;assert.equal(groups.find(g=>g.id==='all').total,2);assert.equal(groups.find(g=>g.id==='registered').total,1);
+ assert.equal((await f.call(smsPath+'/group/contact',{id,phone:'00972500001234',name:'Renamed'},admin)).status,200);
+ assert.equal((await f.call(smsPath+'/group?id='+id,undefined,admin)).data.rows.find(r=>r.phone==='+972500001234').name,'Renamed');assert.notEqual(f.sql.prepare('SELECT name FROM bl_companies WHERE id=?').get(a.id).name,'Renamed');
+ assert.equal((await f.call(smsPath+'/group/contact',{id,phone:'0531234567',name:'Intrusion'},outsider)).status,403);
+ assert.equal((await f.call(smsPath+'/group/members',{id:'all',items:[{phone:'0551234567'}]},admin)).status,400);
+ await f.call(smsPath+'/groups',{id,name:'Contacts',archived:true},admin);assert.equal((await f.call(smsPath+'/group/contact',{id,phone:'0531234567',name:'No'},admin)).status,404);
+ assert.equal((await f.call(smsPath+'/group?id=all',undefined,admin)).data.rows.length,1);
 });

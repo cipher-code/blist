@@ -1660,16 +1660,16 @@
     "he": "איפוס PIN"
   },
   "Заблокировать доступ компании?": {
-    "en": "Block company access?",
+    "en": "Block this company's access?",
     "he": "לחסום את גישת החברה?"
   },
   "Восстановить доступ компании?": {
-    "en": "Restore company access?",
+    "en": "Restore this company's access?",
     "he": "לשחזר את גישת החברה?"
   },
   "Сбросить PIN компании? Потребуется задать новый PIN.": {
     "en": "Reset the company PIN? A new PIN will be required.",
-    "he": "לאפס את קוד החברה? יהיה צורך להגדיר קוד חדש."
+    "he": "לאפס את קוד ה-PIN של החברה? יהיה צורך להגדיר קוד חדש."
   },
   "Неверный PIN компании": {
     "en": "Incorrect company PIN",
@@ -3165,7 +3165,7 @@
   },
   "Зарегистрированные · SMS подтверждён": {
     "en": "Registered · SMS verified",
-    "he": "נרשמו · טלפון מאומת ב-SMS"
+    "he": "רשומים · אומתו ב-SMS"
   },
   "Обновить группу": {
     "en": "Refresh group",
@@ -4438,5 +4438,213 @@
   "Позже": {
     "en": "Later",
     "he": "מאוחר יותר"
+  },
+  "Номер подтверждён по SMS и найден в доверенной рассылке. Проверка через Telegram не требуется.": {
+    "en": "The number is verified by SMS and appears in a trusted campaign. Telegram verification is not required.",
+    "he": "המספר אומת ב-SMS ונמצא במשלוח מהימן. אין צורך באימות בטלגרם."
+  },
+  "Подтвердите телефон SMS-кодом. Для номеров из доверенной рассылки проверка через Telegram не требуется.": {
+    "en": "Verify your phone with an SMS code. Numbers in a trusted campaign do not need Telegram verification.",
+    "he": "אמתו את הטלפון בקוד SMS. מספרים ממשלוח מהימן אינם נדרשים לאימות בטלגרם."
+  },
+  "Телефон обязательно подтверждается SMS-кодом. Эта настройка отменяет только проверку документов через Telegram.": {
+    "en": "An SMS code is always required to verify the phone. This setting skips only the Telegram document check.",
+    "he": "אימות הטלפון בקוד SMS הוא חובה. הגדרה זו מבטלת רק את בדיקת המסמכים בטלגרם."
+  },
+  "{ссылка} — общий адрес регистрации. Телефон подтверждается отдельным SMS-кодом. Если ссылки нет в тексте, она добавится в конце.": {
+    "en": "{ссылка} — the shared registration URL. The phone is verified with a separate SMS code. If omitted, the link is appended.",
+    "he": "{ссылка} — כתובת הרשמה משותפת. הטלפון מאומת בקוד SMS נפרד. אם הקישור אינו בטקסט הוא יצורף בסופו."
+  },
+  "Номера из доверенной рассылки активируются после SMS-кода без проверки в Telegram": {
+    "en": "Trusted campaign numbers activate after SMS verification, without Telegram checks",
+    "he": "מספרים ממשלוח מהימן מופעלים לאחר אימות SMS ללא בדיקה בטלגרם"
+  },
+  "Telegram и проверка": {
+    "en": "Telegram verification",
+    "he": "אימות ב-Telegram"
+  },
+  "Вклад": {
+    "en": "Contribution",
+    "he": "תרומה"
+  },
+  "Восстановление компании": {
+    "en": "Restore company",
+    "he": "שחזור חברה"
+  },
+  "Все контакты": {
+    "en": "All contacts",
+    "he": "כל אנשי הקשר"
+  },
+  "Выбор группы": {
+    "en": "Choose group",
+    "he": "בחירת קבוצה"
+  },
+  "Выбрать по фильтру (до 500)": {
+    "en": "Select filtered (up to 500)",
+    "he": "בחירת תוצאות הסינון (עד 500)"
+  },
+  "Выбрать страницу": {
+    "en": "Select page",
+    "he": "בחירת העמוד"
+  },
+  "Группа": {
+    "en": "Group",
+    "he": "קבוצה"
+  },
+  "Группы контактов": {
+    "en": "Contact groups",
+    "he": "קבוצות אנשי קשר"
+  },
+  "Для отправки проверьте подключение и устройство": {
+    "en": "Check the connection and device before sending",
+    "he": "לפני השליחה יש לבדוק את החיבור והמכשיר"
+  },
+  "Для этого действия нужен PIN администратора": {
+    "en": "Administrator PIN required",
+    "he": "נדרש קוד PIN של מנהל"
+  },
+  "Добавить контакт": {
+    "en": "Add contact",
+    "he": "הוספת איש קשר"
+  },
+  "Добавить контакты из файла или Google": {
+    "en": "Import contacts from a file or Google",
+    "he": "ייבוא אנשי קשר מקובץ או מ-Google"
+  },
+  "Доверенная группа: без проверки в Telegram": {
+    "en": "Trusted group: no Telegram verification",
+    "he": "קבוצה מהימנה: ללא אימות ב-Telegram"
+  },
+  "Доверенная группа: после SMS-кода регистрация без Telegram": {
+    "en": "Trusted group: SMS verification, no Telegram documents",
+    "he": "קבוצה מהימנה: אימות ב-SMS, ללא מסמכים ב-Telegram"
+  },
+  "Доступ и дополнительные действия": {
+    "en": "Access and more actions",
+    "he": "גישה ופעולות נוספות"
+  },
+  "Ещё": {
+    "en": "More",
+    "he": "עוד"
+  },
+  "Загружены первые 5000 контактов. Выберите группу для остальных контактов.": {
+    "en": "Showing the first 5,000 contacts. Select a group to see the rest.",
+    "he": "מוצגים 5,000 אנשי הקשר הראשונים. בחרו קבוצה להצגת השאר."
+  },
+  "Зарегистрированы": {
+    "en": "Registered",
+    "he": "רשומים"
+  },
+  "Изменить": {
+    "en": "Edit",
+    "he": "עריכה"
+  },
+  "Изменить данные": {
+    "en": "Edit details",
+    "he": "עריכת פרטים"
+  },
+  "Импорт": {
+    "en": "Import",
+    "he": "ייבוא"
+  },
+  "Импорт доступен без подключения SimBridge. Подключение требуется только для отправки.": {
+    "en": "Import works without SimBridge. A connection is required only to send messages.",
+    "he": "ניתן לייבא ללא חיבור ל-SimBridge. החיבור נדרש רק לשליחת הודעות."
+  },
+  "Компания или контакт": {
+    "en": "Company or contact",
+    "he": "חברה או איש קשר"
+  },
+  "Компания, телефон или email": {
+    "en": "Company, phone or email",
+    "he": "חברה, טלפון או דוא״ל"
+  },
+  "Контакт обновлён": {
+    "en": "Contact updated",
+    "he": "איש הקשר עודכן"
+  },
+  "Контакты выбранной группы": {
+    "en": "Selected group contacts",
+    "he": "אנשי הקשר בקבוצה שנבחרה"
+  },
+  "Контакты и группы": {
+    "en": "Contacts and groups",
+    "he": "אנשי קשר וקבוצות"
+  },
+  "Контакты не найдены. Измените поиск или добавьте контакты в группу.": {
+    "en": "No contacts found. Change your search or add contacts to the group.",
+    "he": "לא נמצאו אנשי קשר. שנו את החיפוש או הוסיפו אנשי קשר לקבוצה."
+  },
+  "Контакты сохранятся в архиве. Отправка по группе будет недоступна.": {
+    "en": "Contacts remain in the archive. Messaging this group will be disabled.",
+    "he": "אנשי הקשר יישמרו בארכיון. שליחה לקבוצה לא תהיה זמינה."
+  },
+  "Найти группу": {
+    "en": "Find group",
+    "he": "חיפוש קבוצה"
+  },
+  "Не зарегистрированы": {
+    "en": "Not registered",
+    "he": "לא רשומים"
+  },
+  "Новая рассылка": {
+    "en": "New campaign",
+    "he": "משלוח חדש"
+  },
+  "Обновить": {
+    "en": "Refresh",
+    "he": "רענון"
+  },
+  "Обычная группа: SMS-код и проверка документов": {
+    "en": "Standard group: SMS code and document verification",
+    "he": "קבוצה רגילה: קוד SMS ואימות מסמכים"
+  },
+  "Открыть подключение": {
+    "en": "Open connection settings",
+    "he": "פתיחת הגדרות חיבור"
+  },
+  "Подключение": {
+    "en": "Connection",
+    "he": "חיבור"
+  },
+  "Проверить": {
+    "en": "Review",
+    "he": "בדיקה"
+  },
+  "Проверить компанию": {
+    "en": "Review company",
+    "he": "בדיקת חברה"
+  },
+  "Разделы рассылок": {
+    "en": "Messaging sections",
+    "he": "מדורי משלוחים"
+  },
+  "Рассылки и группы": {
+    "en": "Messaging and groups",
+    "he": "משלוחים וקבוצות"
+  },
+  "Сохранить название": {
+    "en": "Save name",
+    "he": "שמירת שם"
+  },
+  "Убрать выбранные контакты из этой группы?": {
+    "en": "Remove selected contacts from this group?",
+    "he": "להסיר את אנשי הקשר שנבחרו מהקבוצה?"
+  },
+  "Убрать из группы": {
+    "en": "Remove from group",
+    "he": "הסרה מהקבוצה"
+  },
+  "Удаление компании": {
+    "en": "Delete company",
+    "he": "מחיקת חברה"
+  },
+  "Фильтр регистрации": {
+    "en": "Registration filter",
+    "he": "סינון לפי רישום"
+  },
+  "контактов": {
+    "en": "contacts",
+    "he": "אנשי קשר"
   }
 }
