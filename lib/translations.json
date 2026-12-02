@@ -176,8 +176,8 @@
     "he": "טלפון עסקי"
   },
   "После подачи заявки отправьте документ с номером компании через Telegram.": {
-    "en": "After applying, send a document showing your company number through Telegram.",
-    "he": "לאחר הגשת הבקשה שלחו בטלגרם מסמך המציג את מספר החברה."
+    "en": "After applying, send a document showing the company number through Telegram.",
+    "he": "לאחר שליחת הבקשה שלחו מסמך עם מספר החברה דרך טלגרם."
   },
   "Создать заявку": {
     "en": "Create application",
@@ -4218,5 +4218,49 @@
   "Запись принадлежит другой компании": {
     "en": "The record belongs to another company",
     "he": "הרשומה שייכת לחברה אחרת"
+  },
+  "Пользовательское соглашение": {
+    "en": "User agreement",
+    "he": "הסכם משתמש"
+  },
+  "Я принимаю": {
+    "en": "I accept the",
+    "he": "אני מסכים ל"
+  },
+  "и правила публикации, ознакомился с": {
+    "en": "and publication rules, have read the",
+    "he": "ולכללי הפרסום, קראתי את"
+  },
+  "Политикой конфиденциальности": {
+    "en": "Privacy policy",
+    "he": "מדיניות הפרטיות"
+  },
+  "и согласен на обработку данных кабинета для работы сервиса.": {
+    "en": "and consent to processing my account information to operate the service.",
+    "he": "ומסכים לעיבוד פרטי החשבון לצורך הפעלת השירות."
+  },
+  "Примите актуальное пользовательское соглашение и правила публикации": {
+    "en": "Accept the current user agreement and publication rules",
+    "he": "יש להסכים להסכם המשתמש ולכללי הפרסום העדכניים"
+  },
+  "Проверка документов не требуется: ваша компания уже проверена в группе. После регистрации доступ откроется автоматически.": {
+    "en": "Document verification is not required: your company has already been verified in the group. Access will open automatically after registration.",
+    "he": "אין צורך בבדיקת מסמכים: החברה שלכם כבר אומתה בקבוצה. הגישה תיפתח אוטומטית לאחר ההרשמה."
+  },
+  "Законность и минимум данных": {
+    "en": "Lawfulness and minimum information",
+    "he": "חוקיות וצמצום מידע"
+  },
+  "Не публикуйте паспорт, удостоверение личности, адрес проживания, банковские реквизиты, сведения о здоровье, семье, национальности или религии. Не раскрывайте чужую переписку и данные третьих лиц. Согласие компании с правилами не заменяет законного основания для передачи данных работника.": {
+    "en": "Do not publish passports, identity documents, home addresses, bank details or information about health, family, ethnicity or religion. Do not disclose private correspondence or third-party information. A company accepting the rules does not supply a lawful basis for sharing a worker’s information.",
+    "he": "אין לפרסם דרכון, תעודת זהות, כתובת מגורים, פרטי בנק או מידע על בריאות, משפחה, מוצא או דת. אין לחשוף התכתבות פרטית או פרטי צדדים שלישיים. הסכמת החברה לכללים אינה מחליפה בסיס חוקי להעברת מידע על עובד."
+  },
+  "Без обвинений и травли": {
+    "en": "No unsupported accusations or harassment",
+    "he": "ללא האשמות לא מבוססות או הטרדה"
+  },
+  "Описывайте наблюдаемые действия и последствия без ярлыков и неподтверждённых обвинений в преступлении. Срочный розыск — запрос сведений у компаний, а не призыв преследовать человека. Анонимность комментария скрывает компанию от других участников, но не от администратора и не снимает ответственность автора.": {
+    "en": "Describe observed actions and consequences without labels or unsupported allegations of crime. An urgent information request asks companies for information and must not incite pursuit or harassment. Anonymous comments hide the company from other participants, not the administrator, and do not remove the author’s responsibility.",
+    "he": "יש לתאר פעולות שנצפו ותוצאות ללא תוויות או האשמות לא מבוססות בפלילים. בקשת מידע דחופה מיועדת לקבלת מידע מחברות ואינה קריאה למרדף או להטרדה. תגובה אנונימית מסתירה את החברה ממשתתפים אחרים אך לא מהמנהל ואינה מסירה אחריות מהכותב."
   }
 }

@@ -16,6 +16,7 @@ import {useI18n} from './i18n';
 import {useEffect,useRef,useState} from 'react';
 import {Search,Plus,X,Menu,Bell,BookUser,Users,FileText,Building2,Inbox,LogOut,Upload,Phone,Mail,Clock,MessageSquare,Paperclip,Check,LoaderCircle,AlertCircle,Download,ContactRound,Flame} from 'lucide-react';
 import {parseContactFile,phoneContacts} from '../lib/contact-import.mjs';
+import {TERMS_VERSION} from '../lib/user-agreement.mjs';
 import {publicationRules} from '../lib/publication-rules.mjs';
 import {AdminPanel} from './admin-panel';
 import {PhoneVerification} from './phone-verification';
@@ -121,7 +122,8 @@ export default function App(){
     <Field name="registration" label={t("Номер компании (ח״פ или עוסק מורשה)")}/>
     <PhoneVerification request={request} invite={hasSmsInvite?sessionStorage.getItem('blist-sms-invite'):null} key={hasSmsInvite?'invite':'normal'}/>
     <Field name="website" label={t("Сайт компании (необязательно)")} type="text" required={false} placeholder="example.com"/>
-    <p className="form-note">{t("После подачи заявки отправьте документ с номером компании через Telegram. По персональному SMS-приглашению проверка может быть пропущена.")}</p>
+    {!hasSmsInvite&&<p className="form-note">{t("После подачи заявки отправьте документ с номером компании через Telegram.")}</p>}
+    <input type="hidden" name="termsVersion" value={TERMS_VERSION}/><label className="consent-check"><input type="checkbox" name="acceptTerms" value="yes" required/><span>{t("Я принимаю")} <a href="/terms" target="_blank" rel="noreferrer">{t("Пользовательское соглашение")}</a> {t("и правила публикации, ознакомился с")} <a href="/privacy" target="_blank" rel="noreferrer">{t("Политикой конфиденциальности")}</a> {t("и согласен на обработку данных кабинета для работы сервиса.")}</span></label>
     {hasSmsInvite&&<button type="button" className="button" onClick={()=>{sessionStorage.removeItem('blist-sms-invite');setHasSmsInvite(false);notify(t('Можно подать обычную заявку'))}}>{t('Подать обычную заявку без приглашения')}</button>}
     <button className="button dark" disabled={busy}>{t("Создать заявку")}</button>
    </form>}

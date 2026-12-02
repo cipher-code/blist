@@ -182,3 +182,5 @@ html[dir=rtl] .sidebar nav button,html[dir=rtl] th,html[dir=rtl] td{text-align:s
 @media(min-width:1051px){.sidebar .workspace-switch>div{min-width:0}.sidebar .workspace-switch strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 .phone-number-fields{display:flex;align-items:stretch;gap:10px}.phone-number-fields select{width:96px;flex:none;min-height:44px;padding:10px;border:1px solid var(--line,#ddd);background:white;color:inherit;font:inherit}.phone-number-fields input{flex:1;min-width:0}
+
+.consent-check{display:flex;align-items:flex-start;gap:10px;margin:20px 0;font-size:0.95rem;line-height:1.6}.consent-check input{flex:none;width:18px;height:18px;margin-top:4px}.consent-check a{text-decoration:underline;text-underline-offset:3px}
