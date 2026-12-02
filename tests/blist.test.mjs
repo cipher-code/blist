@@ -14,7 +14,7 @@ test('only a phone verified for another company blocks registration, SMS verific
  f.sql.prepare("INSERT INTO bl_companies (id,email,name,registration,phone,status,created) VALUES (?,?,?,?,?,'active',?)").run(a.id,a.email,'Unverified legacy company','LEGACY-123','972501112233',new Date().toISOString());
  const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Numbers'},admin);await f.call(smsPath+'/group/members',{id:groupId,items:[{phone:'0501112233'}]},admin);
  assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows[0].registered,0);
- const challenge=await f.call('phone/request',{phone:'0501112233'},outsider);assert.equal(challenge.status,200,JSON.stringify(challenge.data));const code=sent.at(-1).message.match(/BList: (\d{6})/)[1];
+ const challenge=await f.call('phone/request',{phone:'0501112233'},outsider);assert.equal(challenge.status,200,JSON.stringify(challenge.data));assert.match(sent.at(-1).message,/קוד אימות הטלפון/);assert.doesNotMatch(sent.at(-1).message,/код подтверждения/);const code=sent.at(-1).message.match(/BList: (\d{6})/)[1];
  assert.equal((await f.call('phone/verify',{id:challenge.data.id,phone:'+972 50-111-2233',code},outsider)).status,200);
  assert.equal((await f.call('apply',{name:'Verified owner',registration:'VERIFIED-123',phone:'0501112233'},outsider)).status,200);
  assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_companies WHERE phone=? AND phone_verified IS NOT NULL').get('972501112233').n,1);
@@ -386,21 +386,21 @@ test('Telegram full flow preserves activation binding and restores previously lo
  const sender=f.sql.prepare('SELECT telegram_sender FROM bl_company_verification WHERE company=?').get(a.id).telegram_sender;assert.ok(sender);
  assert.equal((await f.call('moderation/companies',{id:a.id,status:'active',documentChecked:true},admin)).status,200);
  assert.equal(f.sql.prepare('SELECT telegram_sender FROM bl_company_verification WHERE company=?').get(a.id).telegram_sender,sender);
- await f.send(f.update(901,{text:'/status'}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
- await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/Найдены записи/);assert.ok(f.calls.at(-1).params.text.includes(f.form().description));assert.ok(!f.calls.at(-1).params.text.includes(f.form().birthday));assert.equal(f.calls.at(-1).params.protect_content,true);
+ await f.send(f.update(901,{text:'/status'}));assert.match(f.calls.at(-1).params.text,/החברה מאומתת/);
+ await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/נמצאו רשומות/);assert.ok(f.calls.at(-1).params.text.includes(f.form().description));assert.ok(!f.calls.at(-1).params.text.includes(f.form().birthday));assert.equal(f.calls.at(-1).params.protect_content,true);
  assert.equal((await f.call('search-status')).data.remaining,29);
  f.sql.prepare('UPDATE bl_company_verification SET telegram_sender=NULL WHERE company=?').run(a.id);
- await f.send(f.update(901,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/Компания проверена/);
- await f.send(f.update(902,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/другому Telegram-чату/);
- await f.call('moderation/companies',{id:a.id,status:'suspended'},admin);await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/только проверенной/);
+ await f.send(f.update(901,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/החברה מאומתת/);
+ await f.send(f.update(902,{text:'/start '+code}));assert.match(f.calls.at(-1).params.text,/צ׳אט טלגרם אחר/);
+ await f.call('moderation/companies',{id:a.id,status:'suspended'},admin);await f.send(f.update(901,{text:'/search '+f.form().phone}));assert.match(f.calls.at(-1).params.text,/לחברה מאומתת/);
 });
 test('Telegram menu persists language per chat and combines verification with gated search',async t=>{
  const f=telegramFixture(t);
- await f.send(f.update(801,{text:'English'}));assert.match(f.calls.at(-1).params.text,/BList Bot — choose/);assert.equal(f.calls.at(-1).params.reply_markup.is_persistent,true);
- await f.send(f.update(801,{text:'Verify company'}));assert.match(f.calls.at(-1).params.text,/First apply/);
- await f.send(f.update(801,{text:'/search +972501234567'}));assert.match(f.calls.at(-1).params.text,/verified company/);
+ await f.send(f.update(801,{text:'English'}));assert.match(f.calls.at(-1).params.text,/BList Bot — בחרו פעולה/);assert.equal(f.calls.at(-1).params.reply_markup.is_persistent,true);
+ await f.send(f.update(801,{text:'Verify company'}));assert.match(f.calls.at(-1).params.text,/תחילה/);
+ await f.send(f.update(801,{text:'/search +972501234567'}));assert.match(f.calls.at(-1).params.text,/חברה מאומתת/);
  await f.send(f.update(801,{text:'עברית'}));await f.send(f.update(801,{text:'/status'}));assert.match(f.calls.at(-1).params.text,/תחילה/);
- await f.send(f.update(802,{text:'/start'}));assert.match(f.calls.at(-1).params.text,/выберите действие/);
+ await f.send(f.update(802,{text:'/start'}));assert.match(f.calls.at(-1).params.text,/בחרו פעולה/);
  assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_settings WHERE key LIKE 'telegram-language:%'").get().n,1);
 });
 
@@ -413,11 +413,11 @@ test('Telegram binding rejects unknown codes, another sender, and another pendin
  assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_company_verification WHERE telegram_sender IS NOT NULL').get().n,0);
  await f.send(f.update(101,{text:'/start '+aCode}));
  await f.send(f.update(102,{text:'/start '+aCode}));
- assert.match(f.calls.at(-1).params.text,/другому Telegram-чату/);
+ assert.match(f.calls.at(-1).params.text,/צ׳אט טלגרם אחר/);
  await f.send(f.update(101,{text:'/start '+bCode}));
- assert.match(f.calls.at(-1).params.text,/другая заявка/);
+ assert.match(f.calls.at(-1).params.text,/בקשה אחרת/);
  await f.send(f.update(101,{document:{mime_type:'text/plain',file_id:'bad-format'}}));
- assert.match(f.calls.at(-1).params.text,/фото либо файл PDF/);
+ assert.match(f.calls.at(-1).params.text,/כתמונה או PDF/);
  assert.equal(f.calls.filter(x=>x.method==='copyMessage').length,0);
  assert.equal((await f.call('session')).data.verification.received,null);
 });
@@ -428,7 +428,7 @@ test('PDF delivery marks the correct application only after confirmed copy; appr
  f.failCopy();const failed=f.update(101,{document:{mime_type:'application/pdf',file_id:'test-pdf'}});
  assert.equal((await f.send(failed)).status,204);
  assert.equal((await f.call('session')).data.verification.received,null);
- assert.match(f.calls.at(-1).params.text,/не подтвердил передачу/);
+ assert.match(f.calls.at(-1).params.text,/לא אישרה מסירה/);
  f.restoreCopy();await f.send(failed);
  assert.equal(f.calls.filter(x=>x.method==='copyMessage').length,1);
  const proof=f.update(101,{document:{mime_type:'application/pdf',file_id:'test-pdf-new-message'}});
@@ -437,7 +437,7 @@ test('PDF delivery marks the correct application only after confirmed copy; appr
  assert.equal(copied.at(-1).params.from_chat_id,101);
  assert.equal(copied.at(-1).params.protect_content,true);
  assert.ok(copied.at(-1).params.caption.includes(code));
- assert.ok(copied.at(-1).params.caption.includes('Название компании: Company '+a.id));
+ assert.ok(copied.at(-1).params.caption.includes('שם החברה: Company '+a.id));
  assert.ok((await f.call('session')).data.verification.received);
  assert.equal(f.objects.size,0);
  assert.equal((await f.call('registry?q=Работник')).status,403);
@@ -447,7 +447,7 @@ test('PDF delivery marks the correct application only after confirmed copy; appr
  assert.equal((await f.call('session')).data.verification,null);
  assert.equal((await f.call('registry?q=Работник')).status,200);
  await f.send(f.update(101,{text:'/start '+code}));
- assert.match(f.calls.at(-1).params.text,/Компания проверена/);
+ assert.match(f.calls.at(-1).params.text,/החברה מאומתת/);
  assert.equal((await f.call('moderation/companies',{id:a.id,status:'suspended'},admin)).status,200);
  assert.equal((await f.call('registry?q=Работник')).status,403);
 });
@@ -616,7 +616,7 @@ test('failed photo storage releases the reserved slot and legacy photos still bl
  f.env.BUCKET.put=put;assert.equal((await f.call(path,photoForm())).status,200);
  f.sql.prepare('UPDATE bl_materials SET photo_worker=NULL').run();assert.equal((await f.call(path,photoForm())).status,409);
 });
-test('daily digest includes case details without links and is idempotent for active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);await f.apply(outsider,false);const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const first=await prepareDigest(f.env);assert.equal(first.companies,2);assert.equal(first.entries,1);assert.equal(first.pending.length,2);await prepareDigest(f.env);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_digests').get().n,2);assert.equal(f.sql.prepare("SELECT count(*) AS n FROM bl_notifications WHERE kind='daily'").get().n,2);const claimed=await claimEmail(f.env,first.pending[0].id);assert.equal(claimed.claimed,true);assert.ok(!claimed.text.includes('1990-03-15'));assert.ok(claimed.text.includes('972500009991'));assert.ok(claimed.text.includes('Описание вымышленного случая'));assert.ok(!claimed.text.includes('https://blist.moventis.co.il'));assert.ok(!claimed.html.includes('<a '));assert.equal((await claimEmail(f.env,first.pending[0].id)).claimed,false);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'test-message-id'})).ok,true);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'repeat'})).ok,false)});
+test('daily digest includes case details without links and is idempotent for active companies',async()=>{const f=fixture();await f.apply();await f.apply(b);await f.apply(outsider,false);const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const first=await prepareDigest(f.env);assert.equal(first.companies,2);assert.equal(first.entries,1);assert.equal(first.pending.length,2);await prepareDigest(f.env);assert.equal(f.sql.prepare('SELECT count(*) AS n FROM bl_digests').get().n,2);assert.equal(f.sql.prepare("SELECT count(*) AS n FROM bl_notifications WHERE kind='daily'").get().n,2);const claimed=await claimEmail(f.env,first.pending[0].id);assert.equal(claimed.claimed,true);assert.match(claimed.subject,/רשומות חדשות/);assert.match(claimed.text,/סיכום יומי/);assert.match(claimed.html,/dir="rtl"/);assert.ok(!claimed.text.includes('1990-03-15'));assert.ok(claimed.text.includes('972500009991'));assert.ok(claimed.text.includes('Описание вымышленного случая'));assert.ok(!claimed.text.includes('https://blist.moventis.co.il'));assert.ok(!claimed.html.includes('<a '));assert.equal((await claimEmail(f.env,first.pending[0].id)).claimed,false);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'test-message-id'})).ok,true);assert.equal((await finishEmail(f.env,{id:claimed.id,status:'sent',messageId:'repeat'})).ok,false)});
 test('queued email cannot be claimed after company suspension',async()=>{const f=fixture();await f.apply();const e=await f.entry();await f.approve(e.id);f.sql.prepare('UPDATE bl_entries SET approved=? WHERE id=?').run(yesterday()+'T12:00:00Z',e.id);const digest=await prepareDigest(f.env);f.sql.prepare("UPDATE bl_companies SET status='suspended' WHERE id=?").run(a.id);assert.equal((await claimEmail(f.env,digest.pending[0].id)).claimed,false)});
 test('MCP daily writer rejects non-administrator',async()=>{const f=fixture();await f.apply();const req=()=>new Request('https://blist.test/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'blist_prepare_daily_digest',arguments:{}}})});const denied=await (await handleMcp(req(),f.env,a)).json();assert.equal(denied.result.isError,true);const allowed=await (await handleMcp(req(),f.env,admin)).json();assert.equal(allowed.result.isError,undefined)});
 test('Jerusalem daily boundary accounts for summer and winter offsets',()=>{assert.equal(dayStart('2026-11-27'),'2026-11-26T22:00:00.000Z');assert.equal(dayStart('2026-07-15'),'2026-07-14T21:00:00.000Z')});
@@ -806,7 +806,7 @@ test('website and Telegram share the atomic 30 search limit',async t=>{
  for(let i=0;i<29;i++)assert.equal((await f.call('registry?q=missing')).status,200);
  await f.send(f.update(101,{text:'0500001234'}));
  assert.equal((await f.call('search-status')).data.remaining,0);
- await f.send(f.update(101,{text:'0500001234'}));assert.match(f.calls.at(-1).params.text,/Дневной лимит поисков исчерпан/);
+ await f.send(f.update(101,{text:'0500001234'}));assert.match(f.calls.at(-1).params.text,/מכסת החיפושים היומית נוצלה/);
  assert.equal((await f.call('registry?q=missing')).status,429);
 });
 
@@ -845,10 +845,10 @@ test('digest excludes hidden/deleted entries at send time and escapes HTML',asyn
 test('notifications contain daily case details and distinguish related company additions and urgent comments',async()=>{
  const f=fixture();await f.apply();await f.apply(b);const e=await f.entry();
  const addition=await f.entry({workerId:e.workerId,urgent:true,urgentReason:'Просим срочно поделиться сведениями по случаю.'},b);
- const mine=(await f.call('notifications')).data.find(n=>JSON.parse(n.body).entryId===addition.id);assert.equal(mine.title,'Срочный розыск по работнику из ваших записей');assert.equal(mine.records[0].phone,'972500009991');assert.ok(mine.records[0].description);
+ const mine=(await f.call('notifications')).data.find(n=>JSON.parse(n.body).entryId===addition.id);assert.equal(mine.title,'בקשת מידע דחופה על עובד מהדיווחים שלכם');assert.equal(mine.records[0].phone,'972500009991');assert.ok(mine.records[0].description);
  const comment={text:'Анонимные сведения по срочному запросу.',requestId:crypto.randomUUID(),anonymous:true};await f.call('urgent/'+addition.id+'/comments',comment);await f.call('urgent/'+addition.id+'/comments',comment);
  const note=(await f.call('notifications',undefined,b)).data.filter(n=>n.kind==='urgent_comment');assert.equal(note.length,1);assert.equal(note[0].comment.company_name,'Анонимная компания');assert.equal(note[0].comment.author_name,null);assert.ok(!('company' in note[0].comment));
- const second=await f.entry({workerId:e.workerId,title:'Другой конкретный случай'},b);assert.equal((await f.call('notifications')).data.find(n=>JSON.parse(n.body).entryId===second.id).title,'Новая ситуация по работнику из ваших записей');
+ const second=await f.entry({workerId:e.workerId,title:'Другой конкретный случай'},b);assert.equal((await f.call('notifications')).data.find(n=>JSON.parse(n.body).entryId===second.id).title,'מקרה חדש על עובד מהדיווחים שלכם');
  f.sql.prepare('UPDATE bl_entries SET approved=?').run(yesterday()+'T12:00:00Z');await prepareDigest(f.env);
  const daily=(await f.call('notifications')).data.find(n=>n.kind==='daily');assert.equal(daily.records.length,3);assert.equal(daily.records[0].name,'Тестовый Работник');
  f.sql.prepare('UPDATE bl_workers SET deleted=1 WHERE id=?').run(e.workerId);assert.equal((await f.call('notifications')).data.find(n=>n.kind==='daily').records.length,0);
@@ -906,7 +906,7 @@ test('participant benefits activate automatically at five workers and revoke bel
 });
 test('participant Telegram searches share the extended site quota',async t=>{
  const f=telegramFixture(t);await f.apply();for(let i=0;i<5;i++)await f.entry({name:'Добавленный Работник '+i,phone:'050900000'+i});const code=f.sql.prepare('SELECT code FROM bl_company_verification WHERE company=?').get(a.id).code;await f.send(f.update(101,{text:'/start '+code}));
- for(let i=0;i<49;i++)await f.call('registry?q=missing');await f.send(f.update(101,{text:'0501234567'}));assert.equal((await f.call('search-status')).data.remaining,0);await f.send(f.update(101,{text:'0501234567'}));assert.match(f.calls.at(-1).params.text,/Дневной лимит поисков исчерпан/);
+ for(let i=0;i<49;i++)await f.call('registry?q=missing');await f.send(f.update(101,{text:'0501234567'}));assert.equal((await f.call('search-status')).data.remaining,0);await f.send(f.update(101,{text:'0501234567'}));assert.match(f.calls.at(-1).params.text,/מכסת החיפושים היומית נוצלה/);
 });
 
 test('automatic bronze gold platinum levels count distinct original published workers only',async()=>{

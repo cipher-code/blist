@@ -86,6 +86,7 @@ test('Google callback creates an opaque revocable session; no ChatGPT identity i
  const replay=await f.complete(flow);assert.equal(replay.headers.get('location'),'/?auth_error=expired');
  assert.equal(f.requests.filter(r=>r.url==='https://oauth2.googleapis.com/token').length,1);
  assert.equal(await getGoogleUser(new Request(origin+'/api/session',{headers:{'oai-authenticated-user-id':'admin','oai-authenticated-user-email':ADMIN_EMAIL}}),f.env),null);
+ f.sql.prepare("INSERT INTO bl_phone_claims (phone,owner,verified,method,expires) VALUES (?,?,?,'code',?)").run('972500001234',user.id,new Date().toISOString(),Date.now()+1800000);
  const register=await simpleHandle(new Request(origin+'/api/apply',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({name:'Google test company',registration:'QA-20261127',phone:'0500001234'})}),f.env,user);
  assert.equal(register.status,200);
  assert.equal((await simpleHandle(new Request(origin+'/api/registry'),f.env,user)).status,403);

@@ -57,7 +57,7 @@ test('PIN recovery uses stored company email and resets once without old PIN',as
  f.sql.prepare('INSERT INTO bl_companies (id,email,name,registration,phone,status,created) VALUES (?,?,?,?,?,?,?)').run(user.id,user.email,'Fixture','QA-EMAIL','972500000000','active',new Date().toISOString());
  f.sql.prepare('INSERT INTO bl_company_pins (company,salt,hash) VALUES (?,?,?)').run(user.id,'old','old-hash');
  const recovered=await f.call('company/pin/recover',{email:'attacker@example.com'},cookie);assert.equal(recovered.status,200);
- const message=f.messages.at(-1);assert.equal(message.to[0].email,user.email);
+ const message=f.messages.at(-1);assert.equal(message.to[0].email,user.email);assert.equal(message.subject,'BList — איפוס קוד PIN');assert.match(message.bodyValues.text.value,/קוד PIN חדש/);
  const token=message.bodyValues.text.value.match(/reset-pin#([^\s]+)/)[1];
  assert.ok(!JSON.stringify(f.sql.prepare("SELECT * FROM bl_email_challenges WHERE purpose='pin'").get()).includes(token.split('.')[1]));
  const body={token,pin:'2468',confirmPin:'2468'};
@@ -79,4 +79,9 @@ test('blocked companies and expired PIN links cannot reset PIN; anonymous reques
 test('uncertain mail submission is not retried and its code is invalidated',async t=>{
  const f=fixture(t);f.failSend();assert.equal((await f.call('auth/email/request',{email:'fixture@example.com'})).status,502);
  assert.equal(f.submissions(),1);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_email_challenges').get().n,0);
+});
+
+test('service sign-in and PIN recovery emails use Hebrew regardless of requested UI language',async t=>{
+ const f=fixture(t);
+ for(const lang of ['ru','en','he']){const r=await f.call('auth/email/request',{email:lang+'@example.test',lang});assert.equal(r.status,200);const m=f.messages.at(-1);assert.equal(m.subject,'BList — קוד כניסה');assert.match(m.bodyValues.text.value,/קוד הכניסה/);assert.doesNotMatch(m.bodyValues.text.value,/Код входа|Your sign-in/)}
 });
