@@ -3322,5 +3322,9 @@
   "Закрыть меню": {
     "en": "Close menu",
     "he": "סגירת תפריט"
+  },
+  "Телефон уже подтверждён за другой компанией. Войдите в её кабинет или обратитесь в поддержку.": {
+    "en": "This phone is already verified for another company. Sign in to that account or contact support.",
+    "he": "הטלפון כבר אומת עבור חברה אחרת. היכנסו לחשבון שלה או פנו לתמיכה."
   }
 }

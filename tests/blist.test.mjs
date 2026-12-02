@@ -8,6 +8,23 @@ const admin={id:'admin',email:ADMIN_EMAIL},a={id:'a',email:'company-a@example.te
 const yesterday=()=>new Date(new Date(localDay()+'T12:00:00Z').valueOf()-86400000).toISOString().slice(0,10);
 
 const smsPath='admin/simbridge';
+test('only a phone verified for another company blocks registration, SMS verification and profile changes',async t=>{
+ const f=fixture(),sent=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
+ f.sql.prepare("INSERT INTO bl_companies (id,email,name,registration,phone,status,created) VALUES (?,?,?,?,?,'active',?)").run(a.id,a.email,'Unverified legacy company','LEGACY-123','972501112233',new Date().toISOString());
+ const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Numbers'},admin);await f.call(smsPath+'/group/members',{id:groupId,items:[{phone:'0501112233'}]},admin);
+ assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows[0].registered,0);
+ const challenge=await f.call('phone/request',{phone:'0501112233'},outsider);assert.equal(challenge.status,200,JSON.stringify(challenge.data));const code=sent.at(-1).message.match(/BList: (\d{6})/)[1];
+ assert.equal((await f.call('phone/verify',{id:challenge.data.id,phone:'+972 50-111-2233',code},outsider)).status,200);
+ assert.equal((await f.call('apply',{name:'Verified owner',registration:'VERIFIED-123',phone:'0501112233'},outsider)).status,200);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_companies WHERE phone=? AND phone_verified IS NOT NULL').get('972501112233').n,1);
+ assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows[0].registered,1);
+ assert.equal((await f.call('phone/request',{phone:'0501112233'},a)).status,409);
+ assert.equal((await f.call('apply',{name:'Duplicate owner',registration:'DUPLICATE-123',phone:'00972501112233'},b)).status,409);
+ f.sql.prepare("INSERT INTO bl_companies (id,email,name,registration,phone,status,created) VALUES (?,?,?,?,?,'active',?)").run(b.id,b.email,'Different company','DIFFERENT-123','972502223344',new Date().toISOString());
+ assert.equal((await f.call('company/profile',{name:'Different company',phone:'+972501112233',website:'',socialLinks:[]},b)).status,409);
+ assert.equal((await f.call('phone/verify',{id:challenge.data.id,phone:'0501112233',code},b)).status,409);
+ assert.equal(f.sql.prepare('SELECT phone FROM bl_companies WHERE id=?').get(b.id).phone,'972502223344');
+});
 test('SMS groups persist normalized members, enforce membership, and activate a phone only once by short invitation',async t=>{
  const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
  assert.equal((await f.call(smsPath+'/groups',undefined,outsider)).status,403);
