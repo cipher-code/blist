@@ -4298,5 +4298,9 @@
   "Проверил текст и получателей. Подтверждаю отправку сообщений.": {
     "en": "I checked the text and recipients and confirm sending the messages.",
     "he": "בדקתי את הנוסח והנמענים ואני מאשר את שליחת ההודעות."
+  },
+  "{компания} — актуальное название из профиля компании. Напишите свой текст; название подставится для каждого получателя.": {
+    "en": "{компания} — the current name from the company profile. Write your own message; each recipient gets their company name.",
+    "he": "{компания} — שם החברה העדכני מהפרופיל. כתבו הודעה משלכם; שם החברה יוחלף עבור כל נמען."
   }
 }

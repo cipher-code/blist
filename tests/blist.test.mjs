@@ -1078,3 +1078,12 @@ test('information campaigns recheck registration and blocked access immediately 
  const c=await f.call(smsPath+'/campaign',smsCampaign({kind:'notice',recipients:[{phone:'0500001234'}],message:'Новости'}),admin);assert.equal(c.status,200);armed=true;
  assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).data.remaining,0);assert.equal(sent.length,0);assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients WHERE campaign=?').get(c.data.id).status,'skipped');
 });
+
+test('custom information SMS uses the current company profile name instead of imported or submitted names',async t=>{
+ const f=fixture(),sent=mockSms(t,f);await connectSms(f);const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Names'},admin);await f.call(smsPath+'/group/members',{id:groupId,items:[{phone:'0500001234',name:'Old contact person'}]},admin);await f.apply();
+ f.sql.prepare('UPDATE bl_companies SET name=? WHERE id=?').run('LikeMoving',a.id);
+ assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows[0].company_name,'LikeMoving');
+ const c=await f.call(smsPath+'/campaign',smsCampaign({groupId,kind:'notice',message:'Здравствуйте, {компания}! Ваше сообщение для {компания}.',recipients:[{phone:'0500001234',name:'Untrusted old name'}]}),admin);assert.equal(c.status,200);
+ const row=f.sql.prepare('SELECT name,message FROM bl_sms_recipients WHERE campaign=?').get(c.data.id);assert.equal(row.name,'LikeMoving');assert.equal(row.message,'Здравствуйте, LikeMoving! Ваше сообщение для LikeMoving.');await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(sent.at(-1).message,row.message);
+ const plain=await f.call(smsPath+'/campaign',smsCampaign({kind:'notice',message:'Любой собственный текст без обращения',recipients:[{phone:'0500001234',name:'Not the profile name'}]}),admin);assert.equal(plain.status,200);assert.equal(f.sql.prepare('SELECT message FROM bl_sms_recipients WHERE campaign=?').get(plain.data.id).message,'Любой собственный текст без обращения');
+});
