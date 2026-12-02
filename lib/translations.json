@@ -4646,5 +4646,13 @@
   "контактов": {
     "en": "contacts",
     "he": "אנשי קשר"
+  },
+  "Ранее выбранный телефон больше не доступен. Выберите основное и резервное устройства и сохраните выбор. SMS-коды используют доступный телефон этой компании.": {
+    "en": "The previously selected phone is no longer available. Choose and save your primary and backup devices. Verification codes use an available phone in this company.",
+    "he": "הטלפון שנבחר בעבר אינו זמין עוד. בחרו ושמרו מכשיר ראשי ומכשיר גיבוי. קודי אימות נשלחים ממכשיר זמין של החברה."
+  },
+  "Отправитель SMS-кодов:": {
+    "en": "Verification code sender:",
+    "he": "שולח קודי האימות:"
   }
 }

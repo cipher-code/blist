@@ -1155,3 +1155,26 @@ test('all contacts deduplicate registered group members and contact edits stay i
  await f.call(smsPath+'/groups',{id,name:'Contacts',archived:true},admin);assert.equal((await f.call(smsPath+'/group/contact',{id,phone:'0531234567',name:'No'},admin)).status,404);
  assert.equal((await f.call(smsPath+'/group?id=all',undefined,admin)).data.rows.length,1);
 });
+
+
+test('SMS verification recovers a removed saved phone and prefers configured primary and backup devices',async t=>{
+ const f=fixture();f.env.GOOGLE_CLIENT_SECRET='fixture';let list=[],ambiguous=false;const sends=[];
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  assert.equal(opts.redirect,'manual');
+  if(String(url).endsWith('/devices'))return Response.json({items:list});
+  sends.push(JSON.parse(opts.body));if(ambiguous)throw new Error('lost response');return Response.json({id:'remote-'+sends.length,status:'queued'});
+ });
+ list=[{id:'old',name:'Old',online:true}];await connectSms(f);await f.call(smsPath+'/devices',{primary:'old'},admin);
+ list=[{id:'other-offline',name:'Offline',online:false},{id:'current',name:'Current',online:true}];
+ const status=await f.call(smsPath,undefined,admin);assert.equal(status.data.senderNeedsSave,true);assert.equal(status.data.senders.primary,'current');assert.equal(status.data.codeSender.id,'current');
+ assert.equal((await f.call('phone/request',{phone:'0531234567'},outsider)).status,200);assert.equal(sends.at(-1).deviceId,'current');
+ const save=async(primary,fallback)=>f.sql.prepare("UPDATE bl_settings SET value=? WHERE key='simbridge_senders'").run(JSON.stringify({primary,fallback}));
+ list=[{id:'primary',online:true},{id:'backup',online:true},{id:'current',online:true}];await save('primary','backup');
+ assert.equal((await f.call('phone/request',{phone:'0531234568'},a)).status,200);assert.equal(sends.at(-1).deviceId,'primary');
+ list[0].online=false;assert.equal((await f.call('phone/request',{phone:'0531234569'},b)).status,200);assert.equal(sends.at(-1).deviceId,'backup');
+ list[1].online=false;assert.equal((await f.call('phone/request',{phone:'0531234570'},{id:'four',email:'four@example.test'})).status,200);assert.equal(sends.at(-1).deviceId,'current');
+ list=[{id:'false-string',online:'false'},{id:'offline',online:false}];const before=sends.length;
+ const offline=await f.call('phone/request',{phone:'0531234571'},{id:'five',email:'five@example.test'});assert.equal(offline.status,503);assert.equal(sends.length,before);
+ list=[{id:'current',online:true},{id:'backup',online:true}];ambiguous=true;
+ assert.equal((await f.call('phone/request',{phone:'0531234572'},{id:'six',email:'six@example.test'})).status,502);assert.equal(sends.length,before+1);
+});
