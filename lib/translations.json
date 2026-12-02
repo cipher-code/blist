@@ -91,10 +91,6 @@
     "en": "Loading your account…",
     "he": "החשבון נטען…"
   },
-  "Чёрный список компаний": {
-    "en": "Company blacklist",
-    "he": "רשימה שחורה לחברות"
-  },
   "BLIST / ГРУЗЧИКИ И ВОДИТЕЛИ": {
     "en": "BLIST / MOVERS AND DRIVERS",
     "he": "BLIST / סבלים ונהגים"
@@ -3326,5 +3322,9 @@
   "Телефон уже подтверждён за другой компанией. Войдите в её кабинет или обратитесь в поддержку.": {
     "en": "This phone is already verified for another company. Sign in to that account or contact support.",
     "he": "הטלפון כבר אומת עבור חברה אחרת. היכנסו לחשבון שלה או פנו לתמיכה."
+  },
+  "Для проверенных компаний": {
+    "en": "For verified companies",
+    "he": "לחברות מאומתות"
   }
 }
