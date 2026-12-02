@@ -25,6 +25,25 @@ test('only a phone verified for another company blocks registration, SMS verific
  assert.equal((await f.call('phone/verify',{id:challenge.data.id,phone:'0501112233',code},b)).status,409);
  assert.equal(f.sql.prepare('SELECT phone FROM bl_companies WHERE id=?').get(b.id).phone,'972502223344');
 });
+test('SMS group imports exclude normalized phones in any group and verified companies, including stale previews',async()=>{
+ const f=fixture(),first=crypto.randomUUID(),second=crypto.randomUUID();
+ for(const [id,name] of [[first,'First'],[second,'Second']])assert.equal((await f.call(smsPath+'/groups',{id,name},admin)).status,200);
+ const add=async(id,items)=>(await f.call(smsPath+'/group/members',{id,items},admin)).data;
+ assert.equal((await add(first,[{phone:'0501112233',name:'Original'}])).added,1);
+ const check=await f.call(smsPath+'/group/check',{items:[{phone:'00972501112233'},{phone:'0502223344'}]},admin);assert.deepEqual(check.data.excluded.map(r=>r.phone),['+972501112233']);
+ assert.equal((await f.call(smsPath+'/group/check',{items:[]},outsider)).status,403);
+ await f.call(smsPath+'/groups',{id:first,name:'First',archived:true},admin);
+ const r=await add(second,[{phone:'+972 50-111-2233',name:'Duplicate'},{phone:'0502223344',name:'New'}]);assert.equal(r.added,1);assert.equal(r.excluded,1);
+ assert.equal((await add(second,[{phone:'0502223344',name:'Overwrite'}])).added,0);
+ assert.equal((await f.call(smsPath+'/group?id='+second,undefined,admin)).data.rows[0].name,'New');
+ await f.call('apply',{name:'Verified',registration:'GROUP-PROOF',phone:'0503334455'},a);
+ assert.equal((await add(second,[{phone:'0503334455'}])).excluded,1);
+ assert.equal((await f.call(smsPath+'/group/check',{items:[{phone:'0503334455'}]},admin)).data.excluded.length,1);
+ await f.call(smsPath+'/group/members',{id:second,remove:true,items:[{phone:'0502223344'}]},admin);
+ assert.equal((await f.call(smsPath+'/group?id='+second,undefined,admin)).data.rows.length,0);
+ assert.equal((await add(second,[{phone:'0502223344'}])).added,1);
+});
+
 test('SMS groups persist normalized members, enforce membership, and activate a phone only once by short invitation',async t=>{
  const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
  assert.equal((await f.call(smsPath+'/groups',undefined,outsider)).status,403);
