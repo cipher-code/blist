@@ -1178,3 +1178,38 @@ test('SMS verification recovers a removed saved phone and prefers configured pri
  list=[{id:'current',online:true},{id:'backup',online:true}];ambiguous=true;
  assert.equal((await f.call('phone/request',{phone:'0531234572'},{id:'six',email:'six@example.test'})).status,502);assert.equal(sends.length,before+1);
 });
+
+
+test('administrator resets one normalized phone and its associated request counters without affecting other SMS or security limits',async t=>{
+ const f=fixture(),sends=mockSms(t,f);await connectSms(f);const number='972531234567',day=localDay(),utc=String(Math.floor(Date.now()/86400000)),timestamp=Date.now();
+ const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(v=>v.toString(16).padStart(2,'0')).join('');const h=await digest(number),other=await digest('972541234567');
+ f.sql.prepare("INSERT INTO bl_phone_challenges(id,owner,phone,hash,expires,created,status,attempts) VALUES (?,?,?,?,?,?,?,?)").run('failed-code',a.id,number,'not-a-code',0,timestamp-1000,'failed',3);
+ const removed=['phone-code:'+a.id+':'+day,'sms-phone:'+h+':'+utc],kept=['phone-code:'+b.id+':'+day,'sms-phone:'+other+':'+utc,'phone-verify:'+a.id+':'+day,'search-day:'+a.id+':'+day,'email-daily:'+a.id+':'+day,'sms-ip:shared:'+Math.floor(timestamp/3600000),'phone-code:'+a.id+':2000-01-01'];
+ for(const id of [...removed,...kept])f.sql.prepare('INSERT INTO bl_limits(id,count) VALUES (?,6)').run(id);
+ assert.equal((await f.call('phone/request',{phone:'0531234567'},a)).status,429);assert.equal(sends.length,0);
+ assert.equal((await f.call('admin/sms-limits/reset',{scope:'phone',phone:'0531234567'},a)).status,403);
+ assert.equal((await f.call('admin/sms-limits/reset',{scope:'phone',phone:'0531234567'},admin,{origin:'https://evil.test'})).status,403);
+ for(const body of [{scope:'phone'},{scope:'phone',phone:'+12025550123'},{scope:'unexpected'},{scope:'all',phone:'0531234567'}])assert.equal((await f.call('admin/sms-limits/reset',body,admin)).status,400);
+ const r=await f.call('admin/sms-limits/reset',{scope:'phone',phone:'00972531234567'},admin);assert.equal(r.status,200,JSON.stringify(r.data));assert.equal(r.data.reset,2);assert.equal(r.data.phone,'+972531234567');
+ for(const id of removed)assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_limits WHERE id=?').get(id).n,0);
+ for(const id of kept)assert.equal(f.sql.prepare('SELECT count FROM bl_limits WHERE id=?').get(id).count,6);
+ const prior=f.sql.prepare('SELECT attempts,created,status FROM bl_phone_challenges WHERE id=?').get('failed-code');assert.equal(prior.attempts,3);assert.equal(prior.created,timestamp-1000);assert.equal(prior.status,'failed');
+ assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='sms_phone_limits_reset'").get().n,1);
+ assert.equal((await f.call('phone/request',{phone:'0531234567'},a)).status,200);assert.equal(sends.length,1);
+});
+
+test('SMS phone reset finds a registered company or a verified claim even before a new challenge exists',async()=>{
+ const f=fixture(),day=localDay();await f.apply();
+ f.sql.prepare('INSERT INTO bl_phone_claims(phone,owner,verified,method,expires) VALUES (?,?,?,?,?) ON CONFLICT(phone) DO UPDATE SET owner=excluded.owner').run('972531234567',b.id,new Date().toISOString(),'code',0);
+ for(const owner of [a.id,b.id])f.sql.prepare('INSERT INTO bl_limits(id,count) VALUES (?,5)').run('phone-code:'+owner+':'+day);
+ assert.equal((await f.call('admin/sms-limits/reset',{scope:'phone',phone:'0500001234'},admin)).data.reset,1);
+ assert.equal((await f.call('admin/sms-limits/reset',{scope:'phone',phone:'0531234567'},admin)).data.reset,1);
+ const again=await f.call('admin/sms-limits/reset',{scope:'phone',phone:'0531234567'},admin);assert.equal(again.status,200);assert.equal(again.data.reset,0);
+});
+
+
+test('phone limit reset includes attempts from the start of the Israeli local day across UTC midnight',async()=>{
+ const f=fixture(),day=localDay();f.sql.prepare("INSERT INTO bl_phone_challenges(id,owner,phone,hash,expires,created,status) VALUES (?,?,?,?,?,?,?)").run('midnight','midnight-owner','972531234567','unused',0,Date.parse(dayStart(day)),'failed');
+ const key='phone-code:midnight-owner:'+day;f.sql.prepare('INSERT INTO bl_limits(id,count) VALUES (?,5)').run(key);
+ assert.equal((await f.call('admin/sms-limits/reset',{scope:'phone',phone:'0531234567'},admin)).data.reset,1);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_limits WHERE id=?').get(key).n,0);
+});

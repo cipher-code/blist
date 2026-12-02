@@ -4654,5 +4654,53 @@
   "Отправитель SMS-кодов:": {
     "en": "Verification code sender:",
     "he": "שולח קודי האימות:"
+  },
+  "Лимиты SMS-кодов": {
+    "en": "Verification SMS limits",
+    "he": "מגבלות SMS לאימות"
+  },
+  "Сбросьте дневной лимит, чтобы разрешить повторное получение SMS-кода. Пауза между кодами — 60 секунд.": {
+    "en": "Reset the daily limit to allow another verification SMS. Codes remain 60 seconds apart.",
+    "he": "אפסו את המגבלה היומית כדי לאפשר קבלת קוד SMS נוסף. בין קודים נותר מרווח של 60 שניות."
+  },
+  "Телефон для сброса": {
+    "en": "Phone to reset",
+    "he": "מספר טלפון לאיפוס"
+  },
+  "Сбрасываем…": {
+    "en": "Resetting…",
+    "he": "מאפסים…"
+  },
+  "Сбросить лимит номера": {
+    "en": "Reset phone limit",
+    "he": "איפוס מגבלת המספר"
+  },
+  "Сброс для всех номеров": {
+    "en": "Reset all phone limits",
+    "he": "איפוס לכל המספרים"
+  },
+  "Сбрасывает дневные лимиты SMS-кодов всех пользователей. Лимиты поиска и проверки кода сохраняются.": {
+    "en": "Resets daily verification SMS limits for all users. Search and code verification limits remain unchanged.",
+    "he": "מאפס את מגבלות ה-SMS היומיות לכל המשתמשים. מגבלות החיפוש ואימות הקוד נשארות ללא שינוי."
+  },
+  "Сбросить дневные лимиты SMS-кодов для всех?": {
+    "en": "Reset daily verification SMS limits for everyone?",
+    "he": "לאפס את מגבלות ה-SMS היומיות לכולם?"
+  },
+  "Подтвердить сброс": {
+    "en": "Confirm reset",
+    "he": "אישור איפוס"
+  },
+  "Сбросить для всех": {
+    "en": "Reset for everyone",
+    "he": "איפוס לכולם"
+  },
+  "Лимит SMS-кодов для номера сброшен": {
+    "en": "Verification SMS limit reset for this phone",
+    "he": "מגבלת ה-SMS לאימות אופסה למספר זה"
+  },
+  "Выберите область сброса SMS": {
+    "en": "Choose the SMS reset scope",
+    "he": "בחרו את טווח איפוס ה-SMS"
   }
 }
