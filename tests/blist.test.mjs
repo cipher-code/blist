@@ -57,6 +57,18 @@ test('SMS campaigns reject foreign and landline phones, enforce prefix and skip 
  f.env.fixtureAutoPhoneProof=false;assert.equal((await f.call('phone/request',{phone:'+12025550123'},outsider)).status,400);assert.equal(sent.length,1);
 });
 
+test('company registration, phone proof and profile reject foreign or landline numbers even with a pre-existing claim',async()=>{
+ const f=fixture();await f.apply();
+ for(const phone of ['+12025550123','+97221112222']){
+  assert.equal((await f.call('apply',{name:'Foreign company',registration:'FOREIGN-123',phone},outsider)).status,400);
+  for(const route of ['phone/status','phone/request','phone/verify'])assert.equal((await f.call(route,{phone,code:'123456',id:crypto.randomUUID()},outsider)).status,400);
+  assert.equal((await f.call('company/profile',{name:'Existing company',phone,website:'',socialLinks:[]})).status,400);
+ }
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_companies WHERE id=?').get(outsider.id).n,0);
+ assert.equal((await f.call('apply',{name:'Israeli company',registration:'ISRAEL-123',phone:'0531234567'},outsider)).status,200);
+ assert.equal(f.sql.prepare('SELECT phone FROM bl_companies WHERE id=?').get(outsider.id).phone,'972531234567');
+});
+
 test('SMS groups persist normalized members, enforce membership, and activate a phone only once by short invitation',async t=>{
  const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
  assert.equal((await f.call(smsPath+'/groups',undefined,outsider)).status,403);
