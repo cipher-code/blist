@@ -45,6 +45,18 @@ test('SMS group imports exclude normalized phones in any group and verified comp
  assert.equal((await add(second,[{phone:'0502223344'}])).added,1);
 });
 
+test('SMS campaigns reject foreign and landline phones, enforce prefix and skip old pending foreign destinations',async t=>{
+ const f=fixture(),sent=mockSms(t,f);await connectSms(f);
+ for(const phone of ['+12025550123','+97221112222'])assert.equal((await f.call(smsPath+'/campaign',smsCampaign({recipients:[{phone}]}),admin)).status,400);
+ assert.equal((await f.call(smsPath+'/campaign',smsCampaign({prefix:'053',recipients:[{phone:'0501112233'}]}),admin)).status,400);
+ assert.equal((await f.call(smsPath+'/campaign',smsCampaign({prefix:0}),admin)).status,400);
+ const payload=smsCampaign({prefix:'053',recipients:[{phone:'00972531112233'}]});const r=await f.call(smsPath+'/campaign',payload,admin);assert.equal(r.status,200,JSON.stringify(r.data));assert.equal((await f.call(smsPath+'/campaign',payload,admin)).data.duplicate,true);
+ await f.call(smsPath+'/send',{id:r.data.id},admin);assert.equal(sent.length,1);assert.equal(sent[0].phoneNumber,'+972531112233');
+ const old=await f.call(smsPath+'/campaign',smsCampaign(),admin);assert.equal(old.status,200);f.sql.prepare('UPDATE bl_sms_recipients SET phone=? WHERE campaign=?').run('+12025550123',old.data.id);
+ assert.equal((await f.call(smsPath+'/send',{id:old.data.id},admin)).data.remaining,0);assert.equal(sent.length,1);assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients WHERE campaign=?').get(old.data.id).status,'skipped');
+ f.env.fixtureAutoPhoneProof=false;assert.equal((await f.call('phone/request',{phone:'+12025550123'},outsider)).status,400);assert.equal(sent.length,1);
+});
+
 test('SMS groups persist normalized members, enforce membership, and activate a phone only once by short invitation',async t=>{
  const f=fixture(),sends=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
  assert.equal((await f.call(smsPath+'/groups',undefined,outsider)).status,403);

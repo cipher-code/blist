@@ -3398,5 +3398,37 @@
   "Вернуться к помощнику": {
     "en": "Back to the assistant",
     "he": "חזרה לעוזר"
+  },
+  "Код номера получателей": {
+    "en": "Recipient phone prefix",
+    "he": "קידומת מספרי הנמענים"
+  },
+  "Все израильские мобильные": {
+    "en": "All Israeli mobile numbers",
+    "he": "כל מספרי הנייד בישראל"
+  },
+  "Только Израиль (+972). При смене кода выбор получателей сбрасывается.": {
+    "en": "Israel only (+972). Changing the prefix clears the recipient selection.",
+    "he": "ישראל בלבד (+972). שינוי הקידומת מאפס את בחירת הנמענים."
+  },
+  "Подходящих номеров": {
+    "en": "Eligible numbers",
+    "he": "מספרים מתאימים"
+  },
+  "Исключено неизраильских или немобильных": {
+    "en": "Non-Israeli or non-mobile numbers excluded",
+    "he": "מספרים מחוץ לישראל או שאינם ניידים הוחרגו"
+  },
+  "SMS доступны только для израильских мобильных номеров": {
+    "en": "SMS is available only for Israeli mobile numbers",
+    "he": "שליחת SMS זמינה רק למספרי נייד בישראל"
+  },
+  "Выберите код израильского номера": {
+    "en": "Choose an Israeli phone prefix",
+    "he": "בחרו קידומת מספר ישראלי"
+  },
+  "Телефон не соответствует выбранному коду": {
+    "en": "The phone number does not match the selected prefix",
+    "he": "מספר הטלפון אינו תואם לקידומת שנבחרה"
   }
 }
