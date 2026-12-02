@@ -4262,5 +4262,41 @@
   "Описывайте наблюдаемые действия и последствия без ярлыков и неподтверждённых обвинений в преступлении. Срочный розыск — запрос сведений у компаний, а не призыв преследовать человека. Анонимность комментария скрывает компанию от других участников, но не от администратора и не снимает ответственность автора.": {
     "en": "Describe observed actions and consequences without labels or unsupported allegations of crime. An urgent information request asks companies for information and must not incite pursuit or harassment. Anonymous comments hide the company from other participants, not the administrator, and do not remove the author’s responsibility.",
     "he": "יש לתאר פעולות שנצפו ותוצאות ללא תוויות או האשמות לא מבוססות בפלילים. בקשת מידע דחופה מיועדת לקבלת מידע מחברות ואינה קריאה למרדף או להטרדה. תגובה אנונימית מסתירה את החברה ממשתתפים אחרים אך לא מהמנהל ואינה מסירה אחריות מהכותב."
+  },
+  "Тип рассылки": {
+    "en": "Campaign type",
+    "he": "סוג משלוח"
+  },
+  "Приглашение на регистрацию": {
+    "en": "Registration invitation",
+    "he": "הזמנה להרשמה"
+  },
+  "Информационное сообщение": {
+    "en": "Information message",
+    "he": "הודעת מידע"
+  },
+  "Выберите тип рассылки": {
+    "en": "Choose a campaign type",
+    "he": "בחרו סוג משלוח"
+  },
+  "Для зарегистрированных компаний выберите информационное сообщение": {
+    "en": "Choose an information message for registered companies",
+    "he": "לחברות רשומות בחרו הודעת מידע"
+  },
+  "Нет зарегистрированных компаний для информационной рассылки": {
+    "en": "No registered companies available for information messages",
+    "he": "אין חברות רשומות למשלוח הודעת מידע"
+  },
+  "Только зарегистрированным компаниям. Без ссылки регистрации.": {
+    "en": "Only registered companies. No registration link.",
+    "he": "רק לחברות רשומות. ללא קישור הרשמה."
+  },
+  "Только тем, кто ещё не зарегистрирован. Номер повторно проверяется перед отправкой.": {
+    "en": "Only companies that have not registered. The number is checked again before sending.",
+    "he": "רק למי שטרם נרשם. המספר נבדק שוב לפני השליחה."
+  },
+  "Проверил текст и получателей. Подтверждаю отправку сообщений.": {
+    "en": "I checked the text and recipients and confirm sending the messages.",
+    "he": "בדקתי את הנוסח והנמענים ואני מאשר את שליחת ההודעות."
   }
 }

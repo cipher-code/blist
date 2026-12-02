@@ -14,7 +14,7 @@ test('only a phone verified for another company blocks registration, SMS verific
  const f=fixture(),sent=mockSms(t,f);f.env.fixtureAutoPhoneProof=false;await connectSms(f);
  f.sql.prepare("INSERT INTO bl_companies (id,email,name,registration,phone,status,created) VALUES (?,?,?,?,?,'active',?)").run(a.id,a.email,'Unverified legacy company','LEGACY-123','972501112233',new Date().toISOString());
  const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Numbers'},admin);await f.call(smsPath+'/group/members',{id:groupId,items:[{phone:'0501112233'}]},admin);
- assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows[0].registered,0);
+ assert.equal((await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows[0].registered,1);
  const challenge=await f.call('phone/request',{phone:'0501112233'},outsider);assert.equal(challenge.status,200,JSON.stringify(challenge.data));const code=sent.at(-1).message.match(/BList: (\d{6})/)[1];
  assert.equal((await f.call('phone/verify',{id:challenge.data.id,phone:'+972 50-111-2233',code},outsider)).status,200);
  assert.equal((await f.call('apply',{name:'Verified owner',registration:'VERIFIED-123',phone:'0501112233'},outsider)).status,200);
@@ -175,12 +175,12 @@ test('SMS rejects redirect responses without following or storing the credential
  t.mock.method(globalThis,'fetch',async(_url,opts)=>{calls++;assert.equal(opts.redirect,'manual');return new Response('',{status:302,headers:{location:'https://untrusted.example'}})});
  const r=await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234'},admin);assert.equal(r.status,502);assert.match(r.data.error,/перенаправление/);assert.equal(calls,1);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_settings WHERE key='simbridge_connection'").get().n,0);
 });
-function mockSms(t,f,{offline=false,uncertain=false}={}){
+function mockSms(t,f,{offline=false,uncertain=false,onDevices=()=>{}}={}){
  f.env.GOOGLE_CLIENT_SECRET='fixture-sms-encryption';const sends=[];
  t.mock.method(globalThis,'fetch',async(url,opts)=>{
   assert.ok(String(url).startsWith('https://api.simbridge24.com/v1/'));assert.equal(opts.redirect,'manual');
   assert.equal(opts.headers['x-api-key'],'fixture-company-api-key-1234');
-  if(String(url).endsWith('/devices'))return Response.json({items:[{id:'device-a',name:'Test phone',online:!offline}]});
+  if(String(url).endsWith('/devices')){await onDevices();return Response.json({items:[{id:'device-a',name:'Test phone',online:!offline}]})}
   if(String(url).endsWith('/sms/send')){const body=JSON.parse(opts.body);sends.push(body);assert.equal(opts.headers['Idempotency-Key'],body.externalId);if(uncertain)throw new Error('network');return Response.json({id:'remote-'+body.externalId,status:'queued'},{status:202})}
   return Response.json({id:String(url).split('/').at(-1),status:'delivered'});
  });return sends;
@@ -1054,4 +1054,27 @@ test('registration requires current agreement and records acceptance only with s
  assert.equal((await f.call('apply',{...body,lang:'he'})).status,200);
  const audit=f.sql.prepare("SELECT actor,target,created FROM bl_audit WHERE action='terms_accepted'").get();assert.equal(audit.actor,a.id);assert.deepEqual(JSON.parse(audit.target),{version:TERMS_VERSION,language:'he'});assert.ok(audit.created);
  assert.equal((await f.call('apply',body)).status,400);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_audit WHERE action='terms_accepted'").get().n,1);
+});
+
+test('explicit campaign types partition a mixed group, including pending and suspended registrations',async t=>{
+ const f=fixture(),sent=mockSms(t,f);await connectSms(f);const groupId=crypto.randomUUID();await f.call(smsPath+'/groups',{id:groupId,name:'Mixed'},admin);
+ const recipients=['0501112233','0502223344','0503334455','0504445566'].map(phone=>({phone}));await f.call(smsPath+'/group/members',{id:groupId,items:recipients},admin);
+ for(const [i,status]of ['active','pending','suspended'].entries())f.sql.prepare('INSERT INTO bl_companies(id,email,name,registration,phone,status,created) VALUES(?,?,?,?,?,?,?)').run('mixed'+i,'mixed'+i+'@example.test','Mixed '+i,'MIXED-'+i,invitationPhone(recipients[i].phone).slice(1),status,new Date().toISOString());
+ const rows=(await f.call(smsPath+'/group?id='+groupId,undefined,admin)).data.rows;assert.equal(rows.filter(r=>r.registered).length,3);assert.equal(rows.filter(r=>r.informable).length,2);
+ const invite=await f.call(smsPath+'/campaign',smsCampaign({groupId,kind:'invitation',recipients}),admin);assert.equal(invite.status,200);assert.deepEqual(f.sql.prepare('SELECT phone FROM bl_sms_recipients WHERE campaign=?').all(invite.data.id).map(r=>r.phone),['+972504445566']);
+ const info=await f.call(smsPath+'/campaign',smsCampaign({groupId,kind:'notice',recipients,message:'Новости {компания} {ссылка}'}),admin);assert.equal(info.status,200);assert.equal(f.sql.prepare('SELECT skip_telegram FROM bl_sms_campaigns WHERE id=?').get(info.data.id).skip_telegram,0);
+ await f.call(smsPath+'/send',{id:info.data.id},admin);assert.deepEqual(sent.map(r=>r.phoneNumber).sort(),['+972501112233','+972502223344']);assert.ok(sent.every(r=>!r.message.includes('/i/')&&!r.message.includes('{ссылка}')));
+ assert.equal((await f.call(smsPath+'/campaign',smsCampaign({kind:'notice',recipients:[recipients[3]]}),admin)).status,400);
+ assert.equal((await f.call(smsPath+'/campaign',smsCampaign({kind:'invalid'}),admin)).status,400);
+});
+test('legacy invitations without a group skip registrations both before sending and during device refresh',async t=>{
+ const f=fixture();let armed=false;const insert=(id,phone)=>f.sql.prepare("INSERT INTO bl_companies(id,email,name,registration,phone,status,created) VALUES(?,?,?,?,?,'pending',?)").run(id,id+'@example.test',id,id,phone,new Date().toISOString());
+ const sent=mockSms(t,f,{onDevices:()=>{if(armed){armed=false;insert('during','972502223344')}}});await connectSms(f);
+ const c=await f.call(smsPath+'/campaign',smsCampaign({recipients:[{phone:'0501112233'},{phone:'0502223344'}]}),admin);assert.equal(c.status,200);insert('before','972501112233');armed=true;
+ assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).data.remaining,0);assert.equal(sent.length,0);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_sms_recipients WHERE campaign=? AND status='skipped' AND error='Компания уже зарегистрирована'").get(c.data.id).n,2);
+});
+test('information campaigns recheck registration and blocked access immediately before send',async t=>{
+ const f=fixture();let armed=false;const sent=mockSms(t,f,{onDevices:()=>{if(armed){armed=false;f.sql.prepare("UPDATE bl_companies SET status='suspended'").run()}}});await connectSms(f);await f.apply();
+ const c=await f.call(smsPath+'/campaign',smsCampaign({kind:'notice',recipients:[{phone:'0500001234'}],message:'Новости'}),admin);assert.equal(c.status,200);armed=true;
+ assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).data.remaining,0);assert.equal(sent.length,0);assert.equal(f.sql.prepare('SELECT status FROM bl_sms_recipients WHERE campaign=?').get(c.data.id).status,'skipped');
 });
