@@ -187,7 +187,7 @@ function mockSms(t,f,{offline=false,uncertain=false,onDevices=()=>{}}={}){
   return Response.json({id:String(url).split('/').at(-1),status:'delivered'});
  });return sends;
 }
-const smsCampaign=(extra={})=>({requestId:crypto.randomUUID(),deviceId:'device-a',message:'Приглашаем {компания}: {ссылка}',recipients:[{phone:'0501112233',name:'Test company'}],...extra});
+const smsCampaign=(extra={})=>({intervalSeconds:0,requestId:crypto.randomUUID(),deviceId:'device-a',message:'Приглашаем {компания}: {ссылка}',recipients:[{phone:'0501112233',name:'Test company'}],...extra});
 async function connectSms(f){assert.equal((await f.call(smsPath+'/connect',{apiKey:'fixture-company-api-key-1234'},admin)).status,200)}
 test('SMS module guards all routes before external access and encrypts company key',async t=>{
  const f=fixture();await f.apply();let accesses=0;t.mock.method(globalThis,'fetch',async()=>{accesses++;return Response.json({items:[]})});
@@ -1246,4 +1246,45 @@ test('only current SMS code proofs skip a new send; expired and legacy link proo
   const r=await f.call('phone/request',{phone},{id:owner,email:owner+'@example.test'});assert.equal(r.status,200,JSON.stringify(r.data));if(owner==='current'){assert.equal(r.data.verified,true);assert.equal(sends.length,0)}else{assert.equal(r.data.verified,undefined);assert.equal(typeof r.data.id,'string')}
  }
  assert.equal(sends.length,2);
+});
+
+
+test('SMS campaigns default to two seconds and enforce the saved pause before another send',async t=>{
+ const f=fixture(),sends=mockSms(t,f);await connectSms(f);let clock=Date.now();t.mock.method(Date,'now',()=>clock);
+ const form=smsCampaign({recipients:[{phone:'0501112233'},{phone:'0502223344'},{phone:'0503334455'}]});delete form.intervalSeconds;
+ const c=await f.call(smsPath+'/campaign',form,admin);assert.equal(c.status,200,JSON.stringify(c.data));assert.equal((await f.call(smsPath+'/campaign?id='+c.data.id,undefined,admin)).data.interval_seconds,2);
+ const first=await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(first.data.processed,1);assert.equal(first.data.remaining,2);assert.equal(first.data.retryAfterMs,2000);assert.equal(sends.length,1);
+ const early=await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(early.data.processed,0);assert.equal(early.data.retryAfterMs,2000);assert.equal(sends.length,1);
+ clock+=1999;assert.ok((await f.call(smsPath+'/send',{id:c.data.id},admin)).data.retryAfterMs>=1);assert.equal(sends.length,1);
+ clock++;assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).data.processed,1);assert.equal(sends.length,2);
+ clock+=2000;const last=await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(last.data.remaining,0);assert.equal(last.data.retryAfterMs,0);assert.equal(sends.length,3);
+});
+
+test('SMS interval is validated, idempotent and shared by campaigns using the same connection',async t=>{
+ const f=fixture(),sends=mockSms(t,f);await connectSms(f);let clock=Date.now();t.mock.method(Date,'now',()=>clock);
+ for(const intervalSeconds of [-1,301,1.5,'2']){const form=smsCampaign({intervalSeconds});assert.equal((await f.call(smsPath+'/campaign',form,admin)).status,400)}
+ const form=smsCampaign({intervalSeconds:5}),first=await f.call(smsPath+'/campaign',form,admin);assert.equal(first.status,200);assert.equal((await f.call(smsPath+'/campaign',form,admin)).data.duplicate,true);assert.equal((await f.call(smsPath+'/campaign',{...form,intervalSeconds:3},admin)).status,409);
+ const second=await f.call(smsPath+'/campaign',smsCampaign({intervalSeconds:3,recipients:[{phone:'0502223344'},{phone:'0503334455'}]}),admin);await f.call(smsPath+'/send',{id:first.data.id},admin);
+ const blocked=await f.call(smsPath+'/send',{id:second.data.id},admin);assert.equal(blocked.data.processed,0);assert.equal(blocked.data.retryAfterMs,5000);assert.equal(sends.length,1);
+ clock+=5000;const next=await f.call(smsPath+'/send',{id:second.data.id},admin);assert.equal(next.data.processed,1);assert.equal(next.data.retryAfterMs,3000);
+ await f.call(smsPath+'/cancel',{id:second.data.id},admin);clock+=3000;assert.equal((await f.call(smsPath+'/send',{id:second.data.id},admin)).data.remaining,0);assert.equal(sends.length,2);
+});
+
+test('concurrent SMS sending tabs cannot bypass the connection lease or claim an extra recipient',async t=>{
+ const f=fixture();let blocked=false,enter,release;const entered=new Promise(r=>{enter=r}),unblock=new Promise(r=>{release=r});
+ const sends=mockSms(t,f,{onDevices:async()=>{if(blocked){enter();await unblock}}});await connectSms(f);
+ const c=await f.call(smsPath+'/campaign',smsCampaign({intervalSeconds:2,recipients:[{phone:'0501112233'},{phone:'0502223344'}]}),admin);blocked=true;
+ const active=f.call(smsPath+'/send',{id:c.data.id},admin);await entered;
+ const parallel=await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(parallel.data.processed,0);assert.ok(parallel.data.retryAfterMs>=1000);assert.equal(sends.length,0);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_sms_recipients WHERE status='pending'").get().n,2);
+ release();const result=await active;assert.equal(result.data.processed,1);assert.equal(sends.length,1);assert.equal(f.sql.prepare('SELECT lease_until FROM bl_sms_dispatch').get().lease_until,0);
+});
+
+test('an interrupted SMS sender lease expires and uncertain recipients are never resent',async t=>{
+ const f=fixture(),sends=mockSms(t,f,{uncertain:true});await connectSms(f);let clock=Date.now();t.mock.method(Date,'now',()=>clock);
+ const c=await f.call(smsPath+'/campaign',smsCampaign({intervalSeconds:2,recipients:[{phone:'0501112233'},{phone:'0502223344'}]}),admin);
+ const connection=JSON.parse(f.sql.prepare("SELECT value FROM bl_settings WHERE key='simbridge_connection'").get().value).id;
+ f.sql.prepare('INSERT INTO bl_sms_dispatch(connection,next_allowed,lease_until,token) VALUES(?,?,?,?)').run(connection,0,clock+60000,'interrupted');
+ assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).data.processed,0);clock+=60001;
+ assert.equal((await f.call(smsPath+'/send',{id:c.data.id},admin)).data.processed,1);assert.equal(sends.length,1);assert.equal(f.sql.prepare("SELECT count(*) n FROM bl_sms_recipients WHERE status='unknown'").get().n,1);
+ clock+=2000;await f.call(smsPath+'/send',{id:c.data.id},admin);assert.equal(sends.length,2);assert.equal(new Set(sends.map(s=>s.externalId)).size,2);
 });

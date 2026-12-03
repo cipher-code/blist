@@ -183,6 +183,13 @@
       "when": 1796251682177,
       "tag": "0025_nostalgic_screwball",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1796258790175,
+      "tag": "0026_brief_nick_fury",
+      "breakpoints": true
     }
   ]
 }

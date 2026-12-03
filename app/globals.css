@@ -201,3 +201,5 @@ html[dir=rtl] .sidebar nav button,html[dir=rtl] th,html[dir=rtl] td{text-align:s
 .sms-limits-panel h2{font-size:18px;margin-bottom:10px}.sms-limits-panel form{margin-top:16px}.sms-limits-panel .field{max-width:360px}.sms-limits-all{border-top:1px solid #e0e6e1;padding-top:16px;margin-top:20px}.sms-limits-all summary{cursor:pointer;font-size:14px}.sms-limits-all p{margin:12px 0}.sms-limit-result{color:#2c6847;margin-top:16px;font-size:14px;overflow-wrap:anywhere}
 
 .phone-verified-state{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}.phone-verified-state p{color:#2c6847;font-size:14px}.phone-number-fields input[readonly]{background:#f4f6f4;color:#536258}.phone-number-fields select:disabled{opacity:1;color:#657269;background:#f4f6f4}.phone-verified-state+.form-note{margin-top:10px}
+
+.sms-interval-field{max-width:300px;margin-top:16px}.sms-interval-field input{max-width:140px}
