@@ -1213,3 +1213,17 @@ test('phone limit reset includes attempts from the start of the Israeli local da
  const key='phone-code:midnight-owner:'+day;f.sql.prepare('INSERT INTO bl_limits(id,count) VALUES (?,5)').run(key);
  assert.equal((await f.call('admin/sms-limits/reset',{scope:'phone',phone:'0531234567'},admin)).data.reset,1);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_limits WHERE id=?').get(key).n,0);
 });
+
+
+test('changing a company phone requires a fresh SMS code proof and preserves the confirmed phone on failure',async t=>{
+ const f=fixture();await f.apply();f.env.fixtureAutoPhoneProof=false;const sent=mockSms(t,f);await connectSms(f);
+ const body={name:'Company A',phone:'0531234567',website:'',socialLinks:[]},original=f.sql.prepare('SELECT phone,phone_verified FROM bl_companies WHERE id=?').get(a.id);
+ assert.equal((await f.call('company/profile',body)).status,400);
+ f.sql.prepare("INSERT INTO bl_phone_claims(phone,owner,verified,method,expires) VALUES (?,?,?,'link',0)").run('972531234567',a.id,new Date().toISOString());
+ assert.equal((await f.call('company/profile',body)).status,400);assert.equal((await f.call('phone/status',{phone:body.phone})).data.verified,false);
+ assert.deepEqual(f.sql.prepare('SELECT phone,phone_verified FROM bl_companies WHERE id=?').get(a.id),original);
+ const challenge=await f.call('phone/request',{phone:body.phone});assert.equal(challenge.status,200);const code=sent.at(-1).message.match(/BList: (\d{6})/)[1];
+ assert.equal((await f.call('phone/verify',{id:challenge.data.id,phone:body.phone,code})).status,200);
+ assert.equal((await f.call('company/profile',body)).status,200);assert.equal((await f.call('phone/status',{phone:body.phone})).data.verified,true);
+ assert.equal(f.sql.prepare('SELECT phone FROM bl_companies WHERE id=?').get(a.id).phone,'972531234567');assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_phone_claims WHERE phone=?').get(original.phone).n,0);
+});
