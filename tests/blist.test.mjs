@@ -1227,3 +1227,23 @@ test('changing a company phone requires a fresh SMS code proof and preserves the
  assert.equal((await f.call('company/profile',body)).status,200);assert.equal((await f.call('phone/status',{phone:body.phone})).data.verified,true);
  assert.equal(f.sql.prepare('SELECT phone FROM bl_companies WHERE id=?').get(a.id).phone,'972531234567');assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_phone_claims WHERE phone=?').get(original.phone).n,0);
 });
+
+
+test('requesting the same confirmed phone reuses the owner proof without another SMS or quota charge',async t=>{
+ const f=fixture();await f.apply();const sends=mockSms(t,f,{offline:true});const number='972500001234',day=localDay();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(number)))).map(v=>v.toString(16).padStart(2,'0')).join('');
+ const ids=['phone-code:'+a.id+':'+day,'sms-phone:'+hash+':'+Math.floor(Date.now()/86400000),'sms-ip:existing:'+Math.floor(Date.now()/3600000)];for(const id of ids)f.sql.prepare('INSERT INTO bl_limits(id,count) VALUES (?,99)').run(id);
+ for(const phone of ['0500001234','+972 50-000-1234','00972500001234']){const r=await f.call('phone/request',{phone},a);assert.equal(r.status,200,JSON.stringify(r.data));assert.equal(r.data.verified,true);assert.equal(r.data.phone,'+'+number);assert.equal(r.data.id,undefined)}
+ assert.equal(sends.length,0);assert.equal(f.sql.prepare('SELECT count(*) n FROM bl_phone_challenges').get().n,0);for(const id of ids)assert.equal(f.sql.prepare('SELECT count FROM bl_limits WHERE id=?').get(id).count,99);
+ assert.equal((await f.call('phone/request',{phone:'0500001234'},b)).status,409);
+ const different=await f.call('phone/request',{phone:'0531234567'},a);assert.equal(different.status,429);assert.notEqual(different.data.verified,true);
+});
+
+test('only current SMS code proofs skip a new send; expired and legacy link proofs require a code',async t=>{
+ const f=fixture(),sends=mockSms(t,f);await connectSms(f);const now=Date.now();
+ for(const [owner,phone,method,expires] of [['current','972531111111','code',now+600000],['expired','972532222222','code',now-1],['legacy','972533333333','link',0]]){
+  f.sql.prepare('INSERT INTO bl_phone_claims(phone,owner,verified,method,expires) VALUES (?,?,?,?,?)').run(phone,owner,new Date().toISOString(),method,expires);
+  const r=await f.call('phone/request',{phone},{id:owner,email:owner+'@example.test'});assert.equal(r.status,200,JSON.stringify(r.data));if(owner==='current'){assert.equal(r.data.verified,true);assert.equal(sends.length,0)}else{assert.equal(r.data.verified,undefined);assert.equal(typeof r.data.id,'string')}
+ }
+ assert.equal(sends.length,2);
+});
